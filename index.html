@@ -8192,6 +8192,157 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 try{firebase.auth().onAuthStateChanged(function(){setTimeout(function(){if(!window.__smmEnabled)load();},800);});}catch(_){}
 })();
 </script>
+<!-- ===================== MOHAB STORE: شاشة تحميل صفحة التزويد (إضافة مستقلة - لا تغيّر أي كود أو بيانات موجودة) ===================== -->
+<style id="smmLoaderStyles">
+@keyframes smmLdFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.025)}}
+@keyframes smmLdPulse{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes smmLdBar{0%{transform:translateX(120%)}100%{transform:translateX(-260%)}}
+@keyframes smmLdDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+@keyframes smmLdCaret{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes smmLdShine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+#smmLoader{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;box-sizing:border-box;text-align:center;direction:rtl;overflow:hidden;
+  background:radial-gradient(560px 340px at 50% 36%,rgba(124,77,255,.26),transparent 70%),radial-gradient(420px 260px at 90% 92%,rgba(244,63,94,.18),transparent 70%),radial-gradient(380px 240px at 6% 8%,rgba(56,189,248,.14),transparent 70%),var(--bg-deep,#06050d);
+  color:var(--text-main,#f8fafc);opacity:1;visibility:visible;transition:opacity .5s ease,visibility .5s ease}
+#smmLoader.out{opacity:0;visibility:hidden;pointer-events:none}
+#smmLoader .ld-art{position:relative;width:var(--ld-size,230px);max-width:74vw;aspect-ratio:1/1;display:grid;place-items:center;animation:smmLdFloat 3.4s ease-in-out infinite}
+#smmLoader .ld-art::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgba(124,77,255,.5),rgba(244,63,94,.18) 55%,transparent 72%);filter:blur(28px);animation:smmLdPulse 2.6s ease-in-out infinite;z-index:0}
+#smmLoader .ld-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;background:transparent;filter:drop-shadow(0 16px 30px rgba(0,0,0,.4));-webkit-user-drag:none;user-select:none}
+#smmLoader .ld-art .ld-fb{position:relative;z-index:1;font-size:64px;color:#a78bfa;display:none}
+#smmLoader .ld-art.nofb img{display:none}
+#smmLoader .ld-art.nofb .ld-fb{display:block}
+#smmLoader .ld-title{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:26px;font-weight:900;font-size:1.22rem;line-height:1.6}
+#smmLoader .ld-title b{font-weight:900;background:linear-gradient(90deg,#f43f5e,#8b5cf6,#38bdf8,#8b5cf6,#f43f5e);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:smmLdShine 3.2s linear infinite}
+#smmLoader .ld-dots{display:inline-flex;gap:4px;align-items:center}
+#smmLoader .ld-dots i{width:6px;height:6px;border-radius:50%;background:#8b5cf6;animation:smmLdDot 1.2s ease-in-out infinite}
+#smmLoader .ld-dots i:nth-child(2){animation-delay:.16s;background:#f43f5e}
+#smmLoader .ld-dots i:nth-child(3){animation-delay:.32s;background:#38bdf8}
+#smmLoader .ld-bar{width:min(250px,64vw);height:5px;border-radius:99px;background:rgba(148,163,184,.24);overflow:hidden;margin-top:16px;position:relative}
+#smmLoader .ld-bar i{position:absolute;top:0;bottom:0;right:0;width:42%;border-radius:99px;background:linear-gradient(90deg,#f43f5e,#8b5cf6,#38bdf8);animation:smmLdBar 1.35s ease-in-out infinite}
+#smmLoader .ld-type{margin-top:24px;min-height:3.6em;max-width:min(430px,90vw);font-weight:800;font-size:1rem;line-height:1.85;color:var(--text-main,#f8fafc);display:flex;align-items:flex-start;justify-content:center}
+#smmLoader .ld-type span.ld-txt{white-space:pre-wrap;word-break:break-word}
+#smmLoader .ld-caret{display:inline-block;width:2px;height:1.15em;margin-inline-start:3px;margin-top:.35em;border-radius:2px;background:#8b5cf6;animation:smmLdCaret .9s steps(1) infinite;flex:0 0 auto}
+body.light-theme #smmLoader{background:radial-gradient(560px 340px at 50% 36%,rgba(124,77,255,.16),transparent 70%),radial-gradient(420px 260px at 90% 92%,rgba(244,63,94,.10),transparent 70%),radial-gradient(380px 240px at 6% 8%,rgba(56,189,248,.12),transparent 70%),var(--bg-deep,#f4f7fb)}
+body.light-theme #smmLoader .ld-art img{filter:drop-shadow(0 14px 24px rgba(15,23,42,.2))}
+body.light-theme #smmLoader .ld-art::before{background:radial-gradient(circle,rgba(124,77,255,.32),rgba(244,63,94,.12) 55%,transparent 72%)}
+@media (prefers-reduced-motion:reduce){#smmLoader .ld-art,#smmLoader .ld-art::before,#smmLoader .ld-bar i,#smmLoader .ld-title b,#smmLoader .ld-dots i{animation:none!important}#smmLoader .ld-bar i{width:100%}}
+</style>
+<script id="mohab-smm-loader">
+(function(){
+'use strict';
+var KEY='mohab-smm-loader-v1';
+var DEF_IMG='https://j.top4top.io/p_3984yihh40.png';
+var DEF_TEXT='جاري تحميل الصفحة';
+var DEF_TYPING=['زوّد جميع منصاتك في السوشيال ميديا بأقل تكلفة','متابعين • لايكات • مشاهدات بتسليم سريع وأمان','ابدأ نمو حساباتك الآن'];
+var el=null,imgEl=null,artEl=null,titleEl=null,typeEl=null,cfg=null,shownAt=0,hideT=null,safeT=null,typeT=null,typeRun=0,visible=false;
+function clamp(v,d,lo,hi){v=Number(v);if(!isFinite(v))v=d;return Math.min(hi,Math.max(lo,v));}
+function safe(u){try{return window.mzSafeUrl?window.mzSafeUrl(u):(/^(https:|data:image\/)/i.test(u)?u:'');}catch(e){return '';}}
+function normalize(raw){
+  raw=(raw&&typeof raw==='object')?raw:{};
+  var lines=String(raw.typing==null?'':raw.typing).split(/\r?\n/).map(function(s){return s.trim().slice(0,90);}).filter(Boolean).slice(0,8);
+  return {
+    enabled:raw.enabled!==false,
+    image:safe(raw.image||'')||DEF_IMG,
+    size:clamp(raw.size,230,120,380),
+    duration:clamp(raw.duration,2.5,0.5,15),
+    text:String(raw.text||'').trim().slice(0,60)||DEF_TEXT,
+    typing:lines.length?lines:DEF_TYPING.slice()
+  };
+}
+try{var c0=JSON.parse(localStorage.getItem(KEY)||'null');cfg=normalize(c0);}catch(e){cfg=normalize(null);}
+function build(){
+  var host=document.getElementById('smmPage');if(!host)return false;
+  if(el&&el.parentNode===host)return true;
+  el=document.createElement('div');el.id='smmLoader';el.className='out';el.setAttribute('role','status');el.setAttribute('aria-label','جاري تحميل الصفحة');
+  el.innerHTML='<div class="ld-art" id="smmLdArt"><img id="smmLdImg" alt="" decoding="async" referrerpolicy="no-referrer" draggable="false"><i class="fas fa-rocket ld-fb"></i></div>'+
+    '<div class="ld-title"><b id="smmLdTitle"></b><span class="ld-dots"><i></i><i></i><i></i></span></div>'+
+    '<div class="ld-bar"><i></i></div>'+
+    '<div class="ld-type" aria-hidden="true"><span class="ld-txt" id="smmLdType"></span><span class="ld-caret"></span></div>';
+  host.appendChild(el);
+  imgEl=el.querySelector('#smmLdImg');artEl=el.querySelector('#smmLdArt');titleEl=el.querySelector('#smmLdTitle');typeEl=el.querySelector('#smmLdType');
+  imgEl.addEventListener('error',function(){
+    if(imgEl.getAttribute('data-fb')!=='1'&&cfg&&cfg.image!==DEF_IMG){imgEl.setAttribute('data-fb','1');imgEl.src=DEF_IMG;return;}
+    artEl.classList.add('nofb');
+  });
+  imgEl.addEventListener('load',function(){artEl.classList.remove('nofb');});
+  return true;
+}
+function applyCfg(){
+  if(!el||!cfg)return;
+  el.style.setProperty('--ld-size',cfg.size+'px');
+  if(titleEl)titleEl.textContent=cfg.text;
+  if(imgEl&&imgEl.getAttribute('data-src')!==cfg.image){imgEl.setAttribute('data-src',cfg.image);imgEl.removeAttribute('data-fb');artEl.classList.remove('nofb');imgEl.src=cfg.image;}
+}
+function stopTyping(){typeRun++;if(typeT){clearTimeout(typeT);typeT=null;}}
+function startTyping(){
+  stopTyping();if(!typeEl||!cfg)return;
+  var run=typeRun,phrases=cfg.typing,pi=0,chars=Array.from(phrases[0]),ci=0,deleting=false;
+  var reduce=false;try{reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  if(reduce){typeEl.textContent=phrases[0];return;}
+  typeEl.textContent='';
+  function step(){
+    if(run!==typeRun)return;
+    if(!deleting){
+      ci++;typeEl.textContent=chars.slice(0,ci).join('');
+      if(ci>=chars.length){deleting=true;typeT=setTimeout(step,1500);return;}
+      typeT=setTimeout(step,48+Math.random()*60);
+    }else{
+      ci-=2;if(ci<0)ci=0;typeEl.textContent=chars.slice(0,ci).join('');
+      if(ci<=0){deleting=false;pi=(pi+1)%phrases.length;chars=Array.from(phrases[pi]);typeT=setTimeout(step,380);return;}
+      typeT=setTimeout(step,22);
+    }
+  }
+  typeT=setTimeout(step,250);
+}
+function hideNow(){
+  if(hideT){clearTimeout(hideT);hideT=null;}if(safeT){clearTimeout(safeT);safeT=null;}
+  if(!el||!visible)return;visible=false;el.classList.add('out');
+  setTimeout(function(){if(!visible)stopTyping();},600);
+}
+function hide(){
+  if(!visible)return;
+  var wait=Math.max(0,(cfg?cfg.duration*1000:2500)-(Date.now()-shownAt));
+  if(hideT)clearTimeout(hideT);hideT=setTimeout(hideNow,wait);
+}
+function show(){
+  if(cfg&&cfg.enabled===false)return false;
+  if(!build())return false;
+  if(hideT){clearTimeout(hideT);hideT=null;}if(safeT)clearTimeout(safeT);
+  applyCfg();visible=true;shownAt=Date.now();el.classList.remove('out');startTyping();
+  safeT=setTimeout(hideNow,9000);
+  refresh();
+  return true;
+}
+/* يجلب أحدث إعدادات من السيستم (settings/smmCatalog/loader) ويحفظها محليًا للمرة القادمة */
+function refresh(){
+  try{
+    if(typeof mzDbGet!=='function')return;
+    mzDbGet('settings/smmCatalog/loader').then(function(raw){
+      var n=normalize(raw);
+      try{localStorage.setItem(KEY,JSON.stringify(raw||{}));}catch(e){}
+      var typingChanged=JSON.stringify(n.typing)!==JSON.stringify(cfg.typing);
+      cfg=n;
+      if(!visible)return;
+      if(cfg.enabled===false){hideNow();return;}
+      applyCfg();if(typingChanged)startTyping();
+    }).catch(function(){});
+  }catch(e){}
+}
+function wrap(){
+  var orig=window.openSmmPage;
+  if(typeof orig!=='function'||orig.__smmLd)return false;
+  var w=async function(){
+    var p=document.getElementById('smmPage'),was=!!(p&&p.classList.contains('open')),shown=false;
+    if(!was){try{shown=show();}catch(e){shown=false;}}
+    try{return await orig.apply(this,arguments);}
+    finally{if(shown){try{hide();}catch(e){}}}
+  };
+  w.__smmLd=true;window.openSmmPage=w;return true;
+}
+if(!wrap()){var tries=0,iv=setInterval(function(){if(wrap()||++tries>40)clearInterval(iv);},250);}
+/* إغلاق الصفحة أثناء ظهور الشاشة يخفيها فورًا */
+window.addEventListener('popstate',function(){var p=document.getElementById('smmPage');if(visible&&p&&!p.classList.contains('open'))hideNow();});
+})();
+</script>
 <!-- ===================== نهاية إضافة تزويد السوشيال ميديا ===================== -->
 
 <style id="mohab-slider-v3">
