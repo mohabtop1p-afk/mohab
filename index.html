@@ -2259,6 +2259,7 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#4a24c4!imp
                     <button class="back-step-btn" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
                     <span style="color:#fff; font-weight:800; font-size:0.95rem;">الأسعار</span>
                     <button type="button" class="prices-share-btn" onclick="shareCurrentPriceList()" aria-label="مشاركة قائمة الأسعار"><i class="fas fa-share-alt"></i><span>مشاركة</span></button>
+                    <button type="button" class="prices-share-btn mz-dl-btn" onclick="mzDownloadPriceImage(this)" aria-label="تنزيل قائمة الأسعار كصورة"><i class="fas fa-download"></i><span>تنزيل صورة</span></button>
                 </div>
                 <div class="prices-grid-container" id="pricesContent"></div>
             </div>
@@ -8298,6 +8299,449 @@ nav .wallet-nav-btn:active,nav .theme-toggle-btn:active,nav #currencyBtn.currenc
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 <script id="mohab-spotlight">(function(){try{if(!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;var raf=0,lx=0,ly=0,lt=null;document.addEventListener('pointermove',function(e){lx=e.clientX;ly=e.clientY;lt=e.target;if(raf)return;raf=requestAnimationFrame(function(){raf=0;var c=lt&&lt.closest&&lt.closest('.game-card');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(lx-r.left)+'px');c.style.setProperty('--my',(ly-r.top)+'px');});},{passive:true});}catch(e){}})();</script>
+
+<!-- ===== MOHAB STORE — تحديث التصميم v5 (تصميم فقط: بدون أي تغيير في المحتوى أو البيانات) ===== -->
+<style id="mohab-design-v5">
+/* ---------- 0) مفاتيح الألوان المشتركة (نهاري / ليلي) ---------- */
+body{--v5-dock-bg:rgba(14,11,30,.80);--v5-tile-a:rgba(139,92,255,.30);--v5-tile-b:rgba(79,155,255,.14);--v5-tile-bd:rgba(168,140,255,.30);--v5-ico:#c4b0ff;--v5-lbl:#a39dc6;--v5-card:#14102a;--v5-pop:rgba(8,6,20,.74)}
+body.light-theme{--v5-dock-bg:rgba(255,255,255,.86);--v5-tile-a:#efe9ff;--v5-tile-b:#e4edff;--v5-tile-bd:rgba(106,61,240,.22);--v5-ico:#5b2fe0;--v5-lbl:#5d5783;--v5-card:#ffffff;--v5-pop:rgba(52,36,120,.38)}
+
+/* ---------- 1) الشريط السفلي ---------- */
+@keyframes v5DockIn{from{opacity:0;translate:0 34px}to{opacity:1;translate:0 0}}
+@keyframes v5ItemIn{from{opacity:0;translate:0 12px;scale:.86}to{opacity:1;translate:0 0;scale:1}}
+body #bottomDock.bottom-nav-dock,body.light-theme #bottomDock.bottom-nav-dock{
+  bottom:max(12px,env(safe-area-inset-bottom))!important;width:min(93%,520px)!important;
+  padding:8px 6px 7px!important;gap:0!important;justify-content:space-between;border-radius:30px!important;
+  border:1px solid transparent!important;
+  background:linear-gradient(var(--v5-dock-bg),var(--v5-dock-bg)) padding-box,var(--hair) border-box!important;
+  -webkit-backdrop-filter:blur(20px) saturate(170%)!important;backdrop-filter:blur(20px) saturate(170%)!important;
+  box-shadow:0 18px 38px -10px rgba(10,6,40,.55),0 0 34px -12px var(--primary-glow),inset 0 1px 0 rgba(255,255,255,.10)!important;
+  animation:v5DockIn .75s cubic-bezier(.2,.85,.25,1) both}
+body.light-theme #bottomDock.bottom-nav-dock{box-shadow:0 16px 34px -12px rgba(91,47,224,.35),0 2px 0 rgba(255,255,255,.9) inset!important}
+body #bottomDock .dock-item{position:relative;padding:5px 1px 4px!important;gap:4px!important;border-radius:20px!important;
+  background:none!important;transition:transform .35s cubic-bezier(.3,1.4,.5,1)!important;animation:v5ItemIn .55s cubic-bezier(.2,.85,.25,1) both}
+body #bottomDock .dock-item:nth-child(1){animation-delay:.10s}body #bottomDock .dock-item:nth-child(2){animation-delay:.16s}
+body #bottomDock .dock-item:nth-child(3){animation-delay:.22s}body #bottomDock .dock-item:nth-child(4){animation-delay:.28s}
+body #bottomDock .dock-item:nth-child(5){animation-delay:.34s}body #bottomDock .dock-item:nth-child(6){animation-delay:.40s}
+body #bottomDock .dock-item:nth-child(n+7){animation-delay:.46s}
+/* ألوان العلامات للتأثير عند اللمس فقط، والحالة العادية بألوان الموقع */
+body #bottomDock .mz-dk-wa{--dk:#22c55e;--dk-rgb:34,197,94}
+body #bottomDock .mz-dk-tg{--dk:#38bdf8;--dk-rgb:56,189,248}
+body #bottomDock .mz-dk-ord{--dk:#8b5cff;--dk-rgb:139,92,255}
+body #bottomDock .mz-dk-sh{--dk:#8b5cff;--dk-rgb:139,92,255}
+body #bottomDock .mz-dk-fb{--dk:#4f9bff;--dk-rgb:79,155,255}
+body #bottomDock .mz-dk-ig{--dk:#ec4899;--dk-rgb:236,72,153}
+body #bottomDock .mz-dk-yt{--dk:#ef4444;--dk-rgb:239,68,68}
+body #bottomDock .mz-dk-st{--dk:#f59e0b;--dk-rgb:245,158,11}
+body #bottomDock .mz-dk-df{--dk:#8b5cff;--dk-rgb:139,92,255}
+body #bottomDock .mz-dk-smm{--dk:#ec4899;--dk-rgb:236,72,153}
+body #bottomDock .dock-icon-wrapper{position:relative;width:46px!important;height:36px!important;border-radius:15px!important;
+  background:linear-gradient(145deg,var(--v5-tile-a),var(--v5-tile-b))!important;border:1px solid var(--v5-tile-bd)!important;
+  color:var(--v5-ico)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;
+  transition:transform .35s cubic-bezier(.3,1.4,.5,1),background .3s,border-color .3s,color .3s,box-shadow .3s!important}
+body #bottomDock .dock-icon-wrapper svg{width:20px;height:20px;display:block;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+body #bottomDock .dock-item span{font-size:.64rem!important;font-weight:700!important;color:var(--v5-lbl)!important;transition:color .25s!important;max-width:100%}
+body.light-theme #bottomDock .dock-item span{color:var(--v5-lbl)!important}
+@media (hover:hover){
+  body #bottomDock .dock-item:hover .dock-icon-wrapper{transform:translateY(-4px)!important;color:var(--dk)!important;
+    background:linear-gradient(145deg,rgba(var(--dk-rgb),.26),rgba(var(--dk-rgb),.10))!important;border-color:rgba(var(--dk-rgb),.55)!important;
+    box-shadow:0 10px 20px -8px rgba(var(--dk-rgb),.65),inset 0 1px 0 rgba(255,255,255,.2)!important}
+  body #bottomDock .dock-item:hover .dock-icon-wrapper svg{transform:scale(1.12)}
+  body #bottomDock .dock-item:hover span{color:var(--dk)!important}
+}
+body #bottomDock .dock-item:active .dock-icon-wrapper{transform:scale(.88)!important;color:var(--dk)!important;border-color:rgba(var(--dk-rgb),.6)!important;
+  background:linear-gradient(145deg,rgba(var(--dk-rgb),.30),rgba(var(--dk-rgb),.12))!important}
+body #bottomDock .dock-item:active span{color:var(--dk)!important}
+body #bottomDock .dock-item:focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
+body #bottomDock .mz-dk-badge{border-color:var(--v5-card)!important}
+
+/* ---------- 2) ظهور الكروت التدريجي (ناعم، بدون ارتعاش) ---------- */
+body #gamesGrid .game-card,body #gamesGrid .game-card.mohab-reveal,body #gamesGrid .game-card.mohab-reveal.mohab-in,body #gamesGrid .game-card.mohab-reveal.mohab-in.mohab-up,body #gamesGrid .game-card.mohab-reveal.mohab-shown{animation:none!important;opacity:1}
+body #gamesGrid .game-card{transition:opacity .75s cubic-bezier(.22,.8,.3,1) var(--mzv-d,0ms),translate .75s cubic-bezier(.22,.8,.3,1) var(--mzv-d,0ms),transform .35s var(--ease,ease),box-shadow .35s var(--ease,ease)!important}
+body #gamesGrid .game-card.mzv-off{opacity:0!important;translate:0 var(--mzv-y,18px);transition:none!important}
+@media (prefers-reduced-motion:reduce){body #gamesGrid .game-card.mzv-off{opacity:1!important;translate:none}}
+
+/* ---------- 3) قائمة الأسعار: كروت متساوية ومتناسقة ---------- */
+body #pricesContent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;grid-auto-rows:minmax(160px,auto)}
+body #pricesContent .price-card-modern{--pc-bg:var(--v5-card);display:flex;width:100%;height:100%;min-height:160px;padding:1.5px!important;border-radius:22px!important;
+  background:var(--hair)!important;animation:none!important;box-shadow:0 10px 22px -16px rgba(0,0,0,.6)!important;
+  transition:transform .3s cubic-bezier(.3,1.3,.5,1),box-shadow .3s!important}
+body.light-theme #pricesContent .price-card-modern{box-shadow:0 12px 24px -16px rgba(91,47,224,.45)!important}
+body #pricesContent .price-card-modern::after{display:none!important}
+body #pricesContent .price-card-modern .price-card-content{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  min-height:0;height:auto;gap:6px;padding:14px 8px 12px;border-radius:20.5px!important;background:var(--pc-bg)!important;position:relative;
+  background-image:radial-gradient(120% 70% at 50% -10%,var(--primary-glow),transparent 62%)!important}
+body #pricesContent .price-card-modern .price-item-icon{flex:0 0 auto;width:54px;height:54px;margin:0 auto}
+body #pricesContent .price-card-modern .item-details{flex:1 1 auto;align-content:center;justify-content:center;width:100%;text-align:center}
+body #pricesContent .price-card-modern .price-area{flex:0 0 auto;width:100%;margin-top:auto;align-items:center;justify-content:flex-end;gap:5px}
+body #pricesContent .price-card-modern .item-price-tag{width:100%;max-width:136px;box-sizing:border-box;text-align:center;padding:7px 10px;border-radius:13px!important;
+  font-weight:800;box-shadow:0 8px 16px -8px var(--primary-glow)}
+body #pricesContent .price-card-modern .discount-wrapper{justify-content:center}
+@media (hover:hover){body #pricesContent .price-card-modern:hover{transform:translateY(-3px)!important;box-shadow:0 16px 30px -14px var(--primary-glow)!important}}
+body #pricesContent .price-card-modern:active{transform:scale(.97)!important}
+@media(max-width:360px){body #pricesContent{gap:8px;grid-auto-rows:minmax(150px,auto)}body #pricesContent .price-card-modern{min-height:150px}}
+
+/* أزرار أعلى قائمة الأسعار: مشاركة + تنزيل صورة */
+body .prices-top-bar{gap:8px!important;flex-wrap:nowrap}
+body .prices-top-bar .prices-share-btn{margin-inline-start:auto;white-space:nowrap;min-height:38px;padding:7px 11px;border-radius:13px!important;
+  background:var(--mz-tint)!important;border:1px solid var(--mz-border-strong)!important;color:var(--primary)!important;font-weight:800}
+body.light-theme .prices-top-bar .prices-share-btn{color:#5b2fe0!important}
+body .prices-top-bar .mz-dl-btn{margin-inline-start:0;background:var(--btn)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 8px 18px -8px var(--primary-glow)}
+body.light-theme .prices-top-bar .mz-dl-btn,body .prices-top-bar .mz-dl-btn span{color:#fff!important}
+body .prices-top-bar .mz-dl-btn:active{transform:scale(.95)}
+body .prices-top-bar .mz-dl-btn[disabled]{opacity:.7;cursor:wait}
+body .prices-top-bar .mz-dl-btn i{font-size:.85em!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+body .prices-top-bar .prices-share-btn[style*="hidden"]~.mz-dl-btn{visibility:hidden}
+@media(max-width:380px){body .prices-top-bar .prices-share-btn{padding:7px 8px;font-size:.7rem}}
+
+/* ---------- 4) الإشعارات والنوافذ المنبثقة: ألوان الموقع ---------- */
+body #walletCustomNotice,body .wallet-logout-overlay,body #mohabTopupSuccess,body #mohabOrderReceipt,body #mzNoteOv{background:var(--v5-pop)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body .wallet-notice-card,body .wallet-logout-dialog,body .mohab-receipt-card,body .mohab-topup-success-card,body #mzNoteOv .mzn-box{
+  border:1px solid transparent!important;background:linear-gradient(var(--v5-card),var(--v5-card)) padding-box,var(--hair) border-box!important;color:var(--text-main)!important;
+  box-shadow:0 30px 70px -18px rgba(8,4,32,.65),0 0 40px -18px var(--primary-glow)!important}
+body.light-theme .wallet-notice-card,body.light-theme .wallet-logout-dialog,body.light-theme .mohab-receipt-card,body.light-theme .mohab-topup-success-card,body.light-theme #mzNoteOv .mzn-box{
+  color:#1b1540!important;box-shadow:0 28px 60px -20px rgba(91,47,224,.40)!important}
+body .wallet-notice-message,body .wallet-logout-dialog p,body .mohab-topup-success-card p,body .mohab-receipt-line span,body #mzNoteOv .mzn-ttl small{color:var(--text-muted)!important}
+body .wallet-notice-title,body .wallet-logout-dialog h3,body .mohab-topup-success-card h3{color:var(--text-main)!important}
+body.light-theme .wallet-notice-title,body.light-theme .wallet-logout-dialog h3,body.light-theme .mohab-topup-success-card h3,body.light-theme .mohab-receipt-head b{color:#1b1540!important}
+body.light-theme .mohab-receipt-line b{color:#1b1540}
+body .mohab-receipt-head small,body .mohab-topup-success-code{color:var(--primary)!important}
+body .wallet-notice-cancel,body .wallet-logout-cancel,body .mohab-receipt-close,body .mohab-topup-success-actions [data-action="close"],body #mzNoteOv .mzn-x{
+  background:var(--mz-tint)!important;color:var(--text-main)!important;border:1px solid var(--mz-border-strong)!important}
+body.light-theme .wallet-notice-cancel,body.light-theme .wallet-logout-cancel,body.light-theme .mohab-receipt-close,body.light-theme .mohab-topup-success-actions [data-action="close"]{color:#3b2c8f!important;background:#f1ecff!important;border-color:rgba(106,61,240,.22)!important}
+body .wallet-notice-ok,body .mohab-receipt-done,body .mohab-topup-success-actions [data-action="receipt"],body #mzNoteOv .mzn-ok{background:var(--btn)!important;color:#fff!important;border:0!important;box-shadow:0 10px 22px -8px var(--primary-glow)!important}
+body .wallet-receipt-btn{background:var(--mz-tint)!important;border:1px solid var(--mz-border-strong)!important;color:var(--primary)!important;border-radius:12px!important}
+body.light-theme .wallet-receipt-btn{color:#5b2fe0!important}
+body .wallet-logout-icon{background:var(--mz-tint)!important;color:var(--primary)!important}
+body .mzc-toast{background:linear-gradient(var(--v5-card),var(--v5-card)) padding-box,var(--hair) border-box!important;border:1px solid transparent!important;color:var(--text-main)!important;border-radius:18px!important;box-shadow:0 18px 36px -14px rgba(8,4,32,.55),0 0 30px -14px var(--primary-glow)!important}
+body.light-theme .mzc-toast{color:#1b1540!important}
+body .mzc-toast button{color:var(--primary)!important}
+body.light-theme .mzc-toast button{color:#5b2fe0!important}
+
+
+/* ---------- 4-ب) إشعارات المحفظة: مواءمة الألوان (selectors أقوى من القواعد القديمة) ---------- */
+body #walletCustomNotice{background:var(--v5-pop)!important}
+body.light-theme #walletCustomNotice{background:var(--v5-pop)!important}
+body #walletCustomNotice .wallet-notice-card,body.light-theme #walletCustomNotice .wallet-notice-card{
+  border:1px solid transparent!important;background:linear-gradient(var(--v5-card),var(--v5-card)) padding-box,var(--hair) border-box!important;
+  box-shadow:0 30px 70px -18px rgba(8,4,32,.65),0 0 40px -18px var(--primary-glow)!important}
+body.light-theme #walletCustomNotice .wallet-notice-card{box-shadow:0 28px 60px -20px rgba(91,47,224,.40)!important;color:#1b1540!important}
+body #walletCustomNotice .wallet-notice-title{color:var(--text-main)!important}
+body.light-theme #walletCustomNotice .wallet-notice-title{color:#1b1540!important}
+body #walletCustomNotice .wallet-notice-message,body.light-theme #walletCustomNotice .wallet-notice-message{color:var(--text-muted)!important}
+body #walletCustomNotice .wallet-notice-ok,body.light-theme #walletCustomNotice .wallet-notice-ok{background:var(--btn)!important;color:#fff!important;box-shadow:0 10px 22px -8px var(--primary-glow)!important}
+body #walletCustomNotice .wallet-notice-cancel{color:var(--text-main)!important;background:var(--mz-tint)!important;border:1px solid var(--mz-border-strong)!important}
+body.light-theme #walletCustomNotice .wallet-notice-cancel{color:#3b2c8f!important;background:#f1ecff!important;border:1px solid rgba(106,61,240,.22)!important}
+body #walletCustomNotice .wallet-notice-actions button[data-cancel="1"]{background:transparent!important;color:var(--text-muted)!important}
+body.light-theme #walletCustomNotice .wallet-notice-actions button[data-cancel="1"]{background:transparent!important;color:#6a6490!important}
+body #walletCustomNotice .wallet-notice-card::before{background:linear-gradient(90deg,transparent,var(--primary),var(--accent),transparent)}
+body #walletCustomNotice .mz-sum-row,body.light-theme #walletCustomNotice .mz-sum-row{background:var(--mz-tint);border-color:var(--mz-border-strong)}
+body.light-theme #walletCustomNotice .mz-sum-row{background:linear-gradient(135deg,#fff,#f1ecff)}
+body.light-theme #walletCustomNotice .mz-sum-price .mz-sum-tx b{color:#5b2fe0}
+body.light-theme #walletCustomNotice .wallet-notice-actions button.mz-opt-tg{background:linear-gradient(135deg,#f0f6ff,#ece6ff)!important;color:#3b2c8f!important;border-color:rgba(106,61,240,.35)!important}
+/* نافذة تسجيل الخروج / الوصل / نجاح الشحن بنفس الأسلوب */
+body.light-theme .wallet-logout-overlay,body.light-theme #mohabTopupSuccess,body.light-theme #mohabOrderReceipt{background:var(--v5-pop)!important}
+
+/* ---------- 5) الوضع النهاري: توحيد باقي العناصر ---------- */
+body.light-theme .announcement-ticker{border-color:rgba(106,61,240,.18)!important;box-shadow:0 10px 22px -16px rgba(91,47,224,.5)}
+body.light-theme #mzWsBar{color:#fff!important;background:var(--btn)!important;box-shadow:0 8px 18px -10px var(--primary-glow)!important}
+body.light-theme.mz-ws-on #pricesContent::before{color:#5b2fe0!important;background:linear-gradient(90deg,#efe9ff,#e4edff)!important;border-color:rgba(106,61,240,.35)!important}
+body.light-theme .floating-gift{box-shadow:0 12px 26px -10px var(--primary-glow)!important}
+body.light-theme .modal-overlay{background:var(--v5-pop)!important}
+body.light-theme #pricesContent.auto-topup-prices-view .auto-topup-player-panel{background:linear-gradient(145deg,#ffffff,#f1ecff)!important;border-color:rgba(106,61,240,.28)!important}
+body.light-theme .auto-topup-player-head{color:#1b1540!important}
+body.light-theme .auto-topup-recent-toggle{background:#f1ecff!important;color:#3b2c8f!important;border-color:rgba(106,61,240,.25)!important}
+body.light-theme .auto-topup-recent-menu{background:#fff!important;border-color:rgba(106,61,240,.25)!important;box-shadow:0 14px 30px -12px rgba(91,47,224,.35)!important}
+body.light-theme .auto-topup-recent-item{color:#1b1540!important}
+body.light-theme .auto-topup-recent-item:hover,body.light-theme .auto-topup-recent-item:active{background:#f1ecff!important}
+body.light-theme .auto-topup-verify-btn.logged-in{background:#e7f8f0!important;color:#0b7a55!important;border-color:#8fd9bb!important}
+body.light-theme .auto-topup-player-state{color:#6a6490}
+body.light-theme .auto-topup-player-state.ok{color:#0b7a55}
+body.light-theme .auto-topup-player-state.bad{color:#c2262e}
+body.light-theme .auto-topup-id-disclaimer{color:#5b2fe0}
+body.light-theme .mz-note-badge{color:#3b2c8f!important;background:linear-gradient(135deg,#f1ecff,#e4edff)!important}
+</style>
+<style id="mohab-design-v5-extra">
+.v5-toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom,0px));translate:-50% 14px;z-index:1000010;max-width:min(92vw,420px);padding:11px 18px;border-radius:18px;border:1px solid transparent;
+  background:linear-gradient(var(--v5-card,#14102a),var(--v5-card,#14102a)) padding-box,var(--hair,linear-gradient(135deg,#9a6dff,#4f8bff)) border-box;color:var(--text-main,#f6f4ff);
+  font:700 .85rem 'Readex Pro',sans-serif;text-align:center;box-shadow:0 18px 36px -14px rgba(8,4,32,.55),0 0 30px -14px var(--primary-glow,rgba(139,92,255,.4));
+  opacity:0;pointer-events:none;transition:opacity .35s ease,translate .35s cubic-bezier(.2,.85,.25,1)}
+.v5-toast.show{opacity:1;translate:-50% 0}
+body.light-theme .v5-toast{color:#1b1540}
+</style>
+<script id="mohab-design-v5-js">
+(function(){
+  'use strict';
+  /* ============ 1) ظهور كروت المنتجات التدريجي أثناء التمرير (نزول وصعود) ============ */
+  try{
+    var grid=document.getElementById('gamesGrid');
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(grid&&('IntersectionObserver' in window)&&!reduce){
+      var dir=1,lastY=window.scrollY||0,pending=[],raf=0,sweepT=0;
+      window.addEventListener('scroll',function(){var y=window.scrollY||0;if(Math.abs(y-lastY)>3){dir=y>lastY?1:-1;lastY=y;}},{passive:true});
+      var reveal=function(c,i){
+        c.style.setProperty('--mzv-y',(dir<0?-18:18)+'px');
+        c.style.setProperty('--mzv-d',Math.min(i,6)*55+'ms');
+        void c.offsetWidth;
+        c.classList.remove('mzv-off');
+      };
+      var flush=function(){
+        raf=0;var list=pending;pending=[];
+        list.sort(function(a,b){return ((a.top-b.top)*dir)||(b.left-a.left);});
+        list.forEach(function(it,i){if(it.el.classList.contains('mzv-off'))reveal(it.el,i);});
+      };
+      var ioShow=new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          if(e.isIntersecting&&e.target.classList.contains('mzv-off')){
+            var r=e.boundingClientRect;pending.push({el:e.target,top:r.top,left:r.left});
+          }
+        });
+        if(pending.length&&!raf)raf=requestAnimationFrame(flush);
+      },{threshold:[0,.08],rootMargin:'0px 0px -5% 0px'});
+      /* تجهيز الكرت للظهور من جديد فقط بعد ما يبعد تمامًا عن الشاشة (فلا يظهر أي وميض) */
+      var ioHide=new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          var c=e.target;
+          if(!e.isIntersecting&&!c.classList.contains('mzv-off')){c.style.setProperty('--mzv-d','0ms');c.classList.add('mzv-off');}
+        });
+      },{threshold:0,rootMargin:'35% 0px 35% 0px'});
+      var seen=new WeakSet();
+      var prep=function(){
+        grid.querySelectorAll('.game-card').forEach(function(c){
+          if(seen.has(c))return;seen.add(c);
+          c.classList.add('mzv-off');ioShow.observe(c);ioHide.observe(c);
+        });
+      };
+      /* شبكة أمان: أي كرت داخل الشاشة وما زال مخفيًا يظهر */
+      var sweep=function(){
+        var vh=window.innerHeight||800;
+        grid.querySelectorAll('.game-card.mzv-off').forEach(function(c,i){
+          if(c.offsetParent===null)return;
+          var r=c.getBoundingClientRect();
+          if(r.bottom>0&&r.top<vh*.95)reveal(c,i);
+        });
+      };
+      var sweepSoon=function(){clearTimeout(sweepT);sweepT=setTimeout(sweep,350);};
+      new MutationObserver(function(){prep();sweepSoon();}).observe(grid,{childList:true});
+      window.addEventListener('scroll',sweepSoon,{passive:true});
+      window.addEventListener('resize',sweepSoon);
+      prep();setTimeout(sweep,2500);setTimeout(sweep,6000);
+    }
+  }catch(_){}
+
+  /* ============ 2) تنزيل قائمة الأسعار كصورة ============ */
+  var FONT="'Readex Pro',Tahoma,Arial,sans-serif";
+  function toast(msg){
+    var t=document.getElementById('v5Toast');
+    if(!t){t=document.createElement('div');t.id='v5Toast';t.className='v5-toast';t.setAttribute('role','status');document.body.appendChild(t);}
+    t.textContent=msg;void t.offsetWidth;t.classList.add('show');
+    clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},3200);
+  }
+  function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function loadImg(src,cache){
+    if(!src)return Promise.resolve(null);
+    if(cache.has(src))return cache.get(src);
+    var p=new Promise(function(res){
+      var im=new Image(),done=false,fin=function(v){if(!done){done=true;res(v);}};
+      im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';
+      im.onload=function(){fin(im);};im.onerror=function(){fin(null);};
+      setTimeout(function(){fin(null);},7000);im.src=src;
+    });
+    cache.set(src,p);return p;
+  }
+  function fit(ctx,text,maxW,startPx,weight,minPx){
+    var px=startPx;ctx.font=weight+' '+px+'px '+FONT;
+    while(ctx.measureText(text).width>maxW&&px>minPx){px-=2;ctx.font=weight+' '+px+'px '+FONT;}
+    return px;
+  }
+  function currentTitleInfo(){
+    var name='',method='';
+    try{
+      var g=(typeof globalGames!=='undefined'&&typeof currentGameId!=='undefined')?globalGames[currentGameId]:null;
+      if(g){
+        name=g.name||'';
+        var names={id:'شحن عن طريق ID',account:'شحن عن طريق الحساب'};
+        var t=(typeof currentPriceType!=='undefined')?currentPriceType:'';
+        method=names[t]||'';
+        if(t&&String(t).indexOf('custom_')===0){var idx=Number(String(t).split('_')[1]);method=(g.custom_methods&&g.custom_methods[idx]&&g.custom_methods[idx].name)||'طريقة شحن';}
+      }
+    }catch(_){}
+    if(!name){var n=document.getElementById('modalGameName');name=n?n.textContent.trim():'';}
+    return {name:name,method:method};
+  }
+  function collectItems(){
+    return Array.prototype.map.call(document.querySelectorAll('#pricesContent .price-card-modern'),function(c){
+      var q=c.querySelector('.item-quantity'),t=c.querySelector('.item-type'),qty='',type='';
+      if(t){qty=q?q.textContent.trim():'';type=t.textContent.trim();}else{type=q?q.textContent.trim():'';}
+      var tag=c.querySelector('.item-price-tag'),cn=c.querySelector('.coupon-price-new'),co=c.querySelector('.coupon-price-old'),od=c.querySelector('.old-price');
+      var price=tag?tag.textContent.trim():'',old=od?od.textContent.trim():'';
+      if(cn){price=cn.textContent.trim();old=co?co.textContent.trim():old;}
+      var im=c.querySelector('img.price-item-icon');
+      return {qty:qty,type:type,price:price,old:old,hasDisc:!!c.querySelector('.discount-badge')&&!!old,icon:im?(im.currentSrc||im.src):''};
+    }).filter(function(i){return i.price;});
+  }
+  async function buildImage(){
+    var items=collectItems();
+    if(!items.length)return null;
+    var info=currentTitleInfo();
+    var light=document.body.classList.contains('light-theme');
+    var P=light?{
+      bg1:'#f6f3ff',bg2:'#e6e0ff',card:'#ffffff',b1:'#d6c8ff',b2:'#7b4dff',text:'#14102b',muted:'#6a6490',
+      shadow:'rgba(91,47,224,.22)',pill1:'#7b4dff',pill2:'#5b2fe0',pill3:'#2f7bff',glow:'rgba(123,77,255,.14)',panel:'#ffffff',panelB:'rgba(106,61,240,.28)',
+      badgeBg:'#ffe4ea',badgeTx:'#c2264a',oldTx:'#8b86a8'
+    }:{
+      bg1:'#0b0820',bg2:'#170f3a',card:'#15102b',b1:'rgba(255,255,255,.28)',b2:'#8b5cff',text:'#f6f4ff',muted:'#a39dc6',
+      shadow:'rgba(0,0,0,.45)',pill1:'#9a6dff',pill2:'#6a3df0',pill3:'#4f8bff',glow:'rgba(139,92,255,.22)',panel:'#1a1438',panelB:'rgba(168,140,255,.35)',
+      badgeBg:'rgba(244,63,94,.18)',badgeTx:'#ff8aa5',oldTx:'#8f89b3'
+    };
+    try{await Promise.all([document.fonts.load('800 60px "Readex Pro"'),document.fonts.load('600 30px "Readex Pro"'),document.fonts.load('400 26px "Readex Pro"')]);}catch(_){}
+    var cache=new Map();
+    var gameImgEl=document.getElementById('modalGameImg');
+    var imgs=await Promise.all(items.map(function(i){return loadImg(i.icon,cache);}));
+    var gameImg=await loadImg(gameImgEl&&(gameImgEl.currentSrc||gameImgEl.src),cache);
+
+    var W=1080,PAD=54,GAP=26,COLS=2,CW=(W-PAD*2-GAP)/2,CH=304;
+    var HEAD=360,TITLE_H=150,TY=HEAD-TITLE_H/2+42;
+    var rows=Math.ceil(items.length/COLS);
+    var gridTop=TY+TITLE_H+46;
+    var FOOT=230;
+    var H=Math.ceil(gridTop+rows*CH+(rows-1)*GAP+60+FOOT);
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var ctx=cv.getContext('2d');ctx.direction='rtl';ctx.textBaseline='alphabetic';
+
+    /* الخلفية */
+    var bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,P.bg1);bg.addColorStop(1,P.bg2);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    var g1=ctx.createRadialGradient(W*.9,HEAD+80,0,W*.9,HEAD+80,520);g1.addColorStop(0,P.glow);g1.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+    var g2=ctx.createRadialGradient(W*.05,H*.6,0,W*.05,H*.6,560);g2.addColorStop(0,light?'rgba(47,123,255,.12)':'rgba(79,139,255,.16)');g2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+
+    /* الهيدر */
+    var hg=ctx.createLinearGradient(0,0,W,HEAD);hg.addColorStop(0,'#7b4dff');hg.addColorStop(.55,'#5b2fe0');hg.addColorStop(1,'#2f7bff');
+    ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,HEAD-60);ctx.quadraticCurveTo(W/2,HEAD+40,0,HEAD-60);ctx.closePath();ctx.fill();
+    ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#fff';
+    [[170,90,150],[930,150,110],[560,40,70],[80,250,60],[1000,20,50]].forEach(function(c){ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,Math.PI*2);ctx.fill();});
+    ctx.restore();
+    ctx.textAlign='center';ctx.fillStyle='#fff';
+    ctx.font='700 28px '+FONT;if('letterSpacing' in ctx)ctx.letterSpacing='8px';
+    ctx.globalAlpha=.9;ctx.fillText('MOHAB STORE',W/2,92);ctx.globalAlpha=1;if('letterSpacing' in ctx)ctx.letterSpacing='0px';
+    ctx.font='800 92px '+FONT;ctx.fillText('موقع مهاب ستور',W/2,196);
+    ctx.font='500 30px '+FONT;ctx.globalAlpha=.92;ctx.fillText('أفضل الأسعار  •  شحن سريع وآمن  •  ثقة وأمان',W/2,252);ctx.globalAlpha=1;
+
+    /* بطاقة العنوان */
+    var tx=PAD+14,tw=W-(PAD+14)*2,ty=TY;
+    ctx.save();ctx.shadowColor=P.shadow;ctx.shadowBlur=36;ctx.shadowOffsetY=14;
+    rr(ctx,tx,ty,tw,TITLE_H,38);ctx.fillStyle=P.panel;ctx.fill();ctx.restore();
+    rr(ctx,tx,ty,tw,TITLE_H,38);ctx.lineWidth=2.5;ctx.strokeStyle=P.panelB;ctx.stroke();
+    var textRight=tx+tw-34,textLeft=tx+34;
+    if(gameImg){
+      var gs=96,gx=tx+tw-34-gs,gy=ty+(TITLE_H-gs)/2;
+      ctx.save();rr(ctx,gx,gy,gs,gs,26);ctx.clip();
+      var sc=Math.min(gs/gameImg.width,gs/gameImg.height),dw=gameImg.width*sc,dh=gameImg.height*sc;
+      ctx.drawImage(gameImg,gx+(gs-dw)/2,gy+(gs-dh)/2,dw,dh);ctx.restore();
+      textRight=gx-26;
+    }
+    var title='قائمة أسعار '+(info.name||'');
+    ctx.textAlign='right';ctx.fillStyle=P.text;
+    var tpx=fit(ctx,title,textRight-textLeft,50,'800',28);ctx.font='800 '+tpx+'px '+FONT;
+    var hasM=!!info.method;
+    ctx.fillText(title,textRight,hasM?ty+66:ty+TITLE_H/2+tpx*.35);
+    if(hasM){
+      var mpx=fit(ctx,info.method,textRight-textLeft,30,'500',20);ctx.fillStyle=P.muted;ctx.font='500 '+mpx+'px '+FONT;
+      ctx.fillText(info.method,textRight,ty+112);
+    }
+
+    /* الكروت */
+    items.forEach(function(it,i){
+      var col=i%COLS,row=Math.floor(i/COLS);
+      var x=PAD+(COLS-1-col)*(CW+GAP),y=gridTop+row*(CH+GAP);
+      ctx.save();ctx.shadowColor=P.shadow;ctx.shadowBlur=26;ctx.shadowOffsetY=10;
+      rr(ctx,x,y,CW,CH,36);var bgr=ctx.createLinearGradient(x,y,x+CW,y+CH);bgr.addColorStop(0,P.b1);bgr.addColorStop(.5,light?'#c9b6ff':'rgba(255,255,255,.06)');bgr.addColorStop(1,P.b2);
+      ctx.fillStyle=bgr;ctx.fill();ctx.restore();
+      rr(ctx,x+3,y+3,CW-6,CH-6,33);ctx.fillStyle=P.card;ctx.fill();
+      ctx.save();rr(ctx,x+3,y+3,CW-6,CH-6,33);ctx.clip();
+      var rg=ctx.createRadialGradient(x+CW/2,y-20,0,x+CW/2,y-20,CW*.8);rg.addColorStop(0,P.glow);rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(x,y,CW,CH);ctx.restore();
+
+      var cx=x+CW/2,top=y+20,pillH=64,pillY=y+CH-22-pillH;
+      var areaTop=top,areaBottom=pillY-(it.old?44:14);
+      var img=imgs[i];
+      if(img){
+        var s=72,sc2=Math.min(s/img.width,s/img.height),w2=img.width*sc2,h2=img.height*sc2;
+        ctx.drawImage(img,cx-w2/2,areaTop+(s-h2)/2,w2,h2);areaTop+=s+6;
+      }
+      /* الاسم */
+      var qtyPx=44,typePx=28,maxW=CW-56;
+      var gapTxt=14;
+      ctx.textAlign='left';
+      var wq=0,wt=0;
+      if(it.qty){ctx.font='800 '+qtyPx+'px '+FONT;wq=ctx.measureText(it.qty).width;}
+      if(it.type){ctx.font='500 '+typePx+'px '+FONT;wt=ctx.measureText(it.type).width;}
+      var total=wq+wt+((wq&&wt)?gapTxt:0);
+      if(!it.qty&&it.type){ /* اسم واحد فقط */
+        var np=fit(ctx,it.type,maxW,40,'800',22);ctx.font='800 '+np+'px '+FONT;ctx.fillStyle=P.text;ctx.textAlign='center';
+        ctx.fillText(it.type,cx,areaTop+(areaBottom-areaTop)/2+np*.35);
+      }else{
+        var k=total>maxW?maxW/total:1;
+        var qp=Math.floor(qtyPx*k),tp=Math.floor(typePx*k);
+        ctx.font='800 '+qp+'px '+FONT;wq=ctx.measureText(it.qty).width;
+        ctx.font='500 '+tp+'px '+FONT;wt=it.type?ctx.measureText(it.type).width:0;
+        var tot=wq+wt+((wq&&wt)?gapTxt:0);
+        var right=cx+tot/2,base=areaTop+(areaBottom-areaTop)/2+qp*.35;
+        ctx.textAlign='left';
+        ctx.font='800 '+qp+'px '+FONT;ctx.fillStyle=P.text;ctx.fillText(it.qty,right-wq,base);
+        if(it.type){ctx.font='500 '+tp+'px '+FONT;ctx.fillStyle=P.muted;ctx.fillText(it.type,right-wq-(wq?gapTxt:0)-wt,base);}
+      }
+      /* السعر القديم + خصم */
+      if(it.old){
+        ctx.textAlign='left';ctx.font='500 25px '+FONT;var wo=ctx.measureText(it.old).width;
+        var bw=0,badge='خصم';
+        if(it.hasDisc){ctx.font='700 20px '+FONT;bw=ctx.measureText(badge).width+24;}
+        var gp=it.hasDisc?10:0,tot2=wo+bw+gp,sx=cx-tot2/2,by=pillY-22;
+        ctx.font='500 25px '+FONT;ctx.fillStyle=P.oldTx;ctx.fillText(it.old,sx+bw+gp,by);
+        ctx.strokeStyle=P.oldTx;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+bw+gp,by-9);ctx.lineTo(sx+bw+gp+wo,by-9);ctx.stroke();
+        if(it.hasDisc){rr(ctx,sx,by-28,bw,34,17);ctx.fillStyle=P.badgeBg;ctx.fill();ctx.font='700 20px '+FONT;ctx.fillStyle=P.badgeTx;ctx.textAlign='center';ctx.fillText(badge,sx+bw/2,by-4);}
+      }
+      /* زر السعر */
+      var pw=Math.min(CW-64,330),px0=cx-pw/2;
+      var pg=ctx.createLinearGradient(px0,pillY,px0+pw,pillY+pillH);pg.addColorStop(0,P.pill1);pg.addColorStop(.55,P.pill2);pg.addColorStop(1,P.pill3);
+      ctx.save();ctx.shadowColor='rgba(106,61,240,.45)';ctx.shadowBlur=18;ctx.shadowOffsetY=8;rr(ctx,px0,pillY,pw,pillH,22);ctx.fillStyle=pg;ctx.fill();ctx.restore();
+      var pp=fit(ctx,it.price,pw-30,32,'800',20);ctx.font='800 '+pp+'px '+FONT;ctx.fillStyle='#fff';ctx.textAlign='center';
+      ctx.fillText(it.price,cx,pillY+pillH/2+pp*.35);
+    });
+
+    /* الفوتر */
+    var fy=gridTop+rows*CH+(rows-1)*GAP+56;
+    var fg=ctx.createLinearGradient(PAD,fy,W-PAD,fy+150);fg.addColorStop(0,'#7b4dff');fg.addColorStop(.6,'#5b2fe0');fg.addColorStop(1,'#2f7bff');
+    ctx.save();ctx.shadowColor='rgba(91,47,224,.35)';ctx.shadowBlur=30;ctx.shadowOffsetY=12;rr(ctx,PAD,fy,W-PAD*2,150,40);ctx.fillStyle=fg;ctx.fill();ctx.restore();
+    ctx.textAlign='center';ctx.fillStyle='#fff';
+    ctx.font='800 40px '+FONT;ctx.fillText('شكرًا لثقتكم في موقع مهاب ستور',W/2,fy+62);
+    var link='';try{link=location.origin.replace(/^https?:\/\//,'');}catch(_){}
+    ctx.font='600 28px '+FONT;ctx.globalAlpha=.95;ctx.direction='ltr';ctx.fillText(link||'MOHAB STORE',W/2,fy+112);ctx.direction='rtl';ctx.globalAlpha=1;
+    var d='';try{d=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});}catch(_){}
+    if(d){ctx.font='500 24px '+FONT;ctx.fillStyle=P.muted;ctx.fillText('تاريخ القائمة: '+d,W/2,fy+150+46);}
+    return cv;
+  }
+  window.mzDownloadPriceImage=async function(btn){
+    if(!btn||btn.disabled)return;
+    var lab=btn.querySelector('span'),old=lab?lab.textContent:'';
+    btn.disabled=true;if(lab)lab.textContent='جاري التجهيز...';
+    try{
+      var cv=await buildImage();
+      if(!cv){toast('لا توجد أسعار لتنزيلها حاليًا');return;}
+      var blob=await new Promise(function(res){cv.toBlob(res,'image/png');});
+      if(!blob)throw new Error('blob');
+      var info=currentTitleInfo();
+      var fname='MOHAB-STORE_'+(info.name||'prices').replace(/[\\\/:*?"<>|\s]+/g,'_')+'.png';
+      var url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=fname;a.rel='noopener';document.body.appendChild(a);a.click();
+      setTimeout(function(){a.remove();URL.revokeObjectURL(url);},6000);
+      toast('تم تنزيل صورة قائمة الأسعار');
+    }catch(e){
+      toast('تعذر إنشاء الصورة، حاول مرة أخرى');
+    }finally{
+      btn.disabled=false;if(lab)lab.textContent=old;
+    }
+  };
+})();
+</script>
 
 </body>
 </html>
