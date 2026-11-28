@@ -8362,7 +8362,7 @@ body #gamesGrid .game-card.mzv-off{opacity:0!important;translate:0 var(--mzv-y,1
 @media (prefers-reduced-motion:reduce){body #gamesGrid .game-card.mzv-off{opacity:1!important;translate:none}}
 
 /* ---------- 3) قائمة الأسعار: كروت متساوية ومتناسقة ---------- */
-body #pricesContent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;grid-auto-rows:minmax(160px,auto)}
+body #pricesContent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
 body #pricesContent .price-card-modern{--pc-bg:var(--v5-card);display:flex;width:100%;height:100%;min-height:160px;padding:1.5px!important;border-radius:22px!important;
   background:var(--hair)!important;animation:none!important;box-shadow:0 10px 22px -16px rgba(0,0,0,.6)!important;
   transition:transform .3s cubic-bezier(.3,1.3,.5,1),box-shadow .3s!important}
@@ -8379,7 +8379,7 @@ body #pricesContent .price-card-modern .item-price-tag{width:100%;max-width:136p
 body #pricesContent .price-card-modern .discount-wrapper{justify-content:center}
 @media (hover:hover){body #pricesContent .price-card-modern:hover{transform:translateY(-3px)!important;box-shadow:0 16px 30px -14px var(--primary-glow)!important}}
 body #pricesContent .price-card-modern:active{transform:scale(.97)!important}
-@media(max-width:360px){body #pricesContent{gap:8px;grid-auto-rows:minmax(150px,auto)}body #pricesContent .price-card-modern{min-height:150px}}
+@media(max-width:360px){body #pricesContent{gap:8px}body #pricesContent .price-card-modern{min-height:150px}}
 
 /* أزرار أعلى قائمة الأسعار: مشاركة + تنزيل صورة */
 body .prices-top-bar{gap:8px!important;flex-wrap:nowrap}
@@ -8460,6 +8460,26 @@ body.light-theme .auto-topup-player-state.ok{color:#0b7a55}
 body.light-theme .auto-topup-player-state.bad{color:#c2262e}
 body.light-theme .auto-topup-id-disclaimer{color:#5b2fe0}
 body.light-theme .mz-note-badge{color:#3b2c8f!important;background:linear-gradient(135deg,#f1ecff,#e4edff)!important}
+
+/* ---------- 6) شارة الخصم على المنتجات: صغيرة وأنيقة في ركن الكرت ---------- */
+@keyframes v5DiscShine{0%{background-position:150% 0}100%{background-position:-150% 0}}
+body.mz-has-discount #gamesGrid .game-card::after{
+  content:"خصم"!important;position:absolute!important;inset:auto!important;top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;
+  width:auto!important;height:auto!important;min-width:0!important;max-width:none!important;margin:0!important;
+  padding:3px 11px 4px!important;border-radius:999px!important;transform:none!important;filter:none!important;opacity:1!important;
+  font:800 .7rem/1.3 'Readex Pro',sans-serif!important;letter-spacing:.2px;color:#fff!important;
+  background:linear-gradient(110deg,#ff5d7d 0%,#f43f5e 35%,#ff9db1 50%,#e11d74 65%,#c026d3 100%)!important;background-size:260% 100%!important;
+  border:1px solid rgba(255,255,255,.45)!important;
+  box-shadow:0 6px 14px -4px rgba(244,63,94,.65),inset 0 1px 0 rgba(255,255,255,.4)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.3);z-index:4;pointer-events:none;overflow:visible!important;
+  animation:mzDiscPop .55s cubic-bezier(.2,1.5,.4,1) both,v5DiscShine 3s linear .6s infinite!important}
+@media (prefers-reduced-motion:reduce){body.mz-has-discount #gamesGrid .game-card::after{animation:none!important}}
+
+/* شريط "أسعار التجار" أعلى القائمة: صغير ومرتب */
+body.mz-ws-on #pricesContent::before{align-self:start!important;height:auto!important;min-height:0!important;margin:0 0 2px!important;padding:6px 14px!important;
+  border-radius:999px!important;font-size:.76rem!important;line-height:1.5!important;font-weight:800!important;justify-self:center;max-width:100%;width:auto;
+  background:linear-gradient(90deg,rgba(139,92,255,.22),rgba(79,155,255,.14))!important;border:1px solid var(--mz-border-strong,rgba(139,92,255,.5))!important;color:var(--primary)!important}
+body.light-theme.mz-ws-on #pricesContent::before{color:#5b2fe0!important}
 </style>
 <style id="mohab-design-v5-extra">
 .v5-toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom,0px));translate:-50% 14px;z-index:1000010;max-width:min(92vw,420px);padding:11px 18px;border-radius:18px;border:1px solid transparent;
