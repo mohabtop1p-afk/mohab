@@ -8243,7 +8243,7 @@ function normalize(raw){
     enabled:raw.enabled!==false,
     image:safe(raw.image||'')||DEF_IMG,
     size:clamp(raw.size,230,120,380),
-    duration:clamp(raw.duration,2.5,0.5,15),
+    duration:clamp(raw.duration,2.5,0.5,600),
     text:String(raw.text||'').trim().slice(0,60)||DEF_TEXT,
     typing:lines.length?lines:DEF_TYPING.slice()
   };
@@ -8308,7 +8308,7 @@ function show(){
   if(!build())return false;
   if(hideT){clearTimeout(hideT);hideT=null;}if(safeT)clearTimeout(safeT);
   applyCfg();visible=true;shownAt=Date.now();el.classList.remove('out');startTyping();
-  safeT=setTimeout(hideNow,9000);
+  safeT=setTimeout(hideNow,(cfg.duration*1000)+9000);
   refresh();
   return true;
 }
