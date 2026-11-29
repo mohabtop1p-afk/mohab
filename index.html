@@ -1841,6 +1841,41 @@ body.light-theme .wallet-notice-icon{color:#fff!important}
 .slide.fit-cover{object-fit:cover!important}
 .slide-wrapper-box .slide{transition:opacity .45s ease}
 </style>
+<style id="mzUnavailStyles">
+.price-card-modern.mz-unavail{opacity:.78;cursor:not-allowed!important;position:relative}
+.price-card-modern.mz-unavail:hover{transform:none!important;box-shadow:none!important}
+.price-card-modern.mz-unavail .price-item-icon,.price-card-modern.mz-unavail .item-details,.price-card-modern.mz-unavail .auto-open-ico{filter:grayscale(.9);opacity:.6}
+.price-card-modern.mz-unavail .price-area{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mz-un-tag{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:12px;font-weight:900;font-size:.82rem;line-height:1.3;color:#f87171;background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.4);white-space:nowrap;box-shadow:0 0 14px rgba(239,68,68,.12)}
+.mz-un-price{margin-top:5px;font-size:.78rem;font-weight:800;color:var(--text-muted,#94a3b8);text-decoration:line-through;direction:ltr;text-align:center;opacity:.85}
+body.light-theme .mz-un-tag{color:#dc2626;background:#fef2f2;border-color:#fecaca;box-shadow:none}
+</style>
+<script id="mzUnavailHelpers">
+(function(){
+var RE=/^(?:غير\s*(?:متوفر|متاح)\S*|نفد\S*(?:\s+الكمية)?|نفذ\S*(?:\s+الكمية)?|out\s*of\s*stock|unavailable|sold\s*out)$/i;
+var TAIL=/\s+(?:غير\s*(?:متوفر|متاح)\S*)\s*$/;
+/* يفصل علامة «| غير متوفر» عن باقي السطر: يرجع {text: السطر بدون العلامة, unavailable: true/false} */
+window.mzSplitUnavail=function(v){
+  v=String(v==null?'':v);var un=false,parts=v.split('|'),keep=[];
+  for(var i=0;i<parts.length;i++){if(RE.test(parts[i].trim())){un=true;continue;}keep.push(parts[i]);}
+  if(keep.length&&TAIL.test(keep[0])){keep[0]=keep[0].replace(TAIL,'');un=true;}
+  return {text:keep.join('|').trim(),unavailable:un};
+};
+window.mzShowUnavailName=function(name){
+  name=String(name||'').trim();
+  var msg=(name?'الباقة «'+name+'» ':'هذه الباقة ')+'غير متوفرة حالياً. اختر باقة أخرى متاحة، أو عاود المحاولة لاحقاً.';
+  try{if(typeof walletShowNotice==='function'){walletShowNotice('غير متوفر حالياً',msg,'warning');return;}}catch(e){}
+  alert(msg);
+};
+window.mzShowUnavail=function(el){var n='';try{n=decodeURIComponent(el.getAttribute('data-pack')||'');}catch(e){}window.mzShowUnavailName(n);};
+window.mzUnavailDecorate=function(html,p){
+  if(!p||!p.unavailable)return html;
+  html=html.replace('class="price-card-modern auto-topup-price-card','class="price-card-modern mz-unavail auto-topup-price-card');
+  html=html.replace('<div class="item-price-tag">','<div class="mz-un-tag"><i class="fas fa-ban"></i> غير متوفر</div><div class="mz-un-price">');
+  return html;
+};
+})();
+</script>
 </head>
 <body>
 
@@ -3360,7 +3395,7 @@ globalGames = data || {};
                 lines.forEach(line => {
                     let parts = line.split('=');
                     if(parts.length === 2) {
-                        let name = parts[0].trim(); let rawVal = parts[1].trim(); let finalPrice = rawVal; let oldPriceHtml = '';
+                        let name = parts[0].trim(); let rawVal = parts[1].trim(); const mzUn = window.mzSplitUnavail(rawVal); rawVal = mzUn.text; let finalPrice = rawVal; let oldPriceHtml = '';
                         if(rawVal.includes('بدل')) { let priceParts = rawVal.split('بدل'); finalPrice = priceParts[0].trim(); let oldPrice = priceParts[1].trim(); oldPriceHtml = `<div class="discount-wrapper"><span class="discount-badge">خصم</span><span class="old-price">${mzEsc(oldPrice)}</span></div>`; }
                         let couponPriceHtml='';
                         if(walletCouponIsActive(walletNextDiscount)){
@@ -3370,11 +3405,11 @@ globalGames = data || {};
                         let quantityMatch = name.match(/[0-9,\.]+/); let quantity = quantityMatch ? quantityMatch[0] : ''; let itemName = name.replace(/[0-9,\.]+/, '').trim(); if (!itemName && !quantity) { itemName = name; }
                         let displayNameHtml = quantity ? `<span class="item-quantity">${mzEsc(quantity)}</span> <span class="item-type">${mzEsc(itemName)}</span>` : `<span class="item-quantity" style="font-size: 1rem;">${mzEsc(itemName)}</span>`;
                         
-                        htmlString += `<div class="price-card-modern" style="cursor: pointer;" data-game="${encodeURIComponent(game.name)}" data-pack="${encodeURIComponent(name)}" data-price="${encodeURIComponent(finalPrice)}" data-method="${encodeURIComponent(methodTextForWhatsApp)}" onclick="openWhatsApp(this)">
+                        htmlString += `<div class="price-card-modern${mzUn.unavailable?' mz-unavail':''}" style="cursor: pointer;" ${mzUn.unavailable?'aria-disabled="true" ':''}data-game="${encodeURIComponent(game.name)}" data-pack="${encodeURIComponent(name)}" data-price="${encodeURIComponent(finalPrice)}" data-method="${encodeURIComponent(methodTextForWhatsApp)}" onclick="${mzUn.unavailable?'mzShowUnavail(this)':'openWhatsApp(this)'}">
                                         <div class="price-card-content">
                                             ${(game.package_icons && game.package_icons[name]) || game.price_icon ? `<img referrerpolicy="no-referrer" class="price-item-icon" src="${mzEsc(mzSafeUrl((game.package_icons && game.package_icons[name]) || game.price_icon))}" alt="" loading="lazy" decoding="async">` : ''}
                                             <div class="item-details">${displayNameHtml}</div>
-                                            <div class="price-area">${oldPriceHtml}${couponPriceHtml ? couponPriceHtml : `<div class="item-price-tag">${mzEsc(finalPrice)}</div>`}</div>
+                                            <div class="price-area">${mzUn.unavailable ? `<div class="mz-un-tag"><i class="fas fa-ban"></i> غير متوفر</div>${finalPrice ? `<div class="mz-un-price">${mzEsc(finalPrice)}</div>` : ''}` : `${oldPriceHtml}${couponPriceHtml ? couponPriceHtml : `<div class="item-price-tag">${mzEsc(finalPrice)}</div>`}`}</div>
                                         </div>
                                        </div>`;
                     }
@@ -3424,9 +3459,9 @@ globalGames = data || {};
         function autoTopupParsePriceLines(text){
             return String(text||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
                 const halves=line.split('='); if(halves.length<2)return null;
-                const name=halves.shift().trim(); const rhs=halves.join('=').trim(); const parts=rhs.split('|').map(x=>x.trim());
+                const name=halves.shift().trim(); const rhs=halves.join('=').trim(); const mzU=window.mzSplitUnavail(rhs); const parts=mzU.text.split('|').map(x=>x.trim());
                 const price=parts[0]||''; const service=parts[1]||''; const extra=parts.slice(2).join('|');
-                if(!name||!price||!/^\d+$/.test(service))return null;
+                if(!name||!price||(!mzU.unavailable&&!/^\d+$/.test(service)))return null;
                 const parameters={};
                 if(extra){extra.split('&').forEach(pair=>{const at=pair.indexOf('=');if(at>0){const k=pair.slice(0,at).trim(),v=pair.slice(at+1).trim();if(/^[a-zA-Z0-9_]{1,40}$/.test(k)&&v)parameters[k]=v;}});}
                 let open=null;
@@ -3439,7 +3474,7 @@ globalGames = data || {};
                     open={min,max,per,step,unit:String(parameters.unit||'').trim().slice(0,30)};
                     ['open','min','max','per','step','unit'].forEach(k=>{delete parameters[k];});
                 }
-                return {name,price,service,parameters,open};
+                return {name,price,service,parameters,open,unavailable:mzU.unavailable};
             }).filter(Boolean);
         }
         function autoTopupGameKey(game){
@@ -3508,7 +3543,7 @@ globalGames = data || {};
                 </div>
                 <div id="autoTopupInlinePlayerState" class="auto-topup-player-state ${stateClass}" aria-live="polite">${stateText}</div><div class="auto-topup-id-disclaimer"><i class="fas fa-shield-halved"></i><span>تأكد من صحة المعرّف قبل تأكيد الشحن.</span></div>
             </section>`;
-            const cards=packs.map((p,i)=>{if(p.open)return autoTopupOpenCardHtml(p,i,game,icon);const packIcon=String((game.package_icons&&game.package_icons[p.name])||icon||'').trim();const packIconHtml=packIcon?`<img referrerpolicy="no-referrer" class="price-item-icon" src="${autoTopupEscape(packIcon)}" alt="" loading="lazy" decoding="async">`:'<i class="fas fa-gem" style="font-size:30px;color:#7c4dff"></i>';return `<button type="button" class="price-card-modern auto-topup-price-card" data-auto-index="${i}" onclick="selectAutoTopupPack(${i})"><div class="price-card-content">${packIconHtml}<div class="item-details"><span class="item-quantity">${autoTopupEscape(p.name)}</span></div><div class="price-area"><div class="item-price-tag">${autoTopupEscape(p.price)}</div></div></div></button>`;}).join('');
+            const cards=packs.map((p,i)=>{if(p.open)return autoTopupOpenCardHtml(p,i,game,icon);const packIcon=String((game.package_icons&&game.package_icons[p.name])||icon||'').trim();const packIconHtml=packIcon?`<img referrerpolicy="no-referrer" class="price-item-icon" src="${autoTopupEscape(packIcon)}" alt="" loading="lazy" decoding="async">`:'<i class="fas fa-gem" style="font-size:30px;color:#7c4dff"></i>';return `<button type="button" class="price-card-modern auto-topup-price-card" data-auto-index="${i}" onclick="selectAutoTopupPack(${i})"><div class="price-card-content">${packIconHtml}<div class="item-details"><span class="item-quantity">${autoTopupEscape(p.name)}</span></div><div class="price-area"><div class="item-price-tag">${autoTopupEscape(p.price)}</div></div></div></button>`;}).map((h,i)=>window.mzUnavailDecorate(h,packs[i])).join('');
             content.classList.add('auto-topup-prices-view');content.innerHTML=panel+(cards||'<div class="empty-msg" style="grid-column:1/-1">لا توجد باقات شحن صالحة حالياً. راجع إعدادات الأسعار داخل لوحة التحكم.</div>');
             document.getElementById('stepSelection').classList.remove('active');document.getElementById('stepPrices').classList.add('active');document.getElementById('modalScrollBox').scrollTop=0;
             const title=document.querySelector('#stepPrices .prices-top-bar span');if(title)title.textContent='باقات الشحن التلقائي';const shareBtn=document.querySelector('#stepPrices .prices-share-btn');if(shareBtn)shareBtn.style.visibility='hidden';
@@ -3632,7 +3667,7 @@ globalGames = data || {};
             try{if(walletUser&&autoTopupSelectedGame){const apath=autoTopupAccountPath(autoTopupSelectedGame);const old=(await mzDbGet(apath))||{};await mzDbWrite(apath,{currentId:'',nickname:'',region:'',verified:false,recent:autoTopupRecentList(old),updatedAt:firebase.database.ServerValue.TIMESTAMP},'update');}}catch(error){console.warn('تعذر تحديث حالة الحساب بعد تسجيل الخروج',error);}
         }
         async function selectAutoTopupPack(index){
-            let pack=autoTopupSelectedGame?._autoParsedPacks?.[index];if(!pack)return;
+            let pack=autoTopupSelectedGame?._autoParsedPacks?.[index];if(!pack)return;if(pack.unavailable){window.mzShowUnavailName(pack.name);return;}
             autoTopupSelectedPack=pack;
             const game=autoTopupSelectedGame;
             const input=document.getElementById('autoTopupInlinePlayerId');
