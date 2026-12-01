@@ -1,6 +1,39 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <!-- MOHAB STORE: always serve the latest design (no stale cached pages) -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="mohab-build" content="20261130235523">
+    <script>
+    (function(){
+      var BUILD='20261130235523';
+      try{
+        /* 1) remove old service workers + caches that may serve an old design */
+        if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
+        if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
+      }catch(e){}
+      /* 2) compare this page with the newest one on the server; if different, reload once */
+      try{
+        var u=new URL(location.href);
+        if(u.searchParams.get('_mv')===BUILD){u.searchParams.delete('_mv');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}
+        fetch(location.pathname+location.search.replace(/[?&]_mv=[^&]*/g,'')+(location.search&&!/^\?_mv=/.test(location.search)?'&':'?')+'_chk='+Date.now(),{cache:'no-store',credentials:'same-origin'})
+          .then(function(r){return r.ok?r.text():''})
+          .then(function(h){
+            var m=h.match(/name="mohab-build"\s+content="([^"]+)"/);
+            if(m&&m[1]&&m[1]!==BUILD){
+              var key='mohab_reload_'+m[1];
+              if(sessionStorage.getItem(key))return;
+              sessionStorage.setItem(key,'1');
+              var n=new URL(location.href);n.searchParams.set('_mv',m[1]);
+              location.replace(n.toString());
+            }
+          }).catch(function(){});
+      }catch(e){}
+    })();
+    </script>
+
     <!-- MOHAB STORE: Website favicon -->
     <link rel="icon" type="image/jpeg" href="/favicon.jpg">
     <link rel="shortcut icon" type="image/jpeg" href="/favicon.jpg">
@@ -3831,6 +3864,46 @@ globalGames = data || {};
         // محفظة المستخدم: Firebase Authentication + Realtime Database + Storage.
         // يعتمد الاعتماد المالي النهائي على Firebase Rules/Cloud Functions موثوقة من جهة الخادم.
         let walletUser = null, walletBalanceLoaded = false, walletAuthKnown = false, walletBalanceUsd = 0, walletBalanceEgp = 0, walletMethod = 'vodafone', walletFxRate = 50;
+
+        /* ===== MOHAB STORE: سعر الدولار التلقائي من Bybit P2P (USDT/EGP) ===== */
+        const MZ_BYBIT_WORKER_URL = '';   // (اختياري) رابط الـ Worker من ملف bybit-worker.js لو المتصفح منع الاتصال المباشر
+        const MZ_BYBIT_MARGIN_EGP = 0;     // هامش تضيفه على سعر Bybit بالجنيه (0 = السعر زي ما هو)
+        const MZ_BYBIT_REFRESH_MS = 5 * 60 * 1000;
+        let mzFxSource = 'store';
+        function mzMedian(a){a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;}
+        async function mzFetchBybitRate(){
+            const body={userId:'',tokenId:'USDT',currencyId:'EGP',payment:[],side:'1',size:'10',page:'1',amount:'',authMaker:false,canTrade:false};
+            let data=null;
+            try{
+                const r=await fetch('https://api2.bybit.com/fiat/otc/item/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+                if(r.ok)data=await r.json();
+            }catch(_){}
+            if(!data&&MZ_BYBIT_WORKER_URL){
+                try{const r=await fetch(MZ_BYBIT_WORKER_URL,{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Number(j.rate)>0)return Number(j.rate);}}catch(_){}
+            }
+            const items=(data&&data.result&&data.result.items)||[];
+            const prices=items.map(i=>Number(i.price)).filter(n=>Number.isFinite(n)&&n>0).slice(0,10);
+            if(!prices.length)return null;
+            return Math.round(mzMedian(prices)*100)/100;
+        }
+        async function mzApplyBybitRate(){
+            try{
+                const base=await mzFetchBybitRate();
+                if(!(base>0))return;
+                const n=Math.round((base+Number(MZ_BYBIT_MARGIN_EGP||0))*100)/100;
+                mzFxSource='bybit';
+                walletFxRate=n;storeUsdToEgp=n;
+                try{localStorage.setItem('mz_bybit_rate',JSON.stringify({n:n,t:Date.now()}));}catch(_){}
+                try{walletDisplayBalance();}catch(_){}
+                try{walletUpdateDepositCurrency();}catch(_){}
+            }catch(_){}
+        }
+        function mzStartBybitRate(){
+            try{const c=JSON.parse(localStorage.getItem('mz_bybit_rate')||'null');if(c&&c.n>0&&Date.now()-c.t<6*3600e3){walletFxRate=c.n;storeUsdToEgp=c.n;mzFxSource='bybit';}}catch(_){}
+            mzApplyBybitRate();
+            setInterval(mzApplyBybitRate,MZ_BYBIT_REFRESH_MS);
+            document.addEventListener('visibilitychange',()=>{if(!document.hidden)mzApplyBybitRate();});
+        }
         let walletDiscountSettings = {enabled:true, options:{5:{enabled:true,weight:45},6:{enabled:true,weight:25},7:{enabled:true,weight:15},8:{enabled:true,weight:8},9:{enabled:true,weight:5},10:{enabled:true,weight:2}}};
         let walletNextDiscount = null;
         let walletBalanceListener = null, walletHistoryListener = null, walletBanListener = null;
@@ -3854,7 +3927,8 @@ globalGames = data || {};
         function mzLoadMethods(force){
             if(!force&&Date.now()-mzMethodsAt<20000)return;mzMethodsAt=Date.now();
             mzDbGet('wallet_settings/depositMethods').then(v=>{if(v&&typeof v==='object'&&Object.keys(v).length){walletMethods=v;}walletRenderMethods();}).catch(()=>{walletRenderMethods();});
-            mzDbGet('wallet_settings/usdToEgp').then(v=>{const n=Number(v);if(Number.isFinite(n)&&n>0){walletFxRate=n;storeUsdToEgp=n;walletDisplayBalance();walletUpdateDepositCurrency();}}).catch(()=>{});
+            mzDbGet('wallet_settings/usdToEgp').then(v=>{const n=Number(v);if(Number.isFinite(n)&&n>0&&mzFxSource!=='bybit'){walletFxRate=n;storeUsdToEgp=n;walletDisplayBalance();walletUpdateDepositCurrency();}}).catch(()=>{});
+            mzStartBybitRate();
         }
         document.addEventListener('DOMContentLoaded',()=>{walletRenderMethods();setTimeout(()=>mzLoadMethods(true),1500);});
         window.addEventListener('load',()=>{walletRenderMethods();});
@@ -4325,7 +4399,7 @@ globalGames = data || {};
             const box=document.getElementById('walletDepositRateInfo'); if(!box)return;
             const usd=currency==='USD'?amount:amount/(Number(walletFxRate)||1);
             const egp=currency==='USD'?amount*(Number(walletFxRate)||1):amount;
-            box.className='wallet-muted wallet-rate-card';box.innerHTML=`<span class="wallet-rate-icon"><i class="fas fa-arrow-right-arrow-left"></i></span><div class="wallet-rate-content"><div class="wallet-rate-title">سعر الدولار في MOHAB STORE اليوم</div><div class="wallet-rate-value">1 USD = ${Number(walletFxRate).toLocaleString('ar-EG',{maximumFractionDigits:4})} جنيه</div><div class="wallet-rate-note">${amount>0?`قيمة المبلغ بالعملة الأخرى تقريبًا: <b>${(currency==='USD'?egp:usd).toLocaleString('en-US',{maximumFractionDigits:2})} ${currency==='USD'?'EGP':'USD'}</b>`:'اكتب المبلغ لمعرفة قيمته بالعملة الأخرى.'}</div></div>`;
+            box.className='wallet-muted wallet-rate-card';box.innerHTML=`<span class="wallet-rate-icon"><i class="fas fa-arrow-right-arrow-left"></i></span><div class="wallet-rate-content"><div class="wallet-rate-title">سعر الدولار اليوم (Bybit)</div><div class="wallet-rate-value">1 USD = ${Number(walletFxRate).toLocaleString('ar-EG',{maximumFractionDigits:4})} جنيه</div><div class="wallet-rate-note">${amount>0?`قيمة المبلغ بالعملة الأخرى تقريبًا: <b>${(currency==='USD'?egp:usd).toLocaleString('en-US',{maximumFractionDigits:2})} ${currency==='USD'?'EGP':'USD'}</b>`:'اكتب المبلغ لمعرفة قيمته بالعملة الأخرى.'}</div></div>`;
         }
         // ضغط الإيصال تدريجيًا (تصغير الأبعاد + خفض الجودة) حتى يصبح صغيرًا؛ أي فشل لا يمنع إكمال الطلب.
         async function walletDecodeImage(file) {
@@ -5156,7 +5230,7 @@ globalGames = data || {};
             mzStartRestSync(user,fn);
         });
         db.ref('wallet_settings/usdToEgp').on('value',snap=>{
-            const n=Number(snap.val());if(Number.isFinite(n)&&n>0){walletFxRate=n;storeUsdToEgp=n;}
+            const n=Number(snap.val());if(Number.isFinite(n)&&n>0&&mzFxSource!=='bybit'){walletFxRate=n;storeUsdToEgp=n;}
             if(walletUser && walletBalanceEgp>=0) walletBalanceUsd=walletBalanceEgp/(walletFxRate||1);
             walletDisplayBalance();walletUpdateDepositCurrency();
             if(currentCurrency==='USD'&&currentGameId&&currentPriceType&&document.getElementById('stepPrices')?.classList.contains('active'))showPrices(currentPriceType,true);
@@ -5614,7 +5688,7 @@ globalGames = data || {};
             <div id="walletTransferFields">
             <div class="wallet-field"><label id="walletTransferLabel">حوّل إلى الرقم التالي</label><div style="display:flex;gap:8px"><input id="walletTransferTarget" readonly value="01019614169"><button class="wallet-tab" style="white-space:nowrap" onclick="walletCopyTarget()">نسخ الرقم</button></div></div>
             <div class="wallet-field"><label>عملة الإيداع</label><select id="walletDepositCurrency" onchange="walletUpdateDepositCurrency()"><option value="EGP">جنيه مصري (EGP)</option><option value="USD">دولار أمريكي (USD)</option></select></div>
-            <div class="wallet-field"><label>المبلغ الذي حوّلته</label><input id="walletDepositAmount" type="number" min="1" step="0.01" placeholder="اكتب المبلغ" oninput="walletUpdateDepositCurrency()"><div id="walletDepositRateInfo" class="wallet-muted" style="margin-top:8px;line-height:1.8">سعر الدولار في مهاب ستور اليوم: جاري التحميل…</div></div>
+            <div class="wallet-field"><label>المبلغ الذي حوّلته</label><input id="walletDepositAmount" type="number" min="1" step="0.01" placeholder="اكتب المبلغ" oninput="walletUpdateDepositCurrency()"><div id="walletDepositRateInfo" class="wallet-muted" style="margin-top:8px;line-height:1.8">سعر الدولار اليوم (Bybit): جاري التحميل…</div></div>
             <div class="wallet-field"><label>رقم الهاتف/معرّف المحوّل</label><input id="walletSender" maxlength="80" placeholder="الرقم الذي حوّلت منه أو معرّفك"></div>
             <div class="wallet-field"><label>رقم العملية (اختياري)</label><input id="walletTransactionReference" maxlength="100" placeholder="رقم العملية الظاهر في تطبيق الدفع إن وجد"></div>
             <div class="wallet-field"><label>صورة إيصال التحويل</label><input id="walletReceipt" type="file" accept="image/*"></div>
