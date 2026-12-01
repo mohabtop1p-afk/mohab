@@ -1992,10 +1992,10 @@ body.light-theme #walletPage #walletDepositPane .dp-drop.has{background:#ecfdf5;
 #mzReceipt{display:none;position:fixed;inset:0;z-index:1002000;align-items:center;justify-content:center;padding:14px;background:rgba(8,7,16,.78);backdrop-filter:blur(6px);direction:rtl;overflow:auto}
 #mzReceipt .mzr-card{width:min(100%,420px);max-height:94vh;overflow:auto;border-radius:28px;background:linear-gradient(180deg,#16112e,#0c0920);border:1px solid rgba(124,77,255,.35);box-shadow:0 30px 90px #000b;animation:mzrIn .22s ease-out}
 @keyframes mzrIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-#mzReceipt .mzr-hero{position:relative;text-align:center;padding:26px 18px 46px;color:#fff;background:linear-gradient(135deg,#7b4dff,#5b2fe0 55%,#2f7bff);border-radius:28px 28px 50% 50%/28px 28px 34px 34px}
+#mzReceipt .mzr-hero{position:relative;text-align:center;padding:26px 18px 30px;color:#fff;background:linear-gradient(135deg,#7b4dff,#5b2fe0 55%,#2f7bff);border-radius:28px 28px 50% 50%/28px 28px 26px 26px}
 #mzReceipt .mzr-x{position:absolute;top:12px;inset-inline-start:12px;width:34px;height:34px;border:0;border-radius:11px;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 #mzReceipt .mzr-logo{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
-#mzReceipt .mzr-logo img{width:84%;height:84%;object-fit:contain}
+#mzReceipt .mzr-logo{border:3px solid #fff}#mzReceipt .mzr-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 #mzReceipt .mzr-logo span{font-weight:900;font-size:2rem;color:#5b2fe0}
 #mzReceipt .mzr-brand{font-weight:900;font-size:1.25rem;letter-spacing:.04em}
 #mzReceipt .mzr-sub{opacity:.88;font-size:.8rem;margin-top:2px}
@@ -2003,7 +2003,7 @@ body.light-theme #walletPage #walletDepositPane .dp-drop.has{background:#ecfdf5;
 #mzReceipt .mzr-status.ok{background:rgba(16,185,129,.22);border-color:#6ee7b7;color:#d1fae5}
 #mzReceipt .mzr-status.bad{background:rgba(239,68,68,.22);border-color:#fca5a5;color:#fee2e2}
 #mzReceipt .mzr-status.wait{background:rgba(245,158,11,.22);border-color:#fcd34d;color:#fef3c7}
-#mzReceipt .mzr-body{padding:0 16px 8px;margin-top:-22px}
+#mzReceipt .mzr-body{padding:0 16px 8px;margin-top:16px;position:relative;z-index:1}
 #mzReceipt .mzr-item{display:flex;align-items:center;gap:13px;padding:13px;border-radius:20px;background:rgba(124,77,255,.14);border:1px solid rgba(159,122,255,.28)}
 #mzReceipt .mzr-item img,#mzReceipt .mzr-item-ico{width:58px;height:58px;flex:0 0 58px;border-radius:16px;object-fit:cover;display:grid;place-items:center;background:rgba(124,77,255,.25);color:#c7b2ff;font-size:24px}
 #mzReceipt .mzr-item small{display:block;font-size:.66rem;color:#a39dc6}
@@ -5100,7 +5100,7 @@ globalGames = data || {};
                 c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,HH-50);c.quadraticCurveTo(W/2,HH+40,0,HH-50);c.closePath();c.fill();
                 /* logo */
                 c.save();c.beginPath();c.arc(W/2,110,62,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.clip();
-                if(useImgs&&logo){const s=Math.min(110/logo.width,110/logo.height);c.drawImage(logo,W/2-logo.width*s/2,110-logo.height*s/2,logo.width*s,logo.height*s);}
+                if(useImgs&&logo){const s=Math.max(124/logo.width,124/logo.height);c.drawImage(logo,W/2-logo.width*s/2,110-logo.height*s/2,logo.width*s,logo.height*s);}
                 else{c.fillStyle='#5b2fe0';c.font='900 70px '+FONT;c.textAlign='center';c.fillText('M',W/2,134);}
                 c.restore();
                 c.textAlign='center';c.fillStyle='#fff';c.font='800 54px '+FONT;c.fillText('MOHAB STORE',W/2,236);
