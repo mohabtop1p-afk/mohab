@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261130235523">
+    <meta name="mohab-build" content="20261201001146">
     <script>
     (function(){
-      var BUILD='20261130235523';
+      var BUILD='20261201001146';
       try{
         /* 1) remove old service workers + caches that may serve an old design */
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -1909,6 +1909,90 @@ window.mzUnavailDecorate=function(html,p){
 };
 })();
 </script>
+<style id="mz-deposit-ui">
+/* MOHAB STORE — واجهة الإيداع الحديثة */
+#walletDepositPane{display:flex;flex-direction:column;gap:12px}
+#walletDepositPane .dp-warn{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:16px;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.09);color:#fde7b0;line-height:1.85;font-size:.84rem}
+#walletDepositPane .dp-warn strong{display:block;color:#fbbf24;margin-bottom:2px;font-size:.88rem}
+#walletDepositPane .dp-warn-ico{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(245,158,11,.16);color:#fbbf24;font-size:16px}
+#walletDepositPane .dp-card{padding:14px;border-radius:20px;border:1px solid rgba(148,163,184,.16);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));box-shadow:0 10px 24px -16px rgba(0,0,0,.6)}
+#walletDepositPane .dp-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#walletDepositPane .dp-num{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:.8rem;color:#fff;background:linear-gradient(135deg,#7c4dff,#9f7aff);box-shadow:0 6px 14px -6px rgba(124,77,255,.9)}
+#walletDepositPane .dp-ttl{font-weight:900;font-size:.95rem;color:#fff;display:flex;align-items:center;gap:8px}
+#walletDepositPane .dp-ttl i{color:#b79cff;font-size:.9rem}
+#walletDepositPane .wallet-methods{gap:9px}
+#walletDepositPane .wallet-method{min-height:62px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+#walletDepositPane .wallet-method:active{transform:scale(.96)}
+#walletDepositPane .wallet-method.active{border-color:#9f7aff;box-shadow:0 0 0 3px rgba(124,77,255,.22)}
+#walletDepositPane .dp-copy{display:flex;gap:8px;align-items:stretch}
+#walletDepositPane .dp-copy input{flex:1;min-width:0;text-align:center;font-size:1.08rem;font-weight:900;letter-spacing:.06em;border-style:dashed!important}
+#walletDepositPane .dp-copy-btn{flex:0 0 auto;padding:0 16px;border:0;border-radius:13px;color:#fff;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;background:linear-gradient(135deg,#7c4dff,#9f7aff);box-shadow:0 8px 16px -8px rgba(124,77,255,.9);transition:transform .15s ease}
+#walletDepositPane .dp-copy-btn::before{content:"\f0c5";font-family:"Font Awesome 6 Free";font-weight:900;margin-inline-end:7px}
+#walletDepositPane .dp-copy-btn:active{transform:scale(.94)}
+#walletDepositPane .dp-cur{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:15px;background:rgba(148,163,184,.12)}
+#walletDepositPane .dp-cur-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;border:0;border-radius:12px;background:transparent;color:#cbd5e1;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;transition:all .18s ease}
+#walletDepositPane .dp-cur-btn b{font-size:.95rem}
+#walletDepositPane .dp-cur-btn.active{color:#fff;background:linear-gradient(135deg,#7c4dff,#9f7aff);box-shadow:0 8px 16px -10px rgba(124,77,255,.95)}
+#walletDepositPane .dp-amount{position:relative}
+#walletDepositPane .dp-amount input{width:100%;box-sizing:border-box;padding-inline-end:58px;font-size:1.35rem;font-weight:900;min-height:56px}
+#walletDepositPane .dp-amount span{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);font-weight:900;color:#b79cff;pointer-events:none}
+#walletDepositPane .dp-rate{display:block;padding:14px;margin-top:2px;border-radius:18px;border:1px solid rgba(124,77,255,.35);background:linear-gradient(135deg,rgba(124,77,255,.16),rgba(159,122,255,.07))}
+#walletDepositPane .dp-rate-top{display:flex;align-items:center;gap:10px}
+#walletDepositPane .dp-rate-ico{flex:0 0 38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:16px;background:linear-gradient(135deg,#7c4dff,#9f7aff)}
+#walletDepositPane .dp-rate-ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#walletDepositPane .dp-rate-ttl b{font-size:.84rem;color:#fff;line-height:1.5}
+#walletDepositPane .dp-rate-ttl small{font-size:.68rem;color:#94a3b8}
+#walletDepositPane .dp-live{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;font-size:.66rem;font-weight:900;color:#34d399;background:rgba(16,185,129,.13);border:1px solid rgba(16,185,129,.3)}
+#walletDepositPane .dp-live i{width:7px;height:7px;border-radius:50%;background:#10b981;animation:dpPulse 1.6s infinite}
+@keyframes dpPulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.6)}100%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
+#walletDepositPane .dp-rate-val{display:flex;align-items:baseline;justify-content:center;gap:9px;margin:14px 0 4px;direction:rtl;flex-wrap:wrap}
+#walletDepositPane .dp-rate-val strong{font-size:2.05rem;font-weight:900;color:#fff;line-height:1;letter-spacing:-.01em}
+#walletDepositPane .dp-rate-val span{font-size:.92rem;font-weight:800;color:#c7b2ff}
+#walletDepositPane .dp-rate-val em{font-style:normal;color:#94a3b8;font-weight:800}
+#walletDepositPane .dp-conv{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+#walletDepositPane .dp-conv-cell{flex:1;min-width:0;padding:10px;border-radius:14px;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.16)}
+#walletDepositPane .dp-conv-cell.hl{background:rgba(124,77,255,.18);border-color:rgba(159,122,255,.45)}
+#walletDepositPane .dp-conv-cell small{display:block;font-size:.66rem;color:#94a3b8;margin-bottom:3px}
+#walletDepositPane .dp-conv-cell b{font-size:1.02rem;color:#fff;word-break:break-word}
+#walletDepositPane .dp-conv-arrow{align-self:center;color:#9f7aff;font-size:.9rem}
+#walletDepositPane .dp-conv-hint{margin-top:10px;text-align:center;font-size:.76rem;color:#94a3b8;line-height:1.7}
+#walletDepositPane .dp-rate-foot{margin-top:11px;padding-top:10px;border-top:1px dashed rgba(148,163,184,.25);font-size:.68rem;color:#94a3b8;line-height:1.7}
+#walletDepositPane .dp-rate-foot i{color:#34d399;margin-inline-end:5px}
+#walletDepositPane .dp-opt{font-style:normal;font-weight:700;font-size:.64rem;color:#94a3b8;padding:2px 7px;border-radius:99px;background:rgba(148,163,184,.14);margin-inline-start:6px}
+#walletDepositPane .dp-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+#walletDepositPane .dp-drop{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1.5px dashed rgba(159,122,255,.5);background:rgba(124,77,255,.07);cursor:pointer;transition:all .18s ease}
+#walletDepositPane .dp-drop:active{transform:scale(.985)}
+#walletDepositPane .dp-drop.has{border-style:solid;border-color:#10b981;background:rgba(16,185,129,.08)}
+#walletDepositPane .dp-drop img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:0 0 52px}
+#walletDepositPane .dp-drop.has .dp-drop-ico{display:none}
+#walletDepositPane .dp-drop-ico{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:20px;color:#c7b2ff;background:rgba(124,77,255,.18)}
+#walletDepositPane .dp-drop-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+#walletDepositPane .dp-drop-txt b{font-size:.86rem;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#walletDepositPane .dp-drop-txt small{font-size:.68rem;color:#94a3b8}
+#walletDepositPane .dp-foot{margin:2px 2px 0;font-size:.72rem;line-height:1.8;color:#94a3b8}
+#walletDepositPane .dp-foot i{color:#b79cff;margin-inline-end:6px}
+#walletDepositPane .dp-submit{min-height:54px;font-size:.98rem;display:flex;align-items:center;justify-content:center;gap:9px}
+/* الوضع الفاتح */
+body.light-theme #walletPage #walletDepositPane .dp-warn{background:#fff7e6;border-color:#f3c969;color:#78350f}
+body.light-theme #walletPage #walletDepositPane .dp-warn strong{color:#92400e}
+body.light-theme #walletPage #walletDepositPane .dp-card{background:#fff;border-color:#e2e8f0;box-shadow:0 8px 22px -16px rgba(15,23,42,.35)}
+body.light-theme #walletPage #walletDepositPane .dp-ttl{color:#1e293b}
+body.light-theme #walletPage #walletDepositPane .dp-ttl i,body.light-theme #walletPage #walletDepositPane .dp-amount span{color:#5b2fe0}
+body.light-theme #walletPage #walletDepositPane .dp-cur{background:#eef2f7}
+body.light-theme #walletPage #walletDepositPane .dp-cur-btn{color:#475569}
+body.light-theme #walletPage #walletDepositPane .dp-cur-btn.active{color:#fff}
+body.light-theme #walletPage #walletDepositPane .dp-rate{background:linear-gradient(135deg,#f3efff,#eef6ff);border-color:#cdbdff}
+body.light-theme #walletPage #walletDepositPane .dp-rate-ttl b,body.light-theme #walletPage #walletDepositPane .dp-rate-val strong,body.light-theme #walletPage #walletDepositPane .dp-conv-cell b,body.light-theme #walletPage #walletDepositPane .dp-drop-txt b{color:#0f172a!important}
+body.light-theme #walletPage #walletDepositPane .dp-rate-ttl small,body.light-theme #walletPage #walletDepositPane .dp-conv-cell small,body.light-theme #walletPage #walletDepositPane .dp-conv-hint,body.light-theme #walletPage #walletDepositPane .dp-rate-foot,body.light-theme #walletPage #walletDepositPane .dp-foot,body.light-theme #walletPage #walletDepositPane .dp-drop-txt small,body.light-theme #walletPage #walletDepositPane .dp-rate-val em{color:#475569!important}
+body.light-theme #walletPage #walletDepositPane .dp-rate-val span{color:#4c1d95}
+body.light-theme #walletPage #walletDepositPane .dp-conv-cell{background:#fff;border-color:#e2e8f0}
+body.light-theme #walletPage #walletDepositPane .dp-conv-cell.hl{background:#ede9fe;border-color:#b79cff}
+body.light-theme #walletPage #walletDepositPane .dp-opt{background:#eef2f7;color:#64748b}
+body.light-theme #walletPage #walletDepositPane .dp-drop{background:#faf8ff;border-color:#b79cff}
+body.light-theme #walletPage #walletDepositPane .dp-drop.has{background:#ecfdf5;border-color:#10b981}
+@media(max-width:380px){#walletDepositPane .dp-rate-val strong{font-size:1.7rem}#walletDepositPane .dp-conv{flex-direction:column}#walletDepositPane .dp-conv-arrow{transform:rotate(-90deg)}}
+@media(prefers-reduced-motion:reduce){#walletDepositPane *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
@@ -3865,44 +3949,44 @@ globalGames = data || {};
         // يعتمد الاعتماد المالي النهائي على Firebase Rules/Cloud Functions موثوقة من جهة الخادم.
         let walletUser = null, walletBalanceLoaded = false, walletAuthKnown = false, walletBalanceUsd = 0, walletBalanceEgp = 0, walletMethod = 'vodafone', walletFxRate = 50;
 
-        /* ===== MOHAB STORE: سعر الدولار التلقائي من Bybit P2P (USDT/EGP) ===== */
-        const MZ_BYBIT_WORKER_URL = '';   // (اختياري) رابط الـ Worker من ملف bybit-worker.js لو المتصفح منع الاتصال المباشر
-        const MZ_BYBIT_MARGIN_EGP = 0;     // هامش تضيفه على سعر Bybit بالجنيه (0 = السعر زي ما هو)
-        const MZ_BYBIT_REFRESH_MS = 5 * 60 * 1000;
-        let mzFxSource = 'store';
+        /* ===== MOHAB STORE: سعر الدولار التلقائي اليومي ===== */
+        const MZ_LIVE_WORKER_URL = '';   // (اختياري) رابط الـ Worker من ملف rate-worker.js لو المتصفح منع الاتصال المباشر
+        const MZ_LIVE_MARGIN_EGP = 0;     // هامش تضيفه على السعر اليومي بالجنيه (0 = السعر زي ما هو)
+        const MZ_LIVE_REFRESH_MS = 5 * 60 * 1000;
+        let mzFxSource = 'store', mzFxUpdatedAt = 0;
         function mzMedian(a){a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;}
-        async function mzFetchBybitRate(){
+        async function mzFetchLiveRate(){
             const body={userId:'',tokenId:'USDT',currencyId:'EGP',payment:[],side:'1',size:'10',page:'1',amount:'',authMaker:false,canTrade:false};
             let data=null;
             try{
                 const r=await fetch('https://api2.bybit.com/fiat/otc/item/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
                 if(r.ok)data=await r.json();
             }catch(_){}
-            if(!data&&MZ_BYBIT_WORKER_URL){
-                try{const r=await fetch(MZ_BYBIT_WORKER_URL,{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Number(j.rate)>0)return Number(j.rate);}}catch(_){}
+            if(!data&&MZ_LIVE_WORKER_URL){
+                try{const r=await fetch(MZ_LIVE_WORKER_URL,{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Number(j.rate)>0)return Number(j.rate);}}catch(_){}
             }
             const items=(data&&data.result&&data.result.items)||[];
             const prices=items.map(i=>Number(i.price)).filter(n=>Number.isFinite(n)&&n>0).slice(0,10);
             if(!prices.length)return null;
             return Math.round(mzMedian(prices)*100)/100;
         }
-        async function mzApplyBybitRate(){
+        async function mzApplyLiveRate(){
             try{
-                const base=await mzFetchBybitRate();
+                const base=await mzFetchLiveRate();
                 if(!(base>0))return;
-                const n=Math.round((base+Number(MZ_BYBIT_MARGIN_EGP||0))*100)/100;
-                mzFxSource='bybit';
+                const n=Math.round((base+Number(MZ_LIVE_MARGIN_EGP||0))*100)/100;
+                mzFxSource='live';mzFxUpdatedAt=Date.now();
                 walletFxRate=n;storeUsdToEgp=n;
-                try{localStorage.setItem('mz_bybit_rate',JSON.stringify({n:n,t:Date.now()}));}catch(_){}
+                try{localStorage.setItem('mz_live_rate',JSON.stringify({n:n,t:Date.now()}));}catch(_){}
                 try{walletDisplayBalance();}catch(_){}
                 try{walletUpdateDepositCurrency();}catch(_){}
             }catch(_){}
         }
-        function mzStartBybitRate(){
-            try{const c=JSON.parse(localStorage.getItem('mz_bybit_rate')||'null');if(c&&c.n>0&&Date.now()-c.t<6*3600e3){walletFxRate=c.n;storeUsdToEgp=c.n;mzFxSource='bybit';}}catch(_){}
-            mzApplyBybitRate();
-            setInterval(mzApplyBybitRate,MZ_BYBIT_REFRESH_MS);
-            document.addEventListener('visibilitychange',()=>{if(!document.hidden)mzApplyBybitRate();});
+        function mzStartLiveRate(){
+            try{const c=JSON.parse(localStorage.getItem('mz_live_rate')||'null');if(c&&c.n>0&&Date.now()-c.t<6*3600e3){walletFxRate=c.n;storeUsdToEgp=c.n;mzFxSource='live';}}catch(_){}
+            mzApplyLiveRate();
+            setInterval(mzApplyLiveRate,MZ_LIVE_REFRESH_MS);
+            document.addEventListener('visibilitychange',()=>{if(!document.hidden)mzApplyLiveRate();});
         }
         let walletDiscountSettings = {enabled:true, options:{5:{enabled:true,weight:45},6:{enabled:true,weight:25},7:{enabled:true,weight:15},8:{enabled:true,weight:8},9:{enabled:true,weight:5},10:{enabled:true,weight:2}}};
         let walletNextDiscount = null;
@@ -3927,8 +4011,8 @@ globalGames = data || {};
         function mzLoadMethods(force){
             if(!force&&Date.now()-mzMethodsAt<20000)return;mzMethodsAt=Date.now();
             mzDbGet('wallet_settings/depositMethods').then(v=>{if(v&&typeof v==='object'&&Object.keys(v).length){walletMethods=v;}walletRenderMethods();}).catch(()=>{walletRenderMethods();});
-            mzDbGet('wallet_settings/usdToEgp').then(v=>{const n=Number(v);if(Number.isFinite(n)&&n>0&&mzFxSource!=='bybit'){walletFxRate=n;storeUsdToEgp=n;walletDisplayBalance();walletUpdateDepositCurrency();}}).catch(()=>{});
-            mzStartBybitRate();
+            mzDbGet('wallet_settings/usdToEgp').then(v=>{const n=Number(v);if(Number.isFinite(n)&&n>0&&mzFxSource!=='live'){walletFxRate=n;storeUsdToEgp=n;walletDisplayBalance();walletUpdateDepositCurrency();}}).catch(()=>{});
+            mzStartLiveRate();
         }
         document.addEventListener('DOMContentLoaded',()=>{walletRenderMethods();setTimeout(()=>mzLoadMethods(true),1500);});
         window.addEventListener('load',()=>{walletRenderMethods();});
@@ -4395,11 +4479,30 @@ globalGames = data || {};
         }
         function walletUpdateDepositCurrency() {
             const amount=Number(document.getElementById('walletDepositAmount')?.value||0);
-            const currency=document.getElementById('walletDepositCurrency')?.value||'EGP';
+            const sel=document.getElementById('walletDepositCurrency');
+            const currency=sel?.value||'EGP';
             const box=document.getElementById('walletDepositRateInfo'); if(!box)return;
-            const usd=currency==='USD'?amount:amount/(Number(walletFxRate)||1);
-            const egp=currency==='USD'?amount*(Number(walletFxRate)||1):amount;
-            box.className='wallet-muted wallet-rate-card';box.innerHTML=`<span class="wallet-rate-icon"><i class="fas fa-arrow-right-arrow-left"></i></span><div class="wallet-rate-content"><div class="wallet-rate-title">سعر الدولار اليوم (Bybit)</div><div class="wallet-rate-value">1 USD = ${Number(walletFxRate).toLocaleString('ar-EG',{maximumFractionDigits:4})} جنيه</div><div class="wallet-rate-note">${amount>0?`قيمة المبلغ بالعملة الأخرى تقريبًا: <b>${(currency==='USD'?egp:usd).toLocaleString('en-US',{maximumFractionDigits:2})} ${currency==='USD'?'EGP':'USD'}</b>`:'اكتب المبلغ لمعرفة قيمته بالعملة الأخرى.'}</div></div>`;
+            const rate=Number(walletFxRate)||1;
+            const f=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0});
+            document.querySelectorAll('#walletDepositPane .dp-cur-btn').forEach(b=>{const on=b.dataset.cur===currency;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});
+            const sym=document.getElementById('dpAmountSym'); if(sym)sym.textContent=currency==='USD'?'$':'ج.م';
+            const egp=currency==='USD'?amount*rate:amount, usd=currency==='USD'?amount:amount/rate;
+            let t='';
+            if(mzFxUpdatedAt){const d=new Date(mzFxUpdatedAt);t=`آخر تحديث ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+            const conv=amount>0
+              ?`<div class="dp-conv"><div class="dp-conv-cell"><small>${currency==='USD'?'المبلغ بالدولار':'المبلغ بالجنيه'}</small><b>${currency==='USD'?f(usd)+' $':f(egp)+' ج.م'}</b></div><span class="dp-conv-arrow"><i class="fas fa-arrow-left"></i></span><div class="dp-conv-cell hl"><small>${currency==='USD'?'يعادل بالجنيه':'يعادل بالدولار'}</small><b>${currency==='USD'?f(egp)+' ج.م':f(usd)+' $'}</b></div></div>`
+              :`<div class="dp-conv-hint"><i class="fas fa-circle-info"></i> اكتب المبلغ وهتشوف قيمته بالجنيه والدولار فورًا.</div>`;
+            box.className='wallet-rate-card dp-rate';
+            box.innerHTML=`<div class="dp-rate-top"><span class="dp-rate-ico"><i class="fas fa-dollar-sign"></i></span><div class="dp-rate-ttl"><b>سعر الدولار اليوم في موقع MOHAB STORE</b><small>${t||'بيتحدّث تلقائيًا طول اليوم'}</small></div><span class="dp-live"><i></i>مباشر</span></div><div class="dp-rate-val"><span>1 $</span><em>=</em><strong>${f(rate,2)}</strong><span>جنيه مصري</span></div>${conv}<div class="dp-rate-foot"><i class="fas fa-shield-halved"></i> يُحسب مبلغ الإيداع بسعر اليوم وقت إرسال الطلب.</div>`;
+        }
+        function mzDepSetCur(c){const s=document.getElementById('walletDepositCurrency');if(s){s.value=c;}walletUpdateDepositCurrency();}
+        function mzDepReceiptChanged(inp){
+            const f=inp&&inp.files&&inp.files[0];
+            const dz=document.getElementById('dpDrop'),ti=document.getElementById('dpDropTitle'),sb=document.getElementById('dpDropSub'),im=document.getElementById('dpDropImg');
+            if(!dz)return;
+            if(dz._u){try{URL.revokeObjectURL(dz._u);}catch(_){}dz._u=null;}
+            if(f){dz.classList.add('has');ti.textContent=f.name.length>32?f.name.slice(0,29)+'…':f.name;sb.textContent=(f.size/1024).toFixed(0)+' KB — اضغط لتغيير الصورة';try{dz._u=URL.createObjectURL(f);im.src=dz._u;im.style.display='block';}catch(_){}}
+            else{dz.classList.remove('has');ti.textContent='اضغط لاختيار صورة الإيصال';sb.textContent='صورة واضحة للتحويل — بيتم تصغيرها تلقائيًا';im.removeAttribute('src');im.style.display='none';}
         }
         // ضغط الإيصال تدريجيًا (تصغير الأبعاد + خفض الجودة) حتى يصبح صغيرًا؛ أي فشل لا يمنع إكمال الطلب.
         async function walletDecodeImage(file) {
@@ -4525,7 +4628,7 @@ globalGames = data || {};
                 document.getElementById('walletDepositAmount').value='';
                 document.getElementById('walletSender').value='';
                 document.getElementById('walletTransactionReference').value='';
-                document.getElementById('walletReceipt').value='';
+                document.getElementById('walletReceipt').value='';try{mzDepReceiptChanged(document.getElementById('walletReceipt'));}catch(_){}
                 walletShowTab('history');
             } catch(e) {
                 console.error('Wallet deposit submission failed at stage:',stage,e);
@@ -5230,7 +5333,7 @@ globalGames = data || {};
             mzStartRestSync(user,fn);
         });
         db.ref('wallet_settings/usdToEgp').on('value',snap=>{
-            const n=Number(snap.val());if(Number.isFinite(n)&&n>0&&mzFxSource!=='bybit'){walletFxRate=n;storeUsdToEgp=n;}
+            const n=Number(snap.val());if(Number.isFinite(n)&&n>0&&mzFxSource!=='live'){walletFxRate=n;storeUsdToEgp=n;}
             if(walletUser && walletBalanceEgp>=0) walletBalanceUsd=walletBalanceEgp/(walletFxRate||1);
             walletDisplayBalance();walletUpdateDepositCurrency();
             if(currentCurrency==='USD'&&currentGameId&&currentPriceType&&document.getElementById('stepPrices')?.classList.contains('active'))showPrices(currentPriceType,true);
@@ -5679,21 +5782,35 @@ globalGames = data || {};
           <div class="wallet-tabs"><button class="wallet-tab active" id="walletProfileTab" onclick="walletShowTab('profile')"><i class="fas fa-user"></i> حسابي</button><button class="wallet-tab" id="walletDepositTab" onclick="walletShowTab('deposit')"><i class="fas fa-plus-circle"></i> إيداع رصيد</button><button class="wallet-tab" id="walletHistoryTab" onclick="walletShowTab('history')"><i class="fas fa-history"></i> سجل الإيداع</button></div>
           <div id="walletProfilePane" class="wallet-profile-pane"></div>
           <div id="walletDepositPane">
-            <div role="note" aria-label="تنبيه مهم بخصوص الإيداع" style="margin:0 0 16px;padding:13px 15px;border:1px solid rgba(124,77,255,.55);border-right:4px solid #7c4dff;border-radius:13px;background:rgba(120,75,8,.16);color:#ddd6fe;line-height:1.9;font-size:.92rem">
-              <strong style="display:block;margin-bottom:4px;color:#b79cff"><i class="fas fa-triangle-exclamation"></i> تنبيه مهم قبل الإيداع</strong>
-              بعد اعتماد الإيداع وإضافة الرصيد إلى محفظتك، لا يمكن سحب الرصيد نقدًا أو استرداده؛ ويمكنك استخدامه لشراء المنتجات والخدمات داخل MOHAB STORE. تأكد من المبلغ وبيانات التحويل قبل إرسال الطلب. يظل طلب الإيداع قيد المراجعة حتى موافقة الإدارة.
+            <div role="note" aria-label="تنبيه مهم بخصوص الإيداع" class="dp-warn">
+              <span class="dp-warn-ico"><i class="fas fa-circle-exclamation"></i></span>
+              <div><strong>قبل ما تبدأ</strong>الرصيد بعد اعتماده يُستخدم لشراء المنتجات والخدمات داخل MOHAB STORE ولا يمكن سحبه نقدًا. يظل الطلب قيد المراجعة حتى موافقة الإدارة.</div>
             </div>
-            <div class="wallet-field"><label>اختر طريقة الإيداع</label><div class="wallet-methods" id="walletMethodsContainer"><div class="wallet-muted">جاري تحميل طرق الإيداع…</div></div></div>
-            <div id="walletMethodWhatsappNotice" class="wallet-muted" style="display:none;margin:10px 0;padding:14px;border:1px solid rgba(22,163,74,.35);border-radius:12px;line-height:1.8">تم اختيار التواصل عبر واتساب. إذا لم يفتح التطبيق تلقائيًا، اضغط على أيقونة الطريقة مرة أخرى.</div>
+            <div class="dp-card">
+              <div class="dp-head"><span class="dp-num">1</span><span class="dp-ttl"><i class="fas fa-wallet"></i> اختر طريقة الإيداع</span></div>
+              <div class="wallet-field" style="margin:0"><div class="wallet-methods" id="walletMethodsContainer"><div class="wallet-muted">جاري تحميل طرق الإيداع…</div></div></div>
+              <div id="walletMethodWhatsappNotice" class="wallet-muted" style="display:none;margin:10px 0 0;padding:14px;border:1px solid rgba(22,163,74,.35);border-radius:12px;line-height:1.8">تم اختيار التواصل عبر واتساب. إذا لم يفتح التطبيق تلقائيًا، اضغط على أيقونة الطريقة مرة أخرى.</div>
+            </div>
             <div id="walletTransferFields">
-            <div class="wallet-field"><label id="walletTransferLabel">حوّل إلى الرقم التالي</label><div style="display:flex;gap:8px"><input id="walletTransferTarget" readonly value="01019614169"><button class="wallet-tab" style="white-space:nowrap" onclick="walletCopyTarget()">نسخ الرقم</button></div></div>
-            <div class="wallet-field"><label>عملة الإيداع</label><select id="walletDepositCurrency" onchange="walletUpdateDepositCurrency()"><option value="EGP">جنيه مصري (EGP)</option><option value="USD">دولار أمريكي (USD)</option></select></div>
-            <div class="wallet-field"><label>المبلغ الذي حوّلته</label><input id="walletDepositAmount" type="number" min="1" step="0.01" placeholder="اكتب المبلغ" oninput="walletUpdateDepositCurrency()"><div id="walletDepositRateInfo" class="wallet-muted" style="margin-top:8px;line-height:1.8">سعر الدولار اليوم (Bybit): جاري التحميل…</div></div>
-            <div class="wallet-field"><label>رقم الهاتف/معرّف المحوّل</label><input id="walletSender" maxlength="80" placeholder="الرقم الذي حوّلت منه أو معرّفك"></div>
-            <div class="wallet-field"><label>رقم العملية (اختياري)</label><input id="walletTransactionReference" maxlength="100" placeholder="رقم العملية الظاهر في تطبيق الدفع إن وجد"></div>
-            <div class="wallet-field"><label>صورة إيصال التحويل</label><input id="walletReceipt" type="file" accept="image/*"></div>
-            <p class="wallet-muted">لن يُضاف أي رصيد قبل مراجعة الإيصال والموافقة عليه من الإدارة. احتفظ بكود الطلب للمتابعة.</p>
-            <button class="wallet-primary" id="walletSubmitBtn" onclick="walletSubmitDeposit()">إرسال طلب الإيداع للمراجعة</button>
+              <div class="dp-card">
+                <div class="dp-head"><span class="dp-num">2</span><span class="dp-ttl"><i class="fas fa-money-bill-transfer"></i> حوّل المبلغ</span></div>
+                <div class="wallet-field" style="margin-top:0"><label id="walletTransferLabel">حوّل إلى الرقم التالي</label><div class="dp-copy"><input id="walletTransferTarget" readonly value="01019614169" dir="ltr"><button type="button" class="dp-copy-btn" onclick="walletCopyTarget()">نسخ الرقم</button></div></div>
+                <select id="walletDepositCurrency" onchange="walletUpdateDepositCurrency()" style="display:none" aria-hidden="true" tabindex="-1"><option value="EGP">جنيه مصري (EGP)</option><option value="USD">دولار أمريكي (USD)</option></select>
+                <div class="wallet-field"><label>عملة التحويل</label><div class="dp-cur" role="group" aria-label="عملة الإيداع"><button type="button" class="dp-cur-btn active" data-cur="EGP" onclick="mzDepSetCur('EGP')" aria-pressed="true"><b>ج.م</b><span>جنيه مصري</span></button><button type="button" class="dp-cur-btn" data-cur="USD" onclick="mzDepSetCur('USD')" aria-pressed="false"><b>$</b><span>دولار أمريكي</span></button></div></div>
+                <div class="wallet-field"><label for="walletDepositAmount">المبلغ الذي حوّلته</label><div class="dp-amount"><input id="walletDepositAmount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="0.00" oninput="walletUpdateDepositCurrency()"><span id="dpAmountSym">ج.م</span></div></div>
+                <div id="walletDepositRateInfo" class="wallet-rate-card dp-rate"><div class="dp-conv-hint">جاري تحميل سعر الدولار…</div></div>
+              </div>
+              <div class="dp-card">
+                <div class="dp-head"><span class="dp-num">3</span><span class="dp-ttl"><i class="fas fa-receipt"></i> أكّد التحويل</span></div>
+                <div class="wallet-field" style="margin-top:0"><label for="walletSender">رقم الهاتف/معرّف المحوّل</label><input id="walletSender" maxlength="80" placeholder="الرقم الذي حوّلت منه أو معرّفك"></div>
+                <div class="wallet-field"><label for="walletTransactionReference">رقم العملية <em class="dp-opt">اختياري</em></label><input id="walletTransactionReference" maxlength="100" placeholder="رقم العملية الظاهر في تطبيق الدفع إن وجد"></div>
+                <div class="wallet-field"><label>صورة إيصال التحويل</label>
+                  <label class="dp-drop" id="dpDrop" for="walletReceipt"><img id="dpDropImg" alt="" style="display:none"><span class="dp-drop-ico"><i class="fas fa-cloud-arrow-up"></i></span><span class="dp-drop-txt"><b id="dpDropTitle">اضغط لاختيار صورة الإيصال</b><small id="dpDropSub">صورة واضحة للتحويل — بيتم تصغيرها تلقائيًا</small></span></label>
+                  <input id="walletReceipt" class="dp-file" type="file" accept="image/*" onchange="mzDepReceiptChanged(this)">
+                </div>
+              </div>
+              <p class="dp-foot"><i class="fas fa-lock"></i> لن يُضاف أي رصيد قبل مراجعة الإيصال والموافقة عليه من الإدارة. احتفظ بكود الطلب للمتابعة.</p>
+              <button class="wallet-primary dp-submit" id="walletSubmitBtn" onclick="walletSubmitDeposit()"><i class="fas fa-paper-plane"></i> إرسال طلب الإيداع للمراجعة</button>
             </div>
           </div>
           <div id="walletHistoryPane" class="wallet-hidden"><div class="wallet-history"><h3>سجل الإيداع</h3><div id="walletHistoryList" class="wallet-muted">جارٍ تحميل الطلبات…</div></div></div>
