@@ -5090,7 +5090,7 @@ globalGames = data || {};
             const load=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';let done=false;const f=v=>{if(!done){done=true;res(v);}};im.onload=()=>f(im);im.onerror=()=>f(null);setTimeout(()=>f(null),6000);im.src=src;});
             const [logo,gimg]=await Promise.all([load(mzrLogoSrc()),load(d.img)]);
             const render=(useImgs)=>{
-                const W=1080,PAD=60,rowsN=d.rows.length,H=980+rowsN*96;
+                const W=1080,PAD=60,rowsN=d.rows.length,H=1100+rowsN*96;
                 const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.direction='rtl';c.textBaseline='alphabetic';
                 const P=light?{bg1:'#f4f1ff',bg2:'#e4ddff',card:'#ffffff',text:'#14102b',muted:'#6a6490',line:'#e5e0f7',tint:'#f3efff'}:{bg1:'#0b0820',bg2:'#170f3a',card:'#15102b',text:'#f6f4ff',muted:'#a39dc6',line:'rgba(255,255,255,.1)',tint:'rgba(124,77,255,.14)'};
                 const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();};
@@ -5149,7 +5149,7 @@ globalGames = data || {};
             if(!blob)throw new Error('blob');
             const fname='MOHAB-STORE_'+String(d.code||'receipt').replace(/[^\w-]+/g,'_')+'.png';
             const file=new File([blob],fname,{type:'image/png'});
-            try{if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file],title:'إيصال MOHAB STORE'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+            try{if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|iPod/i.test(navigator.userAgent)){await navigator.share({files:[file],title:'إيصال MOHAB STORE'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
             const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fname;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},6000);
         }
         (function addReceiptStyles(){
