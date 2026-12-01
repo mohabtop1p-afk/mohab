@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261201001733">
+    <meta name="mohab-build" content="20261201004224">
     <script>
     (function(){
-      var BUILD='20261201001733';
+      var BUILD='20261201004224';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -1988,6 +1988,50 @@ body.light-theme #walletPage #walletDepositPane .dp-drop.has{background:#ecfdf5;
 @media(max-width:380px){#walletDepositPane .dp-rate-val strong{font-size:1.7rem}#walletDepositPane .dp-conv{flex-direction:column}#walletDepositPane .dp-conv-arrow{transform:rotate(-90deg)}}
 @media(prefers-reduced-motion:reduce){#walletDepositPane *{animation:none!important;transition:none!important}}
 </style>
+<style id="mz-receipt-ui">
+#mzReceipt{display:none;position:fixed;inset:0;z-index:1002000;align-items:center;justify-content:center;padding:14px;background:rgba(8,7,16,.78);backdrop-filter:blur(6px);direction:rtl;overflow:auto}
+#mzReceipt .mzr-card{width:min(100%,420px);max-height:94vh;overflow:auto;border-radius:28px;background:linear-gradient(180deg,#16112e,#0c0920);border:1px solid rgba(124,77,255,.35);box-shadow:0 30px 90px #000b;animation:mzrIn .22s ease-out}
+@keyframes mzrIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+#mzReceipt .mzr-hero{position:relative;text-align:center;padding:26px 18px 46px;color:#fff;background:linear-gradient(135deg,#7b4dff,#5b2fe0 55%,#2f7bff);border-radius:28px 28px 50% 50%/28px 28px 34px 34px}
+#mzReceipt .mzr-x{position:absolute;top:12px;inset-inline-start:12px;width:34px;height:34px;border:0;border-radius:11px;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+#mzReceipt .mzr-logo{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+#mzReceipt .mzr-logo img{width:84%;height:84%;object-fit:contain}
+#mzReceipt .mzr-logo span{font-weight:900;font-size:2rem;color:#5b2fe0}
+#mzReceipt .mzr-brand{font-weight:900;font-size:1.25rem;letter-spacing:.04em}
+#mzReceipt .mzr-sub{opacity:.88;font-size:.8rem;margin-top:2px}
+#mzReceipt .mzr-status{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 14px;border-radius:99px;font-weight:800;font-size:.8rem;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55)}
+#mzReceipt .mzr-status.ok{background:rgba(16,185,129,.22);border-color:#6ee7b7;color:#d1fae5}
+#mzReceipt .mzr-status.bad{background:rgba(239,68,68,.22);border-color:#fca5a5;color:#fee2e2}
+#mzReceipt .mzr-status.wait{background:rgba(245,158,11,.22);border-color:#fcd34d;color:#fef3c7}
+#mzReceipt .mzr-body{padding:0 16px 8px;margin-top:-22px}
+#mzReceipt .mzr-item{display:flex;align-items:center;gap:13px;padding:13px;border-radius:20px;background:rgba(124,77,255,.14);border:1px solid rgba(159,122,255,.28)}
+#mzReceipt .mzr-item img,#mzReceipt .mzr-item-ico{width:58px;height:58px;flex:0 0 58px;border-radius:16px;object-fit:cover;display:grid;place-items:center;background:rgba(124,77,255,.25);color:#c7b2ff;font-size:24px}
+#mzReceipt .mzr-item small{display:block;font-size:.66rem;color:#a39dc6}
+#mzReceipt .mzr-item b{display:block;color:#fff;font-size:1rem;line-height:1.5}
+#mzReceipt .mzr-item em{display:block;font-style:normal;color:#c7b2ff;font-size:.82rem;margin-top:1px}
+#mzReceipt .mzr-rows{margin-top:6px}
+#mzReceipt .mzr-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed rgba(255,255,255,.14);font-size:.82rem}
+#mzReceipt .mzr-row span{color:#a39dc6;display:flex;align-items:center;gap:8px}
+#mzReceipt .mzr-row span i{color:#9f7aff;width:16px;text-align:center}
+#mzReceipt .mzr-row b{color:#fff;text-align:left;overflow-wrap:anywhere}
+#mzReceipt .mzr-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 16px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#7b4dff,#5b2fe0 60%,#2f7bff);box-shadow:0 12px 26px -12px rgba(91,47,224,.9)}
+#mzReceipt .mzr-total span{font-size:.85rem;opacity:.92}
+#mzReceipt .mzr-total strong{font-size:1.35rem;font-weight:900}
+#mzReceipt .mzr-foot{display:flex;flex-direction:column;align-items:center;gap:3px;margin:12px 0 6px;font-size:.7rem;color:#a39dc6}
+#mzReceipt .mzr-actions{display:grid;grid-template-columns:1.6fr 1fr;gap:9px;padding:6px 16px 16px}
+#mzReceipt .mzr-actions button{min-height:46px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+#mzReceipt .mzr-save{color:#fff;background:linear-gradient(135deg,#7c4dff,#9f7aff);box-shadow:0 10px 20px -10px rgba(124,77,255,.95)}
+#mzReceipt .mzr-close{color:#e2e8f0;background:#263449}
+body.light-theme #mzReceipt .mzr-card{background:linear-gradient(180deg,#fff,#f4f1ff);border-color:#d6c8ff;box-shadow:0 24px 60px #1e1b4b33}
+body.light-theme #mzReceipt .mzr-item{background:#f3efff;border-color:#d6c8ff}
+body.light-theme #mzReceipt .mzr-item b{color:#14102b}
+body.light-theme #mzReceipt .mzr-item small,body.light-theme #mzReceipt .mzr-row span,body.light-theme #mzReceipt .mzr-foot{color:#6a6490}
+body.light-theme #mzReceipt .mzr-item em{color:#5b2fe0}
+body.light-theme #mzReceipt .mzr-row{border-color:#e0d8f7}
+body.light-theme #mzReceipt .mzr-row b{color:#14102b}
+body.light-theme #mzReceipt .mzr-close{background:#eaf0f7;color:#334155}
+body.light-theme #mzReceipt .mzr-status.ok{color:#fff}body.light-theme #mzReceipt .mzr-status.bad{color:#fff}body.light-theme #mzReceipt .mzr-status.wait{color:#fff}
+</style>
 </head>
 <body>
 
@@ -3952,21 +3996,25 @@ globalGames = data || {};
         function mzMedian(a){a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;}
         async function mzFetchLiveRate(){
             const body={userId:'',tokenId:'USDT',currencyId:'EGP',payment:[],side:'1',size:'10',page:'1',amount:'',authMaker:false,canTrade:false};
-            let data=null;
+            const fromWorker=async url=>{
+                if(!/^https:\/\//i.test(String(url||'')))return null;
+                try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)return null;const j=await r.json();const n=Number(j&&(j.rate||j.price));return n>0?n:null;}catch(_){return null;}
+            };
+            /* 1) الوسيط (Worker) — الأضمن لأن المتصفح قد يمنع الاتصال المباشر */
+            let n=await fromWorker(MZ_LIVE_WORKER_URL)||await fromWorker(window.mzRateWorkerUrl);
+            if(n>0)return Math.round(n*100)/100;
+            /* 2) اتصال مباشر (يعمل فقط لو الخدمة تسمح بالـ CORS) */
             try{
                 const r=await fetch('https://api2.bybit.com/fiat/otc/item/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
-                if(r.ok)data=await r.json();
+                if(r.ok){const d=await r.json();const items=(d&&d.result&&d.result.items)||[];
+                    const prices=items.map(i=>Number(i.price)).filter(x=>Number.isFinite(x)&&x>0).slice(0,10);
+                    if(prices.length)return Math.round(mzMedian(prices)*100)/100;}
             }catch(_){}
-            if(!data&&MZ_LIVE_WORKER_URL){
-                try{const r=await fetch(MZ_LIVE_WORKER_URL,{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Number(j.rate)>0)return Number(j.rate);}}catch(_){}
-            }
-            const items=(data&&data.result&&data.result.items)||[];
-            const prices=items.map(i=>Number(i.price)).filter(n=>Number.isFinite(n)&&n>0).slice(0,10);
-            if(!prices.length)return null;
-            return Math.round(mzMedian(prices)*100)/100;
+            return null;
         }
         async function mzApplyLiveRate(){
             try{
+                if(!window.mzRateWorkerUrl&&!MZ_LIVE_WORKER_URL){try{const u=await mzDbGet('settings/liveRateWorker');if(typeof u==='string'&&/^https:\/\//i.test(u))window.mzRateWorkerUrl=u;}catch(_){}}
                 const base=await mzFetchLiveRate();
                 if(!(base>0))return;
                 const n=Math.round((base+Number(MZ_LIVE_MARGIN_EGP||0))*100)/100;
@@ -4948,7 +4996,7 @@ globalGames = data || {};
             const timer=setTimeout(()=>controller.abort(),Math.max(1000,timeoutMs));
             try{return await fetch(url,{...options,signal:controller.signal});}
             catch(error){
-                if(error&&error.name==='AbortError')throw new Error('انتهت مهلة الاتصال بمزود الخدمة.');
+                if(error&&error.name==='AbortError')throw new Error('انتهت مهلة الاتصال بنظام الشحن.');
                 throw error;
             }finally{clearTimeout(timer);}
         }
@@ -4991,16 +5039,118 @@ globalGames = data || {};
             let order=walletOrdersCache.find(x=>String(x.key)===String(orderKey));
             if(!order){try{const snap=await db.ref(`wallet_orders/${walletUser.uid}/${orderKey}`).once('value');order=snap.val()?{...snap.val(),key:orderKey}:null;}catch(e){console.warn('Receipt read failed',e);}}
             if(!order)return;
-            const statusLabels={pending_payment:'بانتظار الدفع',paid:'تم الدفع',processing:'تم إرسال الطلب',shipped:'تم الشحن',rejected:'المنتج غير متوفر الآن',topup_failed:'المنتج غير متوفر الآن',cancelled:'ملغي'};
-            let modal=document.getElementById('mohabOrderReceipt');
-            if(!modal){modal=document.createElement('div');modal.id='mohabOrderReceipt';modal.innerHTML='<div class="mohab-receipt-card" role="dialog" aria-modal="true"><div class="mohab-receipt-head"><div><b>إيصال MOHAB STORE</b><small class="mohab-receipt-code"></small></div><button type="button" class="mohab-receipt-close" aria-label="إغلاق">×</button></div><div class="mohab-receipt-content"></div><button type="button" class="mohab-receipt-done">إغلاق</button></div>';document.body.appendChild(modal);}
-            const playerName=walletExtractPlayerName(order);const fields=[['نوع اللعبة / المنتج',order.game||order.gameName||'—'],['الباقة',order.pack||order.packName||'—'],['اسم اللاعب',playerName||'غير متاح من مزود الخدمة'],['معرف اللاعب',order.playerId||'—'],['المنطقة / السيرفر',order.zoneId||'—'],['السعر',order.price||'—'],['طريقة الدفع',order.paymentType==='wallet'?'محفظة MOHAB STORE':order.paymentType==='whatsapp'?(String(order.code||'').indexOf('MTU-')===0?'تليجرام':'واتساب'):'—'],['حالة الطلب',statusLabels[order.status]||order.status||'—'],['كود الطلب',order.code||order.key||'—'],['تاريخ الطلب',order.createdAt?new Date(order.createdAt).toLocaleString('ar-EG'):'—']];
-            modal.querySelector('.mohab-receipt-code').textContent='رقم الطلب: '+String(order.code||order.key||'—');
-            modal.querySelector('.mohab-receipt-content').innerHTML=fields.map(([k,v])=>`<div class="mohab-receipt-line"><span>${walletEscape(k)}</span><b>${walletEscape(v)}</b></div>`).join('');
+            const data=mzrReceiptData(order);
+            let modal=document.getElementById('mzReceipt');
+            if(!modal){modal=document.createElement('div');modal.id='mzReceipt';document.body.appendChild(modal);}
+            const logo=mzrLogoSrc();
+            const rows=data.rows.map(([k,v,ic])=>`<div class="mzr-row"><span><i class="fas ${ic}"></i>${walletEscape(k)}</span><b>${walletEscape(v)}</b></div>`).join('');
+            modal.innerHTML=`<div class="mzr-card" role="dialog" aria-modal="true" aria-label="إيصال الطلب"><div class="mzr-capture" id="mzrCapture">
+              <div class="mzr-hero"><button type="button" class="mzr-x" aria-label="إغلاق" data-mzr="close">×</button>
+                <div class="mzr-logo">${logo?`<img src="${walletEscape(logo)}" alt="" referrerpolicy="no-referrer">`:'<span>M</span>'}</div>
+                <div class="mzr-brand">MOHAB STORE</div><div class="mzr-sub">إيصال الطلب</div>
+                <div class="mzr-status ${data.tone}"><i class="fas ${data.icon}"></i> ${walletEscape(data.statusText)}</div></div>
+              <div class="mzr-body">
+                <div class="mzr-item">${data.img?`<img src="${walletEscape(data.img)}" alt="" referrerpolicy="no-referrer">`:'<span class="mzr-item-ico"><i class="fas fa-gamepad"></i></span>'}<div><small>العنصر</small><b>${walletEscape(data.game)}</b><em>${walletEscape(data.pack)}</em></div></div>
+                <div class="mzr-rows">${rows}</div>
+                <div class="mzr-total"><span>السعر</span><strong>${walletEscape(data.price)}</strong></div>
+                <div class="mzr-foot"><span>${walletEscape(data.date)}</span><span dir="ltr">${walletEscape(data.code)}</span></div>
+              </div></div>
+              <div class="mzr-actions"><button type="button" class="mzr-save" data-mzr="save"><i class="fas fa-download"></i> حفظ كصورة</button><button type="button" class="mzr-close" data-mzr="close">إغلاق</button></div></div>`;
             modal.style.display='flex';
-            const close=()=>{modal.style.display='none';};
-            modal.querySelector('.mohab-receipt-close').onclick=close;modal.querySelector('.mohab-receipt-done').onclick=close;
+            const close=()=>{modal.style.display='none';modal.innerHTML='';};
             modal.onclick=e=>{if(e.target===modal)close();};
+            modal.querySelectorAll('[data-mzr="close"]').forEach(b=>b.onclick=close);
+            const saveBtn=modal.querySelector('[data-mzr="save"]');
+            saveBtn.onclick=async()=>{
+                if(saveBtn.disabled)return;saveBtn.disabled=true;const old=saveBtn.innerHTML;saveBtn.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري التجهيز...';
+                try{await mzrSaveImage(data);}catch(e){console.warn(e);try{walletShowNotice('تعذر حفظ الصورة','حاول مرة أخرى.','warning');}catch(_){}}
+                finally{saveBtn.disabled=false;saveBtn.innerHTML=old;}
+            };
+        }
+        function mzrLogoSrc(){const el=document.getElementById('mainLogoImg');const s=el&&(el.currentSrc||el.src||'');return s&&!/^about:/.test(s)&&el.style.display!=='none'?s:(s||'');}
+        function mzrReceiptData(o){
+            const labels={pending_payment:['بانتظار الدفع','wait','fa-hourglass-half'],paid:['تم الدفع','wait','fa-circle-check'],processing:['جاري التنفيذ','wait','fa-hourglass-half'],shipped:['تم الشحن بنجاح','ok','fa-circle-check'],rejected:['لم يكتمل الطلب','bad','fa-circle-xmark'],topup_failed:['لم يكتمل الطلب','bad','fa-circle-xmark'],cancelled:['ملغي','bad','fa-ban']};
+            const st=labels[o.status]||[o.status||'—','wait','fa-circle-info'];
+            const game=o.game||o.gameName||'—',pack=o.pack||o.packName||'—';
+            let img='';try{const gs=Object.values(globalGames||{});const g=gs.find(x=>x&&x.name===game);img=g&&g.img?String(g.img):'';}catch(_){}
+            const rows=[];
+            const name=walletExtractPlayerName(o);
+            if(name)rows.push(['اسم اللاعب',name,'fa-user']);
+            if(o.playerId)rows.push([o.playerLabel&&o.playerLabel!=='Player ID'?o.playerLabel:'معرّف اللاعب',String(o.playerId),'fa-id-card']);
+            if(o.zoneId)rows.push(['المنطقة / السيرفر',String(o.zoneId),'fa-server']);
+            if(o.smm&&o.smmQuantity)rows.push(['الكمية',Number(o.smmQuantity).toLocaleString('en-US'),'fa-layer-group']);
+            return {game,pack,img,rows,price:o.price||'—',statusText:st[0],tone:st[1],icon:st[2],
+              date:o.createdAt?new Date(o.createdAt).toLocaleString('ar-EG',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'',
+              code:String(o.code||o.key||'')};
+        }
+        async function mzrSaveImage(d){
+            const light=document.body.classList.contains('light-theme');
+            const FONT="'Readex Pro',Tahoma,Arial,sans-serif";
+            try{await Promise.all([document.fonts.load('800 40px "Readex Pro"'),document.fonts.load('500 28px "Readex Pro"')]);}catch(_){}
+            const load=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';let done=false;const f=v=>{if(!done){done=true;res(v);}};im.onload=()=>f(im);im.onerror=()=>f(null);setTimeout(()=>f(null),6000);im.src=src;});
+            const [logo,gimg]=await Promise.all([load(mzrLogoSrc()),load(d.img)]);
+            const render=(useImgs)=>{
+                const W=1080,PAD=60,rowsN=d.rows.length,H=980+rowsN*96;
+                const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.direction='rtl';c.textBaseline='alphabetic';
+                const P=light?{bg1:'#f4f1ff',bg2:'#e4ddff',card:'#ffffff',text:'#14102b',muted:'#6a6490',line:'#e5e0f7',tint:'#f3efff'}:{bg1:'#0b0820',bg2:'#170f3a',card:'#15102b',text:'#f6f4ff',muted:'#a39dc6',line:'rgba(255,255,255,.1)',tint:'rgba(124,77,255,.14)'};
+                const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();};
+                const fit=(txt,maxW,px,wt,min)=>{let s=px;c.font=wt+' '+s+'px '+FONT;while(c.measureText(txt).width>maxW&&s>min){s-=2;c.font=wt+' '+s+'px '+FONT;}return s;};
+                let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,P.bg1);g.addColorStop(1,P.bg2);c.fillStyle=g;c.fillRect(0,0,W,H);
+                const HH=340;g=c.createLinearGradient(0,0,W,HH);g.addColorStop(0,'#7b4dff');g.addColorStop(.55,'#5b2fe0');g.addColorStop(1,'#2f7bff');
+                c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,HH-50);c.quadraticCurveTo(W/2,HH+40,0,HH-50);c.closePath();c.fill();
+                /* logo */
+                c.save();c.beginPath();c.arc(W/2,110,62,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.clip();
+                if(useImgs&&logo){const s=Math.min(110/logo.width,110/logo.height);c.drawImage(logo,W/2-logo.width*s/2,110-logo.height*s/2,logo.width*s,logo.height*s);}
+                else{c.fillStyle='#5b2fe0';c.font='900 70px '+FONT;c.textAlign='center';c.fillText('M',W/2,134);}
+                c.restore();
+                c.textAlign='center';c.fillStyle='#fff';c.font='800 54px '+FONT;c.fillText('MOHAB STORE',W/2,236);
+                c.globalAlpha=.9;c.font='500 28px '+FONT;c.fillText('إيصال الطلب',W/2,280);c.globalAlpha=1;
+                /* card */
+                const cx=PAD,cw=W-PAD*2;let y=HH+30;
+                const chh=H-y-90;
+                c.save();c.shadowColor=light?'rgba(91,47,224,.22)':'rgba(0,0,0,.5)';c.shadowBlur=40;c.shadowOffsetY=16;rr(cx,y,cw,chh,44);c.fillStyle=P.card;c.fill();c.restore();
+                /* status pill */
+                const tone={ok:['#10b981','#ecfdf5'],bad:['#ef4444','#fef2f2'],wait:['#f59e0b','#fffbeb']}[d.tone]||['#7c4dff','#f3efff'];
+                c.font='800 30px '+FONT;const pw=c.measureText(d.statusText).width+90,ph=62,px=W/2-pw/2,py=y+36;
+                rr(px,py,pw,ph,31);c.fillStyle=light?tone[1]:'rgba(255,255,255,.07)';c.fill();c.lineWidth=2.5;c.strokeStyle=tone[0];c.stroke();
+                c.fillStyle=tone[0];c.textAlign='center';c.fillText(d.statusText,W/2,py+43);
+                y=py+ph+44;
+                /* item */
+                const ih=170;rr(cx+34,y,cw-68,ih,30);c.fillStyle=P.tint;c.fill();
+                let tr=cx+cw-34-28;
+                if(useImgs&&gimg){const s=112,gx=tr-s,gy=y+(ih-s)/2;c.save();rr(gx,gy,s,s,24);c.clip();const k=Math.min(s/gimg.width,s/gimg.height);c.drawImage(gimg,gx+(s-gimg.width*k)/2,gy+(s-gimg.height*k)/2,gimg.width*k,gimg.height*k);c.restore();tr=gx-26;}
+                c.textAlign='right';c.fillStyle=P.muted;c.font='500 24px '+FONT;c.fillText('العنصر',tr,y+50);
+                let px2=fit(d.game,tr-(cx+60),44,'800',24);c.fillStyle=P.text;c.fillText(d.game,tr,y+102);
+                px2=fit(d.pack,tr-(cx+60),32,'500',20);c.fillStyle=P.muted;c.fillText(d.pack,tr,y+146);
+                y+=ih+30;
+                /* rows */
+                d.rows.forEach(r=>{
+                    c.strokeStyle=P.line;c.lineWidth=2;c.setLineDash([8,8]);c.beginPath();c.moveTo(cx+44,y+84);c.lineTo(cx+cw-44,y+84);c.stroke();c.setLineDash([]);
+                    c.textAlign='right';c.fillStyle=P.muted;c.font='500 28px '+FONT;c.fillText(r[0],cx+cw-48,y+54);
+                    c.textAlign='left';c.fillStyle=P.text;fit(r[1],cw*.5,32,'800',20);c.fillText(r[1],cx+48,y+54);
+                    y+=96;
+                });
+                /* total */
+                y+=14;const th=124;g=c.createLinearGradient(cx+34,y,cx+cw-34,y+th);g.addColorStop(0,'#7b4dff');g.addColorStop(.6,'#5b2fe0');g.addColorStop(1,'#2f7bff');
+                c.save();c.shadowColor='rgba(91,47,224,.4)';c.shadowBlur=26;c.shadowOffsetY=10;rr(cx+34,y,cw-68,th,32);c.fillStyle=g;c.fill();c.restore();
+                c.fillStyle='#fff';c.textAlign='right';c.font='600 28px '+FONT;c.fillText('السعر',cx+cw-34-36,y+72);
+                c.textAlign='left';const pp=fit(d.price,cw*.55,52,'900',26);c.fillText(d.price,cx+34+36,y+th/2+pp*.35);
+                y+=th+44;
+                /* footer */
+                c.textAlign='center';c.fillStyle=P.muted;c.font='500 26px '+FONT;if(d.date)c.fillText(d.date,W/2,y);
+                c.direction='ltr';c.font='600 24px '+FONT;c.fillText(d.code,W/2,y+42);c.direction='rtl';
+                c.fillStyle=P.muted;c.font='500 24px '+FONT;
+                let site='';try{site=location.origin.replace(/^https?:\/\//,'');}catch(_){}
+                c.fillText('شكرًا لثقتكم في MOHAB STORE'+(site?'  •  '+site:''),W/2,H-34);
+                return cv;
+            };
+            let cv=render(true),blob=await new Promise(r=>{try{cv.toBlob(r,'image/png');}catch(_){r(null);}});
+            if(!blob){cv=render(false);blob=await new Promise(r=>cv.toBlob(r,'image/png'));}
+            if(!blob)throw new Error('blob');
+            const fname='MOHAB-STORE_'+String(d.code||'receipt').replace(/[^\w-]+/g,'_')+'.png';
+            const file=new File([blob],fname,{type:'image/png'});
+            try{if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file],title:'إيصال MOHAB STORE'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+            const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fname;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},6000);
         }
         (function addReceiptStyles(){
             if(document.getElementById('mohabReceiptStyles'))return;
@@ -5054,7 +5204,7 @@ globalGames = data || {};
                 // شبكة أمان: لو تعطل أي شيء لا يبقى المربع مفتوحاً للأبد.
                 walletTopupWatchdog=setTimeout(()=>{
                     if(overlay.dataset.state==='loading'){
-                        walletShowTopupResult('info','','','تأخر رد مزود الخدمة. تم حفظ طلبك في صفحة طلباتي، لا تكرر الشراء قبل مراجعة الحالة.','الطلب قيد التنفيذ');
+                        walletShowTopupResult('info','','','تأخر رد نظام الشحن. تم حفظ طلبك في صفحة طلباتي، لا تكرر الشراء قبل مراجعة الحالة.','الطلب قيد التنفيذ');
                     }
                 },110000);
             }else{
@@ -5141,9 +5291,9 @@ globalGames = data || {};
                         }
                     }catch(error){console.warn('Auto topup status check:',error);}
                 }
-                await orderRef.update({status:'processing',providerStatus:last||null,topupError:'لم يصل تأكيد نهائي من مزود الخدمة خلال مهلة الانتظار',updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
+                await orderRef.update({status:'processing',providerStatus:last||null,topupError:'لم يصل تأكيد نهائي من نظام الشحن خلال مهلة الانتظار',updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
                 walletListenOrders();
-                await walletShowTopupResult('info',code,orderKey,'تأخر رد مزود الخدمة. تم حفظ الطلب في صفحة طلباتي. لا تكرر الشراء قبل مراجعة الحالة.','الطلب قيد التنفيذ');
+                await walletShowTopupResult('info',code,orderKey,'تأخر رد نظام الشحن. تم حفظ الطلب في صفحة طلباتي. لا تكرر الشراء قبل مراجعة الحالة.','الطلب قيد التنفيذ');
                 return 'processing';
             }finally{
                 // لا تترك طبقة التحميل مفتوحة مهما كانت نتيجة الشبكة أو Firebase.
@@ -5239,7 +5389,7 @@ globalGames = data || {};
                         }
                     }catch(apiError){
                         console.error('Auto topup submission uncertain:',apiError);
-                        await orderRef.update({status:'processing',topupError:'بانتظار تأكيد نتيجة مزود الخدمة',topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+                        await orderRef.update({status:'processing',topupError:'بانتظار تأكيد نتيجة الشحن',topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
                         walletListenOrders();{const pendMsg='تم حفظ طلبك وإرساله، لكن لم يصلنا تأكيد نهائي بعد. راجع صفحة طلباتي قبل إعادة المحاولة.';if(showTopupLoader){await walletShowTopupResult('info',code,orderRef?orderRef.key:'',pendMsg,'تم إرسال طلب الشحن');walletSetAutoTopupLoading(false);}else{await walletShowNotice('تم إرسال طلب الشحن',pendMsg,'info');}}
                     }
                 }else{
@@ -7894,7 +8044,7 @@ function liveKey(){var u=user();return 'mohab_smm_live_v2_'+(u?u.uid:'guest');}
 function liveLoad(){var u=user(),id=u?u.uid:'guest';if(LIVE_UID===id)return;LIVE_UID=id;try{LIVE=JSON.parse(localStorage.getItem(liveKey())||'{}')||{};}catch(_){LIVE={};}}
 function liveSave(){try{var ks=Object.keys(LIVE);if(ks.length>150){ks.sort(function(a,b){return (LIVE[a].at||0)-(LIVE[b].at||0);}).slice(0,ks.length-150).forEach(function(k){delete LIVE[k];});}localStorage.setItem(liveKey(),JSON.stringify(LIVE));}catch(_){}}
 function liveSet(key,patch){liveLoad();var c=LIVE[key]||{};Object.keys(patch).forEach(function(k){if(patch[k]!==undefined)c[k]=patch[k];});c.at=Date.now();LIVE[key]=c;liveSave();}
-/* يدمج بيانات الطلب من قاعدة البيانات مع آخر بيانات حية وصلت من المزود */
+/* يدمج بيانات الطلب من قاعدة البيانات مع آخر بيانات حية وصلت من النظام */
 function eff(o){
   if(!o||!o.smm)return o;liveLoad();var l=LIVE[o.key];if(!l)return o;
   var e=Object.assign({},o);
@@ -7911,7 +8061,7 @@ function eff(o){
 window.smmEff=eff;
 var ST={
   sending:{t:'جارٍ الإرسال',ic:'fa-paper-plane',c:'wait'},
-  unlinked:{t:'بانتظار تأكيد المزود',ic:'fa-hourglass-half',c:'wait'},
+  unlinked:{t:'بانتظار التأكيد',ic:'fa-hourglass-half',c:'wait'},
   pending:{t:'قيد الانتظار',ic:'fa-clock',c:'wait'},
   processing:{t:'قيد المعالجة',ic:'fa-gear',c:'proc'},
   in_progress:{t:'قيد التنفيذ',ic:'fa-play',c:'run'},
@@ -8067,7 +8217,7 @@ function ordHtml(o){
   if(o.smmCancelRequested&&!fin)notes+='<div class="smm-note2"><i class="fas fa-ban"></i><span>طلب الإلغاء قيد المعالجة — سيُرد لمحفظتك قيمة الكمية غير المنفذة تلقائياً.</span></div>';
   if(!o.providerOrderId&&k!=='rejected'&&!fin){
     var age=Date.now()-(Number(o.createdAt)||Date.now());
-    notes+=age>180000?'<div class="smm-note2 warn"><i class="fas fa-triangle-exclamation"></i><span>لم يصلنا رقم المتابعة من المزود بعد. <b>لا تكرر الطلب</b> — لو لم تتغير الحالة تواصل مع الدعم وابعت كود الطلب.</span></div>':'<div class="smm-note2"><i class="fas fa-paper-plane"></i><span>جارٍ إرسال طلبك إلى المزود…</span></div>';
+    notes+=age>180000?'<div class="smm-note2 warn"><i class="fas fa-triangle-exclamation"></i><span>لم يصلنا رقم المتابعة من النظام بعد. <b>لا تكرر الطلب</b> — لو لم تتغير الحالة تواصل مع الدعم وابعت كود الطلب.</span></div>':'<div class="smm-note2"><i class="fas fa-paper-plane"></i><span>جارٍ إرسال طلبك إلى النظام…</span></div>';
   }
   var checked=o.smmCheckedAt||Number(o.updatedAt)||0;
   var nums='<div class="smm-nums"><div class="smm-num g"><span>وصل</span><b>'+N(c.done)+'</b></div><div class="smm-num o"><span>المتبقي</span><b>'+(c.rem==null?'—':N(c.rem))+'</b></div><div class="smm-num"><span>الكمية</span><b>'+N(c.q)+'</b></div></div>';
@@ -8237,7 +8387,7 @@ async function buy(){
     var T=firebase.database.ServerValue.TIMESTAMP;
     if(data&&data.status===true&&data.order){
       liveSet(key,{pid:String(data.order),sig:String(data.sig||''),state:'pending',label:'قيد الانتظار'});
-      await orderRef.update({status:'processing',providerOrderId:String(data.order),providerSig:String(data.sig||''),smmState:'pending',smmLabel:'قيد الانتظار',updatedAt:T,topupUpdatedAt:T}).catch(function(e){console.warn('SMM: تعذر حفظ رقم المزود في قاعدة البيانات (التتبع يعمل محليًا):',e&&e.message);});
+      await orderRef.update({status:'processing',providerOrderId:String(data.order),providerSig:String(data.sig||''),smmState:'pending',smmLabel:'قيد الانتظار',updatedAt:T,topupUpdatedAt:T}).catch(function(e){console.warn('SMM: تعذر حفظ رقم النظام في قاعدة البيانات (التتبع يعمل محليًا):',e&&e.message);});
       showDone(code,'تم إرسال طلبك بنجاح','يمكنك متابعة حالته وعدد ما وصل لحظة بلحظة من «طلباتي».',true);
       setTimeout(function(){window.smmRefreshOrders(true);},2500);
     }else if(data&&data.status===false&&data.code!=='DUPLICATE'&&data.code!=='INTERNAL'){
@@ -8248,7 +8398,7 @@ async function buy(){
       showErr((data.message||'تعذر تنفيذ الطلب.')+(refunded&&!unav?'':(refunded?' تم رد المبلغ إلى محفظتك.':'')));
       if(unav){var b1=$('smmBuyBtn');if(b1)b1.disabled=true;}
     }else{
-      await orderRef.update({status:'processing',smmNeedsReview:true,topupError:'بانتظار تأكيد نتيجة مزود الخدمة',updatedAt:T}).catch(function(){});
+      await orderRef.update({status:'processing',smmNeedsReview:true,topupError:'بانتظار تأكيد نتيجة الشحن',updatedAt:T}).catch(function(){});
       showDone(code,'تم حفظ طلبك','لم يصلنا تأكيد نهائي بعد. راجع «طلباتي» قبل إعادة المحاولة حتى لا يتكرر الخصم، أو تواصل مع الدعم.',false);
     }
   }catch(e){console.error('SMM buy',e);showErr('حدث خطأ غير متوقع. راجع «طلباتي» قبل إعادة المحاولة.');}
@@ -8354,7 +8504,7 @@ window.smmOrderButtons=function(o){
   if(!o||!o.smm)return '';o=eff(o);
   var k=stateOf(o),b='',live=!o.smmFinal&&o.providerOrderId&&k!=='rejected'&&k!=='canceled';
   if(live)b+='<button type="button" onclick="smmManualRefresh(this)"><i class="fas fa-rotate"></i>تحديث الحالة</button>';
-  /* الإلغاء متاح طالما الطلب لسه منتهاش؛ والمزود هو اللي يقرر لو الخدمة تسمح */
+  /* الإلغاء متاح طالما الطلب لسه منتهاش؛ والنظام هو اللي يقرر لو الخدمة تسمح */
   if(live&&!o.smmCancelRequested&&(k==='pending'||k==='processing'||k==='in_progress'))b+='<button type="button" class="warn" onclick="smmCancelOrder(\''+esc(o.key)+'\')"><i class="fas fa-ban"></i>إلغاء المتبقي</button>';
   if(o.smmFinal&&k==='completed'&&o.smmRefill&&o.providerOrderId)b+='<button type="button" onclick="smmRefillOrder(\''+esc(o.key)+'\')"><i class="fas fa-shield-heart"></i>طلب تعويض</button>';
   return b?'<div class="smm-ord-btns">'+b+'</div>':'';
@@ -8371,14 +8521,14 @@ window.smmOrderRows=function(o,row){
     if(c.rem!=null&&c.rem>0)rows.push(row('hourglass-half','المتبقي',esc(N(c.rem))));
   }
   if(Number(o.smmRefundEgp)>0)rows.push(row('rotate-left','تم رد',esc(Number(o.smmRefundEgp).toFixed(2))+' جنيه','warn'));
-  if(!o.providerOrderId&&k!=='rejected'&&!o.smmFinal)rows.push(row('circle-exclamation','ملاحظة','جارٍ تأكيد الإرسال للمزود — لا تكرر الطلب','warn'));
-  if(o.smmCancelRequested&&!o.smmFinal)rows.push(row('ban','الإلغاء','طلب الإلغاء قيد المعالجة من المزود','warn'));
+  if(!o.providerOrderId&&k!=='rejected'&&!o.smmFinal)rows.push(row('circle-exclamation','ملاحظة','جارٍ تأكيد الإرسال للنظام — لا تكرر الطلب','warn'));
+  if(o.smmCancelRequested&&!o.smmFinal)rows.push(row('ban','الإلغاء','طلب الإلغاء قيد المعالجة من النظام','warn'));
   if(o.smmRefundPending)rows.push(row('circle-exclamation','استرداد المتبقي','يحتاج مراجعة قيمة الكمية المتبقية من الدعم','warn'));
   if(o.smmRefillId)rows.push(row('shield-heart','طلب التعويض','رقم '+esc(o.smmRefillId)));
   return rows;
 };
 window.smmCancelOrder=async function(key){
-  if(!await notice('إلغاء الطلب','سيتم إلغاء الكمية التي لم تُنفَّذ بعد فقط، وما تم تسليمه فعلياً لا يُسترد. سيُرد لمحفظتك قيمة المتبقي تلقائياً بعد تأكيد المزود.\n\nهل تريد المتابعة؟','warning',true))return;
+  if(!await notice('إلغاء الطلب','سيتم إلغاء الكمية التي لم تُنفَّذ بعد فقط، وما تم تسليمه فعلياً لا يُسترد. سيُرد لمحفظتك قيمة المتبقي تلقائياً بعد تأكيد النظام.\n\nهل تريد المتابعة؟','warning',true))return;
   try{
     var url=await apiUrl();if(!url){await notice('تعذر الإلغاء','الخدمة غير متاحة الآن. حاول لاحقاً.','warning');return;}
     liveLoad();var l=LIVE[key]||{};
@@ -8387,7 +8537,7 @@ window.smmCancelOrder=async function(key){
     if(d&&d.status===true){
       liveSet(key,{cancelReq:true});
       var u=user();if(u)await db.ref('wallet_orders/'+u.uid+'/'+key).update({smmCancelRequested:true,smmCancelRequestedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(function(){});
-      await notice('تم إرسال طلب الإلغاء','تم إرسال طلب الإلغاء للمزود. سيُحتسب ما تم تسليمه ويُرد قيمة الكمية المتبقية بعد تأكيد حالة الإلغاء.','success');
+      await notice('تم إرسال طلب الإلغاء','تم إرسال طلب الإلغاء للنظام. سيُحتسب ما تم تسليمه ويُرد قيمة الكمية المتبقية بعد تأكيد حالة الإلغاء.','success');
       [1200,5000,12000].forEach(function(t){setTimeout(function(){refresh(true);},t);});
       var p=$('smmPage');if(p&&p.classList.contains('open')&&S.view==='orders')render2();
     }
@@ -8972,7 +9122,11 @@ body.light-theme .v5-toast{color:#1b1540}
       return {qty:qty,type:type,price:price,old:old,hasDisc:!!c.querySelector('.discount-badge')&&!!old,icon:im?(im.currentSrc||im.src):''};
     }).filter(function(i){return i.price;});
   }
+  var TX_DEF={"brand": "MOHAB STORE", "siteName": "موقع مهاب ستور", "tagline": "أفضل الأسعار  •  شحن سريع وآمن  •  ثقة وأمان", "titlePrefix": "قائمة أسعار ", "discount": "خصم", "thanks": "شكرًا لثقتكم في موقع مهاب ستور", "datePrefix": "تاريخ القائمة: "};
+  function getTX(){var o=window.mzPriceImgText||{},r={};Object.keys(TX_DEF).forEach(function(k){var v=o[k];r[k]=(typeof v==='string'&&v.trim()!=='')?v:TX_DEF[k];});return r;}
+  try{db.ref('settings/priceImageText').on('value',function(s){window.mzPriceImgText=s.val()||{};});}catch(_){}
   async function buildImage(){
+    var TX=getTX();
     var items=collectItems();
     if(!items.length)return null;
     var info=currentTitleInfo();
@@ -9014,9 +9168,9 @@ body.light-theme .v5-toast{color:#1b1540}
     ctx.restore();
     ctx.textAlign='center';ctx.fillStyle='#fff';
     ctx.font='700 28px '+FONT;if('letterSpacing' in ctx)ctx.letterSpacing='8px';
-    ctx.globalAlpha=.9;ctx.fillText('MOHAB STORE',W/2,92);ctx.globalAlpha=1;if('letterSpacing' in ctx)ctx.letterSpacing='0px';
-    ctx.font='800 92px '+FONT;ctx.fillText('موقع مهاب ستور',W/2,196);
-    ctx.font='500 30px '+FONT;ctx.globalAlpha=.92;ctx.fillText('أفضل الأسعار  •  شحن سريع وآمن  •  ثقة وأمان',W/2,252);ctx.globalAlpha=1;
+    ctx.globalAlpha=.9;ctx.fillText(TX.brand,W/2,92);ctx.globalAlpha=1;if('letterSpacing' in ctx)ctx.letterSpacing='0px';
+    ctx.font='800 92px '+FONT;ctx.fillText(TX.siteName,W/2,196);
+    ctx.font='500 30px '+FONT;ctx.globalAlpha=.92;ctx.fillText(TX.tagline,W/2,252);ctx.globalAlpha=1;
 
     /* بطاقة العنوان */
     var tx=PAD+14,tw=W-(PAD+14)*2,ty=TY;
@@ -9031,7 +9185,7 @@ body.light-theme .v5-toast{color:#1b1540}
       ctx.drawImage(gameImg,gx+(gs-dw)/2,gy+(gs-dh)/2,dw,dh);ctx.restore();
       textRight=gx-26;
     }
-    var title='قائمة أسعار '+(info.name||'');
+    var title=TX.titlePrefix+(info.name||'');
     ctx.textAlign='right';ctx.fillStyle=P.text;
     var tpx=fit(ctx,title,textRight-textLeft,50,'800',28);ctx.font='800 '+tpx+'px '+FONT;
     var hasM=!!info.method;
@@ -9084,7 +9238,7 @@ body.light-theme .v5-toast{color:#1b1540}
       /* السعر القديم + خصم */
       if(it.old){
         ctx.textAlign='left';ctx.font='500 25px '+FONT;var wo=ctx.measureText(it.old).width;
-        var bw=0,badge='خصم';
+        var bw=0,badge=TX.discount;
         if(it.hasDisc){ctx.font='700 20px '+FONT;bw=ctx.measureText(badge).width+24;}
         var gp=it.hasDisc?10:0,tot2=wo+bw+gp,sx=cx-tot2/2,by=pillY-22;
         ctx.font='500 25px '+FONT;ctx.fillStyle=P.oldTx;ctx.fillText(it.old,sx+bw+gp,by);
@@ -9104,11 +9258,11 @@ body.light-theme .v5-toast{color:#1b1540}
     var fg=ctx.createLinearGradient(PAD,fy,W-PAD,fy+150);fg.addColorStop(0,'#7b4dff');fg.addColorStop(.6,'#5b2fe0');fg.addColorStop(1,'#2f7bff');
     ctx.save();ctx.shadowColor='rgba(91,47,224,.35)';ctx.shadowBlur=30;ctx.shadowOffsetY=12;rr(ctx,PAD,fy,W-PAD*2,150,40);ctx.fillStyle=fg;ctx.fill();ctx.restore();
     ctx.textAlign='center';ctx.fillStyle='#fff';
-    ctx.font='800 40px '+FONT;ctx.fillText('شكرًا لثقتكم في موقع مهاب ستور',W/2,fy+62);
+    ctx.font='800 40px '+FONT;ctx.fillText(TX.thanks,W/2,fy+62);
     var link='';try{link=location.origin.replace(/^https?:\/\//,'');}catch(_){}
     ctx.font='600 28px '+FONT;ctx.globalAlpha=.95;ctx.direction='ltr';ctx.fillText(link||'MOHAB STORE',W/2,fy+112);ctx.direction='rtl';ctx.globalAlpha=1;
     var d='';try{d=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});}catch(_){}
-    if(d){ctx.font='500 24px '+FONT;ctx.fillStyle=P.muted;ctx.fillText('تاريخ القائمة: '+d,W/2,fy+150+46);}
+    if(d){ctx.font='500 24px '+FONT;ctx.fillStyle=P.muted;ctx.fillText(TX.datePrefix+d,W/2,fy+150+46);}
     return cv;
   }
   window.mzDownloadPriceImage=async function(btn){
