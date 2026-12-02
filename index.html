@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261201004224">
+    <meta name="mohab-build" content="20261202090000">
     <script>
     (function(){
-      var BUILD='20261201004224';
+      var BUILD='20261202090000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -3537,16 +3537,16 @@ globalGames = data || {};
             
             if (type === 'id') {
                 const manualUsd = String(game.id_prices_usd || '').trim();
-                pricesStr = currentCurrency === 'USD' ? (manualUsd || (isUsdAutoPricingEnabled(currentGameId, 'id') ? convertEgpPriceListToUsd(game.id_prices || '') : '')) : (game.id_prices || '');
+                pricesStr = currentCurrency === 'USD' ? (manualUsd ? mzMergeUsd(game.id_prices || '', manualUsd, isUsdAutoPricingEnabled(currentGameId, 'id')) : (isUsdAutoPricingEnabled(currentGameId, 'id') ? convertEgpPriceListToUsd(game.id_prices || '') : '')) : (game.id_prices || '');
                 methodTextForWhatsApp = 'عن طريق شحن الـ ID';
             } else if (type === 'account') {
                 const manualUsd = String(game.account_prices_usd || '').trim();
-                pricesStr = currentCurrency === 'USD' ? (manualUsd || (isUsdAutoPricingEnabled(currentGameId, 'account') ? convertEgpPriceListToUsd(game.account_prices || '') : '')) : (game.account_prices || '');
+                pricesStr = currentCurrency === 'USD' ? (manualUsd ? mzMergeUsd(game.account_prices || '', manualUsd, isUsdAutoPricingEnabled(currentGameId, 'account')) : (isUsdAutoPricingEnabled(currentGameId, 'account') ? convertEgpPriceListToUsd(game.account_prices || '') : '')) : (game.account_prices || '');
                 methodTextForWhatsApp = 'عن طريق شحن الحساب';
             } else if (type.startsWith('custom_')) {
                 const index = parseInt(type.split('_')[1]); const customMethod = game.custom_methods[index];
                 const manualUsd = String(customMethod.prices_usd || '').trim();
-                pricesStr = currentCurrency === 'USD' ? (manualUsd || (isUsdAutoPricingEnabled(currentGameId, type) ? convertEgpPriceListToUsd(customMethod.prices || '') : '')) : (customMethod.prices || '');
+                pricesStr = currentCurrency === 'USD' ? (manualUsd ? mzMergeUsd(customMethod.prices || '', manualUsd, isUsdAutoPricingEnabled(currentGameId, type)) : (isUsdAutoPricingEnabled(currentGameId, type) ? convertEgpPriceListToUsd(customMethod.prices || '') : '')) : (customMethod.prices || '');
                 methodTextForWhatsApp = customMethod.name;
             }
             
@@ -3679,7 +3679,7 @@ globalGames = data || {};
         function autoTopupServersInfo(game){
             try{
                 if(!game||!(game.auto_servers_on===true||game.auto_servers_on==='true')||!game.auto_servers||typeof game.auto_servers!=='object')return{on:false,list:[],cur:null};
-                const list=Object.keys(game.auto_servers).map(slug=>{const s=game.auto_servers[slug]||{};return{slug,name:String(s.name||slug),prices:String(s.prices||'')};}).filter(s=>autoTopupParsePriceLines(s.prices).length);
+                const list=Object.keys(game.auto_servers).map(slug=>{const s=game.auto_servers[slug]||{};return{slug,name:String(s.name||slug),prices:String(s.prices||''),prices_usd:String(s.prices_usd||'')};}).filter(s=>autoTopupParsePriceLines(s.prices).length);
                 if(!list.length)return{on:false,list:[],cur:null};
                 const gid=String(currentGameId);
                 const want=autoTopupServerSel[gid]||String(game.auto_server_default||'');
@@ -3706,7 +3706,7 @@ globalGames = data || {};
             let settingsText=game.auto_prices||'';
             if(__srv.on&&__srv.cur)settingsText=__srv.cur.prices;
             if(currentCurrency==='USD'){
-                settingsText=(!__srv.on&&String(game.auto_prices_usd||'').trim())?game.auto_prices_usd:(game.auto_auto_usd!==false&&typeof convertEgpPriceListToUsd==='function'?convertEgpPriceListToUsd(settingsText):settingsText);
+                settingsText=mzMergeUsd(settingsText,(__srv.on&&__srv.cur)?__srv.cur.prices_usd:game.auto_prices_usd,game.auto_auto_usd!==false);
             }
             if(window.mzWsApply)settingsText=window.mzWsApply(settingsText,currentGameId,'auto',currentCurrency); /* أسعار التاجر */
             const packs=autoTopupParsePriceLines(settingsText),content=document.getElementById('pricesContent');
@@ -3801,7 +3801,7 @@ globalGames = data || {};
                 const d=await res.json().catch(()=>null);
                 if(!d||typeof d!=='object')return{valid:null};
                 if(d.status===true)return{valid:true,nickname:String(d.nickname||''),region:String(d.region||'')};
-                if(d.code==='WRONG_REGION')return{valid:false,wrongRegion:true,region:String(d.region||''),message:String(d.message||'')};
+                if(d.code==='WRONG_REGION')return{valid:false,wrongRegion:true,region:String(d.region||''),nickname:String(d.nickname||''),message:String(d.message||'')};
                 if(d.code==='PLAYER_NOT_FOUND'||d.code==='INVALID_PLAYER_ID_FORMAT')return{valid:false,message:String(d.message||'الـ ID غير صحيح، تأكد منه وحاول مرة أخرى.')};
                 return{valid:null};
             }catch(e){return{valid:null};}
@@ -3816,20 +3816,27 @@ globalGames = data || {};
             const requestId=++autoTopupCheckRequest;btn.disabled=true;btn.textContent='جارٍ الحفظ...';
             try{
                 btn.textContent='جارٍ التحقق من الـ ID...';
-                const chk=await autoTopupCheckPlayerRemote(game,playerId);
+                let chk=await autoTopupCheckPlayerRemote(game,playerId);
                 if(requestId!==autoTopupCheckRequest)return;
                 if(chk.valid===false&&chk.wrongRegion){
-                    autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);
-                    const srvAll=autoTopupServersInfo(game),norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
-                    const hit=srvAll.on&&chk.region?srvAll.list.find(s=>norm(s.slug)===norm(chk.region)||norm(s.name)===norm(chk.region)||norm(s.slug).includes(norm(chk.region))||norm(chk.region).includes(norm(s.slug))):null;
+                    const srvAll=autoTopupServersInfo(game),rk=autoTopupRegionKey(chk.region),norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
+                    /* السيرفر المطابق للمنطقة (يدعم المرادفات: MENA = middle-east = الشرق الأوسط ...) */
+                    const hit=srvAll.on&&chk.region?srvAll.list.find(s=>autoTopupRegionKey(s.slug)===rk||autoTopupRegionKey(s.name)===rk||norm(s.slug)===norm(chk.region)||norm(s.name)===norm(chk.region)):null;
                     if(hit&&hit.slug!==srvAll.cur.slug){
+                        autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);
                         state.className='auto-topup-player-state warn';state.textContent='الـ ID ده موجود على سيرفر: '+hit.name;
                         const okSw=await walletShowNotice('الـ ID على سيرفر مختلف','الـ ID ده تابع لسيرفر «'+hit.name+'». هل تريد التحويل لهذا السيرفر؟ ستظهر لك أسعاره الخاصة.','warning',true);
                         if(okSw){await autoTopupSwitchServer(hit.slug,{recheck:true});}
                         return;
                     }
-                    state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-circle-xmark"></i> الـ ID ده تابع لسيرفر'+(chk.region?' ('+autoTopupEscape(chk.region)+')':' مختلف')+' وغير متاح للشحن حالياً من هنا.';
-                    input?.focus();return;
+                    if(autoTopupRegionAccepted(game,srvAll,chk.region)){
+                        /* المنطقة مطابقة للسيرفر/الباقات الحالية => الـ ID صالح للشحن من هنا */
+                        chk={valid:true,nickname:String(chk.nickname||''),region:String(chk.region||'')};
+                    }else{
+                        autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);
+                        state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-circle-xmark"></i> الـ ID ده تابع لسيرفر'+(chk.region?' ('+autoTopupEscape(chk.region)+')':' مختلف')+' وغير متاح للشحن حالياً من هنا.';
+                        input?.focus();return;
+                    }
                 }
                 if(chk.valid===false){
                     autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);
@@ -7124,9 +7131,10 @@ body.light-theme.mz-ws-on #pricesContent::before{color:#92400e;background:linear
   /* الشحن التلقائي: نحدّث الأسعار في مكانها حتى لا نمسح الـ ID الذي يكتبه المستخدم */
   function refreshAutoInPlace(){
     var game=globalGames[currentGameId]; if(!game||!autoTopupSelectedGame||!autoTopupSelectedGame._autoParsedPacks)return;
-    var t=game.auto_prices||'';
+    var sv=autoTopupServersInfo(game),useSv=sv.on&&sv.cur;
+    var t=useSv?sv.cur.prices:(game.auto_prices||'');
     if(currentCurrency==='USD'){
-      t=String(game.auto_prices_usd||'').trim()?game.auto_prices_usd:(game.auto_auto_usd!==false&&typeof convertEgpPriceListToUsd==='function'?convertEgpPriceListToUsd(game.auto_prices||''):game.auto_prices||'');
+      t=mzMergeUsd(t,useSv?sv.cur.prices_usd:game.auto_prices_usd,game.auto_auto_usd!==false);
     }
     var packs=autoTopupParsePriceLines(window.mzWsApply(t,currentGameId,'auto',currentCurrency));
     var cur=autoTopupSelectedGame._autoParsedPacks;
@@ -9342,5 +9350,49 @@ body.light-theme .v5-toast{color:#1b1540}
 })();
 </script>
 
+<script id="mz-usd-region-helpers">
+/* ===== مساعدات: دمج أسعار الدولار اليدوية + مطابقة سيرفر/منطقة الـ ID (MENA وغيره) ===== */
+function mzMergeUsd(egp,usd,auto){
+  var conv=function(s){return(auto!==false&&typeof convertEgpPriceListToUsd==='function')?convertEgpPriceListToUsd(s):s;};
+  var man={},order=[];
+  String(usd||'').split(/\r?\n/).forEach(function(l){var i=l.indexOf('=');if(i<1)return;var n=l.slice(0,i).trim(),p=l.slice(i+1).split('|')[0].trim();if(n&&p){man[n]=p;order.push(n);}});
+  if(!order.length)return conv(egp);
+  var used={},hit=0,lines=String(egp||'').split(/\r?\n/),out=[];
+  lines.forEach(function(line){
+    var i=line.indexOf('=');if(i<1){return;}
+    var n=line.slice(0,i).trim(),rest=line.slice(i+1),parts=rest.split('|');
+    if(Object.prototype.hasOwnProperty.call(man,n)){
+      hit++;used[n]=1;
+      var un=(String(parts[0]).match(/\s+(?:غير\s*(?:متوفر|متاح)\S*)\s*$/)||[''])[0];
+      parts[0]=' '+man[n]+un+' ';
+      out.push(n+' ='+parts.join('|'));
+    }else{
+      var c=conv(line);if(c&&(auto!==false))out.push(c);
+    }
+  });
+  if(!hit)return String(usd||'');
+  order.forEach(function(n){if(!used[n]){String(usd).split(/\r?\n/).forEach(function(l){if(l.slice(0,l.indexOf('=')).trim()===n)out.push(l);});}});
+  return out.join('\n');
+}
+function autoTopupRegionKey(v){
+  var s=String(v==null?'':v).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
+  if(!s)return '';
+  var A={mena:'mena',me:'mena',mea:'mena',middleeast:'mena',mideast:'mena',menaregion:'mena',middleeastnorthafrica:'mena','الشرقالأوسط':'mena','الشرقالاوسط':'mena','مينا':'mena','ميناء':'mena','الشرق':'mena',
+    sg:'sg',sea:'sg',singapore:'sg','سنغافورة':'sg',id:'id',indonesia:'id',br:'br',brazil:'br','البرازيل':'br',ind:'in','in':'in',india:'in','الهند':'in',
+    th:'th',thailand:'th',vn:'vn',vietnam:'vn',tw:'tw',taiwan:'tw',pk:'pk',pakistan:'pk',bd:'bd',bangladesh:'bd',na:'na',us:'na',northamerica:'na',eu:'eu',europe:'eu',latam:'latam',global:'global','عالمي':'global','جلوبال':'global'};
+  return A[s]||s;
+}
+function autoTopupRegionAccepted(game,srvAll,region){
+  var r=autoTopupRegionKey(region);if(!r)return true;
+  if(String((game&&game.auto_region_mode)||'')==='off')return true;
+  var keys={};
+  var add=function(x){var k=autoTopupRegionKey(x);if(k)keys[k]=1;};
+  if(srvAll&&srvAll.on&&srvAll.cur){add(srvAll.cur.slug);add(srvAll.cur.name);}
+  String((game&&game.auto_main_region)||'').split(/[,،|]/).forEach(add);
+  ((game&&game._autoParsedPacks)||[]).forEach(function(p){var seg=String(p.service||'').split('/');if(seg.length>=3)add(seg[2]);});
+  if(keys[r])return true;
+  return Object.keys(keys).some(function(k){return r.length>2&&k.length>2&&(k.indexOf(r)>-1||r.indexOf(k)>-1);});
+}
+</script>
 </body>
 </html>
