@@ -2032,6 +2032,13 @@ body.light-theme #mzReceipt .mzr-row b{color:#14102b}
 body.light-theme #mzReceipt .mzr-close{background:#eaf0f7;color:#334155}
 body.light-theme #mzReceipt .mzr-status.ok{color:#fff}body.light-theme #mzReceipt .mzr-status.bad{color:#fff}body.light-theme #mzReceipt .mzr-status.wait{color:#fff}
 </style>
+<style id="mz-srv-css">
+#pricesContent .mz-srv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+#pricesContent .mz-srv-lab{font-weight:800;font-size:.9rem;opacity:.9;display:inline-flex;align-items:center;gap:6px}
+#pricesContent .mz-srv-chips{display:flex;gap:8px;flex-wrap:wrap}
+#pricesContent .mz-srv-chip{border:1.5px solid rgba(124,77,255,.35);background:rgba(124,77,255,.08);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;transition:.15s}
+#pricesContent .mz-srv-chip.on{background:linear-gradient(135deg,#7b4dff,#2f7bff);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(91,47,224,.35)}
+</style>
 </head>
 <body>
 
@@ -3617,7 +3624,7 @@ globalGames = data || {};
                 const halves=line.split('='); if(halves.length<2)return null;
                 const name=halves.shift().trim(); const rhs=halves.join('=').trim(); const mzU=window.mzSplitUnavail(rhs); const parts=mzU.text.split('|').map(x=>x.trim());
                 const price=parts[0]||''; const service=parts[1]||''; const extra=parts.slice(2).join('|');
-                if(!name||!price||(!mzU.unavailable&&!/^\d+$/.test(service)))return null;
+                if(!name||!price||(!mzU.unavailable&&!/^(\d+|(?:topup|giftcard)\/[^|]{3,280})$/.test(service)))return null;
                 const parameters={};
                 if(extra){extra.split('&').forEach(pair=>{const at=pair.indexOf('=');if(at>0){const k=pair.slice(0,at).trim(),v=pair.slice(at+1).trim();if(/^[a-zA-Z0-9_]{1,40}$/.test(k)&&v)parameters[k]=v;}});}
                 let open=null;
@@ -3666,15 +3673,44 @@ globalGames = data || {};
             }).join('');
             return `<div class="auto-topup-recent-title"><span><i class="fas fa-clock-rotate-left"></i> الحسابات الأخيرة</span><small>${values.length}/5</small></div>${items||'<div class="auto-topup-recent-empty"><i class="far fa-folder-open"></i><span>لا توجد معرفات محفوظة بعد</span></div>'}`;
         }
+
+        /* ===== سيرفرات الشحن (اختيارية — تتفعل من لوحة التحكم لكل لعبة) ===== */
+        var autoTopupServerSel={};
+        function autoTopupServersInfo(game){
+            try{
+                if(!game||!(game.auto_servers_on===true||game.auto_servers_on==='true')||!game.auto_servers||typeof game.auto_servers!=='object')return{on:false,list:[],cur:null};
+                const list=Object.keys(game.auto_servers).map(slug=>{const s=game.auto_servers[slug]||{};return{slug,name:String(s.name||slug),prices:String(s.prices||'')};}).filter(s=>autoTopupParsePriceLines(s.prices).length);
+                if(!list.length)return{on:false,list:[],cur:null};
+                const gid=String(currentGameId);
+                const want=autoTopupServerSel[gid]||String(game.auto_server_default||'');
+                const cur=list.find(s=>s.slug===want)||list.find(s=>s.slug===String(game.auto_server_default||''))||list[0];
+                return{on:true,list,cur};
+            }catch(e){return{on:false,list:[],cur:null};}
+        }
+        function autoTopupProviderKey(game){
+            const packs=(game&&game._autoParsedPacks)||[];
+            const p=packs.find(x=>/^topup\//.test(String(x.service||'')));
+            return p?String(p.service):'';
+        }
+        async function autoTopupSwitchServer(slug,opts){
+            const game=autoTopupSelectedGame;if(!game)return;
+            const keep=document.getElementById('autoTopupInlinePlayerId')?.value||'';
+            autoTopupServerSel[String(currentGameId)]=String(slug);
+            await openAutoTopupPrices();
+            const inp=document.getElementById('autoTopupInlinePlayerId');if(inp&&keep&&!inp.value)inp.value=keep;
+            if(opts&&opts.recheck&&keep)saveAutoTopupPlayer();
+        }
         async function openAutoTopupPrices(){
             const game=globalGames[currentGameId]; if(!game||!(game.auto_available===true||game.auto_available==='true'))return;
+            const __srv=autoTopupServersInfo(game);
             let settingsText=game.auto_prices||'';
+            if(__srv.on&&__srv.cur)settingsText=__srv.cur.prices;
             if(currentCurrency==='USD'){
-                settingsText=String(game.auto_prices_usd||'').trim()?game.auto_prices_usd:(game.auto_auto_usd!==false&&typeof convertEgpPriceListToUsd==='function'?convertEgpPriceListToUsd(game.auto_prices||''):game.auto_prices||'');
+                settingsText=(!__srv.on&&String(game.auto_prices_usd||'').trim())?game.auto_prices_usd:(game.auto_auto_usd!==false&&typeof convertEgpPriceListToUsd==='function'?convertEgpPriceListToUsd(settingsText):settingsText);
             }
             if(window.mzWsApply)settingsText=window.mzWsApply(settingsText,currentGameId,'auto',currentCurrency); /* أسعار التاجر */
             const packs=autoTopupParsePriceLines(settingsText),content=document.getElementById('pricesContent');
-            autoTopupSelectedGame=game;autoTopupSelectedGame._autoParsedPacks=packs;currentPriceType='auto';autoTopupVerifiedPlayer=null;
+            autoTopupSelectedGame=game;autoTopupSelectedGame._autoParsedPacks=packs;autoTopupSelectedGame._srv=__srv.on&&__srv.cur?{slug:__srv.cur.slug,name:__srv.cur.name}:null;currentPriceType='auto';autoTopupVerifiedPlayer=null;
             let account=null; /* لا ننتظر قاعدة البيانات هنا: النافذة تُفتح فورًا ثم تُحدَّث بيانات الحساب المحفوظ */
             const saved=account?.player||null,recent=account?.recent||[],icon=String(game.auto_icon||game.price_icon||'').trim();
             const playerValue=saved?autoTopupEscape(saved.playerId):'';
@@ -3697,7 +3733,7 @@ globalGames = data || {};
                     </div>
                     <button type="button" class="auto-topup-verify-btn ${logged?'logged-in':''}" id="autoTopupInlineVerifyBtn" onclick="saveAutoTopupPlayer()">${logged?'تسجيل الخروج':'تسجيل الدخول بالآيدي'}</button>
                 </div>
-                <div id="autoTopupInlinePlayerState" class="auto-topup-player-state ${stateClass}" aria-live="polite">${stateText}</div><div class="auto-topup-id-disclaimer"><i class="fas fa-shield-halved"></i><span>تأكد من صحة المعرّف قبل تأكيد الشحن.</span></div>
+                ${__srv.on?`<div class="mz-srv-row"><span class="mz-srv-lab"><i class="fas fa-earth-africa"></i> السيرفر</span><div class="mz-srv-chips">${__srv.list.map(s=>`<button type="button" class="mz-srv-chip${s.slug===__srv.cur.slug?' on':''}" onclick="autoTopupSwitchServer('${s.slug.replace(/[^a-zA-Z0-9_-]/g,'')}')">${autoTopupEscape(s.name)}</button>`).join('')}</div></div>`:''}<div id="autoTopupInlinePlayerState" class="auto-topup-player-state ${stateClass}" aria-live="polite">${stateText}</div><div class="auto-topup-id-disclaimer"><i class="fas fa-shield-halved"></i><span>تأكد من صحة المعرّف قبل تأكيد الشحن.</span></div>
             </section>`;
             const cards=packs.map((p,i)=>{if(p.open)return autoTopupOpenCardHtml(p,i,game,icon);const packIcon=String((game.package_icons&&game.package_icons[p.name])||icon||'').trim();const packIconHtml=packIcon?`<img referrerpolicy="no-referrer" class="price-item-icon" src="${autoTopupEscape(packIcon)}" alt="" loading="lazy" decoding="async">`:'<i class="fas fa-gem" style="font-size:30px;color:#7c4dff"></i>';return `<button type="button" class="price-card-modern auto-topup-price-card" data-auto-index="${i}" onclick="selectAutoTopupPack(${i})"><div class="price-card-content">${packIconHtml}<div class="item-details"><span class="item-quantity">${autoTopupEscape(p.name)}</span></div><div class="price-area"><div class="item-price-tag">${autoTopupEscape(p.price)}</div></div></div></button>`;}).map((h,i)=>window.mzUnavailDecorate(h,packs[i])).join('');
             content.classList.add('auto-topup-prices-view');content.innerHTML=panel+(cards||'<div class="empty-msg" style="grid-column:1/-1">لا توجد باقات شحن صالحة حالياً. راجع إعدادات الأسعار داخل لوحة التحكم.</div>');
@@ -3758,12 +3794,14 @@ globalGames = data || {};
                 const cfg=mzSnap(await mzDbGet('settings/autoTopupApi')).val()||{};
                 if(cfg.enabled===false||cfg.verifyEnabled===false||!/^https:\/\//i.test(String(cfg.workerUrl||'')))return{valid:null};
                 const gameCode=autoTopupVerifyCode(game,cfg);
-                if(!gameCode)return{valid:null};
+                const providerKey=autoTopupProviderKey(game);
+                if(!gameCode&&!providerKey)return{valid:null};
                 const idToken=await user.getIdToken();
-                const res=await walletFetchWithTimeout(cfg.workerUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action:'check_player',game_code:gameCode,game_name:String(game&&game.name||''),player_id:String(playerId)}),cache:'no-store'},16000);
+                const res=await walletFetchWithTimeout(cfg.workerUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action:'check_player',game_code:gameCode,game_name:String(game&&game.name||''),player_id:String(playerId),product_key:providerKey,server:String(game&&game._srv&&game._srv.slug||'')}),cache:'no-store'},16000);
                 const d=await res.json().catch(()=>null);
                 if(!d||typeof d!=='object')return{valid:null};
-                if(d.status===true&&d.nickname)return{valid:true,nickname:String(d.nickname),region:String(d.region||'')};
+                if(d.status===true)return{valid:true,nickname:String(d.nickname||''),region:String(d.region||'')};
+                if(d.code==='WRONG_REGION')return{valid:false,wrongRegion:true,region:String(d.region||''),message:String(d.message||'')};
                 if(d.code==='PLAYER_NOT_FOUND'||d.code==='INVALID_PLAYER_ID_FORMAT')return{valid:false,message:String(d.message||'الـ ID غير صحيح، تأكد منه وحاول مرة أخرى.')};
                 return{valid:null};
             }catch(e){return{valid:null};}
@@ -3780,6 +3818,19 @@ globalGames = data || {};
                 btn.textContent='جارٍ التحقق من الـ ID...';
                 const chk=await autoTopupCheckPlayerRemote(game,playerId);
                 if(requestId!==autoTopupCheckRequest)return;
+                if(chk.valid===false&&chk.wrongRegion){
+                    autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);
+                    const srvAll=autoTopupServersInfo(game),norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
+                    const hit=srvAll.on&&chk.region?srvAll.list.find(s=>norm(s.slug)===norm(chk.region)||norm(s.name)===norm(chk.region)||norm(s.slug).includes(norm(chk.region))||norm(chk.region).includes(norm(s.slug))):null;
+                    if(hit&&hit.slug!==srvAll.cur.slug){
+                        state.className='auto-topup-player-state warn';state.textContent='الـ ID ده موجود على سيرفر: '+hit.name;
+                        const okSw=await walletShowNotice('الـ ID على سيرفر مختلف','الـ ID ده تابع لسيرفر «'+hit.name+'». هل تريد التحويل لهذا السيرفر؟ ستظهر لك أسعاره الخاصة.','warning',true);
+                        if(okSw){await autoTopupSwitchServer(hit.slug,{recheck:true});}
+                        return;
+                    }
+                    state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-circle-xmark"></i> الـ ID ده تابع لسيرفر'+(chk.region?' ('+autoTopupEscape(chk.region)+')':' مختلف')+' وغير متاح للشحن حالياً من هنا.';
+                    input?.focus();return;
+                }
                 if(chk.valid===false){
                     autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);
                     state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-circle-xmark"></i> '+autoTopupEscape(chk.message||'الـ ID غير صحيح، تأكد منه وحاول مرة أخرى.');
@@ -3847,7 +3898,7 @@ globalGames = data || {};
             }
             const player=autoTopupVerifiedPlayer;
             const order={gameName:game.name,packName:pack.name,price:pack.price,method:'شحن تلقائي بالـ ID',
-                autoTopup:{service:pack.service,player_id:player.playerId,zone_id:String((pack.parameters||{}).server_id||(pack.parameters||{}).zone_id||(pack.parameters||{}).serverId||(pack.parameters||{}).zoneId||''),parameters:pack.parameters||{},quantity:pack.quantity||null,workerUrl:apiSettings.workerUrl,game_code:game.auto_game_code||autoTopupGameKey(game),game_name:game.name,player_label:game.auto_player_label||'Player ID',nickname:player.nickname,verified:player.verified,account_key:autoTopupGameKey(game)}};
+                autoTopup:{service:pack.service,player_id:player.playerId,zone_id:String((pack.parameters||{}).server_id||(pack.parameters||{}).zone_id||(pack.parameters||{}).serverId||(pack.parameters||{}).zoneId||''),server:String(game._srv&&game._srv.slug||''),server_name:String(game._srv&&game._srv.name||''),parameters:pack.parameters||{},quantity:pack.quantity||null,workerUrl:apiSettings.workerUrl,game_code:game.auto_game_code||autoTopupGameKey(game),game_name:game.name,player_label:game.auto_player_label||'Player ID',nickname:player.nickname,verified:player.verified,account_key:autoTopupGameKey(game)}};
             const ok=await walletShowNotice('تأكيد الشحن التلقائي',
                 `اللعبة: ${game.name}\nالباقة: ${pack.name}\nالسعر: ${pack.price}\n${game.auto_player_label||'Player ID'}: ${player.playerId}${player.nickname?'\nاسم الحساب: '+player.nickname:''}\n\nتأكد من صحة الـ ID. سيتم خصم قيمة الباقة من محفظتك ثم إرسال طلب الشحن تلقائياً. هل تريد المتابعة؟`,
                 'warning',true);
@@ -4915,6 +4966,7 @@ globalGames = data || {};
                         mzRows.push(mzRow('id-card',walletEscape(o.playerLabel||'معرف اللاعب'),walletEscape(o.playerId||'—')));
                         mzRows.push(mzRow('cube','الباقة',walletEscape(o.pack||o.packName||'—')));
                         if(o.playerNickname)mzRows.push(mzRow('user','اسم الحساب',walletEscape(o.playerNickname)));
+                        if(o.serverName)mzRows.push(mzRow('earth-africa','السيرفر',walletEscape(o.serverName)));
                         if(o.zoneId)mzRows.push(mzRow('globe','المنطقة',walletEscape(o.zoneId)));
                         mzRows.push(mzRow('gears','رقم الخدمة',walletEscape(o.serviceId||'—')));
                     } else if(o.playerNickname){
@@ -5077,6 +5129,7 @@ globalGames = data || {};
             const name=walletExtractPlayerName(o);
             if(name)rows.push(['اسم اللاعب',name,'fa-user']);
             if(o.playerId)rows.push([o.playerLabel&&o.playerLabel!=='Player ID'?o.playerLabel:'معرّف اللاعب',String(o.playerId),'fa-id-card']);
+            if(o.serverName)rows.push(['السيرفر',String(o.serverName),'fa-earth-africa']);
             if(o.zoneId)rows.push(['المنطقة / السيرفر',String(o.zoneId),'fa-server']);
             if(o.smm&&o.smmQuantity)rows.push(['الكمية',Number(o.smmQuantity).toLocaleString('en-US'),'fa-layer-group']);
             return {game,pack,img,rows,price:o.price||'—',statusText:st[0],tone:st[1],icon:st[2],
@@ -5279,7 +5332,7 @@ globalGames = data || {};
                         if(progress===4){
                             const delivery=String(data.result||data.msg||'تم تنفيذ طلب الشحن بنجاح.');
                             const playerNickname=walletExtractPlayerName({deliveryDetails:delivery,providerStatus:data});
-                            await orderRef.update({status:'shipped',deliveryDetails:'',playerNickname:playerNickname||'',providerStatus:data,shippedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
+                            await orderRef.update({status:'shipped',deliveryDetails:'',...(playerNickname?{playerNickname}:{}),providerStatus:data,shippedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
                             if(playerNickname)await walletPersistTopupPlayerName(orderRef,delivery,data);
                             walletListenOrders();await walletShowTopupSuccess(code,orderKey);return 'shipped';
                         }
@@ -5371,7 +5424,7 @@ globalGames = data || {};
                 code='MWP-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
                 orderRef=db.ref(`wallet_orders/${walletUser.uid}`).push();
                 const auto=order.autoTopup||null;
-                await orderRef.set({code,uid:walletUser.uid,email:walletUser.email||'',displayName:walletUser.displayName||'',game:order.gameName,pack:order.packName,price:order.price,originalPrice:order.price,chargedAmountEgp:finalCostEgp,chargedAmountUsd:finalCostUsd,discountPercent:couponPercent,discountAmountEgp:discountEgp,currency,costUsd:finalCostUsd,method:order.method,...(order.cartItems?(window.mzcOnOrderPlaced&&window.mzcOnOrderPlaced(order),{isCart:true,cartItems:order.cartItems,itemsCount:order.cartCount||order.cartItems.length}):{}),status:auto?'paid':'paid',paymentType:'wallet',createdAt:firebase.database.ServerValue.TIMESTAMP,...(auto?{serviceId:String(auto.service),playerId:String(auto.player_id),zoneId:String(auto.zone_id||''),parameters:auto.parameters||{},autoTopup:true,gameCode:String(auto.game_code||''),gameAccountKey:String(auto.account_key||''),playerLabel:String(auto.player_label||'Player ID'),playerNickname:'',playerIdVerified:false}: {})});
+                await orderRef.set({code,uid:walletUser.uid,email:walletUser.email||'',displayName:walletUser.displayName||'',game:order.gameName,pack:order.packName,price:order.price,originalPrice:order.price,chargedAmountEgp:finalCostEgp,chargedAmountUsd:finalCostUsd,discountPercent:couponPercent,discountAmountEgp:discountEgp,currency,costUsd:finalCostUsd,method:order.method,...(order.cartItems?(window.mzcOnOrderPlaced&&window.mzcOnOrderPlaced(order),{isCart:true,cartItems:order.cartItems,itemsCount:order.cartCount||order.cartItems.length}):{}),status:auto?'paid':'paid',paymentType:'wallet',createdAt:firebase.database.ServerValue.TIMESTAMP,...(auto?{serviceId:String(auto.service),playerId:String(auto.player_id),zoneId:String(auto.zone_id||''),parameters:auto.parameters||{},autoTopup:true,gameCode:String(auto.game_code||''),gameAccountKey:String(auto.account_key||''),playerLabel:String(auto.player_label||'Player ID'),playerNickname:String(auto.nickname||''),playerIdVerified:!!auto.verified,serverName:String(auto.server_name||'')}: {})});
                 const updatedWallet=result.snapshot.val()||{};walletBalanceLoaded=true;walletBalanceEgp=Number(updatedWallet.balanceEgp||0);walletBalanceUsd=Number(updatedWallet.balanceUsd||0);walletNextDiscount=updatedWallet.nextDiscount||null;walletDisplayBalance();
                 if(auto){
                     try{
