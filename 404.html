@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261202150000">
+    <meta name="mohab-build" content="20261202180000">
     <script>
     (function(){
-      var BUILD='20261202150000';
+      var BUILD='20261202180000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -2039,7 +2039,10 @@ body.light-theme #mzReceipt .mzr-status.ok{color:#fff}body.light-theme #mzReceip
 #pricesContent .mz-srv-chip{border:1.5px solid rgba(124,77,255,.35);background:rgba(124,77,255,.08);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;transition:.15s}
 #pricesContent .mz-srv-chip.on{background:linear-gradient(135deg,#7b4dff,#2f7bff);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(91,47,224,.35)}
 
+#pricesContent .auto-topup-player-row{z-index:30!important}
+#pricesContent .mz-srv-row{position:relative;z-index:1}
 #pricesContent .mz-srv-dd{position:relative;flex:1 1 230px;max-width:100%}
+#pricesContent .mz-srv-dd.open{z-index:40}
 #pricesContent .mz-srv-cur{width:100%;display:flex;align-items:center;gap:10px;height:auto!important;min-height:48px!important;padding:8px 12px;border-radius:14px;border:1.5px solid rgba(124,77,255,.45);background:linear-gradient(135deg,rgba(124,77,255,.16),rgba(47,123,255,.08));color:inherit;font:inherit;font-weight:800;text-align:right;cursor:pointer;transition:border-color .18s,box-shadow .18s}
 #pricesContent .mz-srv-cur:hover,#pricesContent .mz-srv-dd.open .mz-srv-cur{border-color:#8b5cf6;box-shadow:0 6px 20px rgba(91,47,224,.25)}
 #pricesContent .mz-srv-cur b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3661,7 +3664,8 @@ globalGames = data || {};
             }).filter(Boolean);
         }
         function autoTopupGameKey(game){
-            const raw=String(game?.key||currentGameId||game?.auto_game_code||game?.name||'game');
+            let ownId='';try{ownId=Object.keys(globalGames||{}).find(k=>globalGames[k]===game)||'';}catch(e){}
+            const raw=String(ownId||currentGameId||game?.key||game?.auto_game_code||game?.name||'game');
             return raw.replace(/[.#$\[\]\/]/g,'_').slice(0,100)||'game';
         }
         function autoTopupAccountRef(game){
