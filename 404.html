@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261202180000">
+    <meta name="mohab-build" content="20261202210000">
     <script>
     (function(){
-      var BUILD='20261202180000';
+      var BUILD='20261202210000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -9472,6 +9472,203 @@ function autoTopupRegionAccepted(game,srvAll,region){
   if(keys[r])return true;
   return Object.keys(keys).some(function(k){return r.length>2&&k.length>2&&(k.indexOf(r)>-1||r.indexOf(k)>-1);});
 }
+</script>
+<style id="mz-pts-css">
+.mz-pts-card{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 14px;border-radius:18px;border:1px solid rgba(250,204,21,.34);background:linear-gradient(135deg,rgba(250,204,21,.11),rgba(124,77,255,.10));text-align:right}
+.mz-pts-coin{width:44px;height:44px;flex:0 0 44px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.mz-pts-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mz-pts-info small{color:var(--text-muted,#94a3b8);font-weight:700;font-size:.74rem}
+.mz-pts-info strong{font-size:1.35rem;font-weight:900;color:#fbbf24;line-height:1.15}
+.mz-pts-info span{font-size:.7rem;color:var(--text-muted,#94a3b8)}
+.mz-pts-new{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:rgba(52,211,153,.16);color:#34d399;font-size:.68rem;font-weight:800;vertical-align:middle}
+.mz-pts-open{flex:0 0 auto;border:0;border-radius:14px;padding:10px 13px;font:inherit;font-size:.8rem;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(135deg,#7c4dff,#9f7aff);box-shadow:0 6px 16px rgba(124,77,255,.28)}
+.mz-pts-open:active{transform:scale(.97)}
+.mz-pts-store{display:none;position:fixed;inset:0;z-index:2000;background:rgba(6,8,16,.72);align-items:flex-end;justify-content:center;padding:0}
+.mz-pts-store.open{display:flex}
+.mz-pts-sheet{width:100%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;border-radius:26px 26px 0 0;background:var(--mz-card-2,#171330);color:var(--text-main,#f8fafc);border:1px solid var(--mz-border,rgba(124,77,255,.2));box-shadow:0 -18px 50px rgba(0,0,0,.45);animation:mzPtsUp .22s ease-out}
+@keyframes mzPtsUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.mz-pts-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;font-weight:900;font-size:1.02rem}
+.mz-pts-x{border:0;background:rgba(148,163,184,.15);color:inherit;width:36px;height:36px;border-radius:12px;cursor:pointer;font-size:.95rem}
+.mz-pts-bal{display:flex;align-items:center;gap:12px;margin:6px 16px 10px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(250,204,21,.14),rgba(124,77,255,.12));border:1px solid rgba(250,204,21,.3)}
+.mz-pts-bal b{font-size:1.7rem;color:#fbbf24;font-weight:900;line-height:1}
+.mz-pts-bal small{display:block;color:var(--text-muted,#94a3b8);font-size:.74rem;margin-top:3px}
+.mz-pts-tabs{display:flex;gap:8px;padding:0 16px 8px}
+.mz-pts-tabs button{flex:1;border:1px solid var(--mz-border,rgba(124,77,255,.2));background:transparent;color:inherit;font:inherit;font-weight:800;font-size:.84rem;padding:9px;border-radius:13px;cursor:pointer}
+.mz-pts-tabs button.on{background:rgba(124,77,255,.2);border-color:#8b5cf6}
+#mzPtsBody{overflow:auto;padding:4px 16px 20px;overscroll-behavior:contain}
+.mz-pts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mz-gift{display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:18px;border:1px solid var(--mz-border,rgba(124,77,255,.2));background:rgba(124,77,255,.07);text-align:center}
+.mz-gift-img{height:64px;display:grid;place-items:center;font-size:2rem;color:#fbbf24}
+.mz-gift-img img{max-height:64px;max-width:100%;object-fit:contain;border-radius:10px}
+.mz-gift h4{margin:0;font-size:.9rem;font-weight:900}
+.mz-gift p{margin:0;font-size:.72rem;color:var(--text-muted,#94a3b8);line-height:1.5;min-height:1.5em}
+.mz-gift-cost{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:900;color:#fbbf24}
+.mz-gift-cost img{width:20px;height:20px;object-fit:contain}
+.mz-gift button{border:0;border-radius:12px;padding:9px;font:inherit;font-weight:900;font-size:.82rem;color:#fff;cursor:pointer;background:linear-gradient(135deg,#7c4dff,#9f7aff)}
+.mz-gift button:disabled{background:rgba(148,163,184,.25);color:var(--text-muted,#94a3b8);cursor:not-allowed}
+.mz-gift-bar{height:5px;border-radius:9px;background:rgba(148,163,184,.2);overflow:hidden}
+.mz-gift-bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+.mz-hrow{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:14px;border:1px solid var(--mz-border,rgba(124,77,255,.2));background:rgba(124,77,255,.06);font-size:.82rem}
+.mz-hrow .t{flex:1;min-width:0}
+.mz-hrow .t b{display:block;font-weight:900}
+.mz-hrow .t small{color:var(--text-muted,#94a3b8)}
+.mz-hrow .p{font-weight:900;white-space:nowrap}
+.mz-hrow .p.plus{color:#34d399}.mz-hrow .p.minus{color:#f87171}
+.mz-chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.68rem;font-weight:800}
+.mz-chip.w{background:rgba(250,204,21,.16);color:#fbbf24}.mz-chip.g{background:rgba(52,211,153,.16);color:#34d399}.mz-chip.r{background:rgba(248,113,113,.16);color:#f87171}
+.mz-note{margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(52,211,153,.1);font-size:.78rem;word-break:break-word;user-select:all}
+.mz-pts-empty{text-align:center;padding:26px 10px;color:var(--text-muted,#94a3b8);font-size:.88rem}
+.mz-pts-info-box{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:rgba(124,77,255,.1);font-size:.76rem;color:var(--text-muted,#94a3b8);line-height:1.7}
+body.light-theme .mz-pts-sheet{background:#fff;color:#172033;border-color:#d7e4ef}
+body.light-theme .mz-gift,body.light-theme .mz-hrow{background:#f6f3ff}
+body.light-theme .mz-pts-info strong,body.light-theme .mz-pts-bal b,body.light-theme .mz-gift-cost{color:#b45309}
+@media(min-width:620px){.mz-pts-store{align-items:center}.mz-pts-sheet{border-radius:26px}}
+</style>
+<script id="mz-points-system">
+/* ===== نظام النقاط (إضافة مستقلة) =====
+   - النقاط لا تُخزَّن كرقم يمكن العبث به: تُحسب دائماً من طلباتك المنفذة (status=shipped) مخصومًا منها الاستبدالات.
+   - الاستبدال يُنشئ طلبًا (pending) يراجعه الأدمن ويُسلّم الهدية، وعند الرفض ترجع النقاط تلقائيًا. */
+(function(){
+'use strict';
+var COIN_DEFAULT='https://i.postimg.cc/vmzQ9sDD/a-clean-high-resolution-centered-circular-coin.png';
+window.MZ_PTS_FB='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g" cx="35%" cy="30%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#g)" stroke="#92400e" stroke-width="3"/><circle cx="32" cy="32" r="21" fill="none" stroke="#fde68a" stroke-width="2.5"/><path d="M32 19l4.2 8.6 9.4 1.4-6.8 6.6 1.6 9.4-8.4-4.4-8.4 4.4 1.6-9.4-6.8-6.6 9.4-1.4z" fill="#fff7cc" stroke="#b45309" stroke-width="1.2"/></svg>');
+var S={cfg:null,gifts:{},orders:{},redeems:{},uid:null,at:0,earned:0,spent:0,available:0,earnedList:[]};
+var busy=false,tab='gifts';
+function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function N(n){return Number(n||0).toLocaleString('en-US');}
+function $(id){return document.getElementById(id);}
+function cfgOf(c){c=c||{};var p=Number(c.per100);return{enabled:c.enabled===true,per100:p>0?p:10,minOrderEgp:Math.max(0,Number(c.minOrderEgp)||0),maxPerOrder:Math.max(0,Number(c.maxPerOrder)||0),countFrom:Number(c.countFrom)||0,coinImage:String(c.coinImage||COIN_DEFAULT),name:String(c.name||'نقطة')};}
+function earnOf(o,cfg){
+  if(!o||typeof o!=='object')return 0;
+  var st=String(o.status||'');if(st!=='shipped'&&st!=='completed'&&st!=='done')return 0;
+  if(o.paymentType!=='wallet')return 0;
+  if(o.refundedAt||o.refunded===true||o.pointsVoid===true)return 0;
+  if(cfg.countFrom&&(Number(o.createdAt)||0)<cfg.countFrom)return 0;
+  var amt=Number(o.chargedAmountEgp);if(!isFinite(amt)||amt<=0)return 0;
+  if(cfg.minOrderEgp&&amt<cfg.minOrderEgp)return 0;
+  var p=Math.floor(amt*cfg.per100/100+1e-9);
+  if(cfg.maxPerOrder>0)p=Math.min(p,cfg.maxPerOrder);
+  return Math.max(0,p);
+}
+function coin(cls,size){return '<img class="'+cls+'" src="'+E(S.cfg?S.cfg.coinImage:COIN_DEFAULT)+'" width="'+size+'" height="'+size+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.onerror=null;this.src=window.MZ_PTS_FB">';}
+async function load(force){
+  if(typeof walletUser==='undefined'||!walletUser||typeof db==='undefined')return null;
+  var uid=walletUser.uid;
+  if(!force&&S.uid===uid&&S.cfg&&Date.now()-S.at<12000)return S;
+  var get=function(p){return db.ref(p).once('value').then(function(s){return s.val();}).catch(function(){return null;});};
+  var r=await Promise.all([get('wallet_settings/points'),get('wallet_settings/pointsGifts'),get('wallet_orders/'+uid),get('wallet_users/'+uid+'/pointsRedeems')]);
+  S.uid=uid;S.at=Date.now();S.cfg=cfgOf(r[0]);S.gifts=r[1]||{};S.orders=r[2]||{};S.redeems=r[3]||{};
+  var earned=0,list=[];
+  Object.keys(S.orders).forEach(function(k){var o=S.orders[k],p=earnOf(o,S.cfg);if(p>0){earned+=p;list.push({key:k,pts:p,game:o.game||o.gameName||'',pack:o.pack||o.packName||'',at:Number(o.createdAt)||0});}});
+  list.sort(function(a,b){return b.at-a.at;});
+  var spent=0;Object.keys(S.redeems).forEach(function(k){var x=S.redeems[k];if(x&&x.status!=='rejected')spent+=Math.max(0,Number(x.cost)||0);});
+  S.earned=earned;S.spent=spent;S.available=Math.max(0,earned-spent);S.earnedList=list;
+  return S;
+}
+function ensureCard(){
+  var c=$('mzPtsCard');if(c)return c;
+  var bal=document.querySelector('#walletProfile .wallet-balance');if(!bal)return null;
+  c=document.createElement('div');c.id='mzPtsCard';c.className='mz-pts-card';c.style.display='none';
+  c.innerHTML='<span id="mzPtsCoinBox"></span><div class="mz-pts-info"><small>نقاطي</small><strong id="mzPtsBal">0</strong><span id="mzPtsHint"></span></div><button type="button" class="mz-pts-open" onclick="mzPtsOpenStore()"><i class="fas fa-store"></i> متجر النقاط</button>';
+  bal.parentNode.insertBefore(c,bal.nextSibling);return c;
+}
+var cardTimer=null;
+async function refreshCard(){
+  var c=ensureCard();if(!c)return;
+  try{
+    if(typeof walletUser==='undefined'||!walletUser){c.style.display='none';return;}
+    var st=await load(false);if(!st||!st.cfg.enabled){c.style.display='none';return;}
+    $('mzPtsCoinBox').innerHTML=coin('mz-pts-coin',44);
+    var seenKey='mz_pts_seen_'+st.uid,seen=0;try{seen=Number(localStorage.getItem(seenKey));}catch(e){}
+    var fresh=(isFinite(seen)&&seen>0&&st.earned>seen)?st.earned-seen:0;
+    $('mzPtsBal').innerHTML=N(st.available)+(fresh?'<span class="mz-pts-new">+'+N(fresh)+' جديد</span>':'');
+    $('mzPtsHint').textContent='كل 100 جنيه شحن = '+N(st.cfg.per100)+' '+st.cfg.name;
+    c.style.display='flex';
+  }catch(e){console.warn('points card',e);}
+}
+function scheduleCard(){clearTimeout(cardTimer);cardTimer=setTimeout(refreshCard,250);}
+function ensureStore(){
+  var d=$('mzPtsStore');if(d)return d;
+  d=document.createElement('div');d.id='mzPtsStore';d.className='mz-pts-store';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','متجر النقاط');
+  d.innerHTML='<div class="mz-pts-sheet"><div class="mz-pts-head"><span><i class="fas fa-store" style="color:#fbbf24"></i> متجر النقاط</span><button type="button" class="mz-pts-x" onclick="mzPtsCloseStore()" aria-label="إغلاق"><i class="fas fa-times"></i></button></div><div class="mz-pts-bal"><span id="mzPtsBigCoin"></span><div><b id="mzPtsBigBal">0</b><small id="mzPtsBigHint"></small></div></div><div class="mz-pts-tabs"><button type="button" data-t="gifts" class="on">🎁 الهدايا</button><button type="button" data-t="hist">🧾 سجلّي</button></div><div id="mzPtsBody"></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',function(e){
+    if(e.target===d){mzPtsCloseStore();return;}
+    var tb=e.target.closest('.mz-pts-tabs button');if(tb){tab=tb.getAttribute('data-t');d.querySelectorAll('.mz-pts-tabs button').forEach(function(b){b.classList.toggle('on',b===tb);});renderBody();return;}
+    var rb=e.target.closest('[data-redeem]');if(rb&&!rb.disabled)redeem(rb.getAttribute('data-redeem'));
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.classList.contains('open'))mzPtsCloseStore();});
+  return d;
+}
+function giftState(id,g){
+  var cost=Math.max(1,Math.floor(Number(g.cost)||0)),stock=Number(g.stock);
+  if(Number.isFinite(stock)&&stock>=0&&g.stock!==''&&g.stock!==null&&g.stock!==undefined&&stock===0)return{ok:false,why:'نفدت الكمية'};
+  var lim=Math.max(0,Number(g.perUserLimit)||0);
+  if(lim){var used=0;Object.keys(S.redeems).forEach(function(k){var x=S.redeems[k];if(x&&x.giftId===id&&x.status!=='rejected')used++;});if(used>=lim)return{ok:false,why:'وصلت للحد الأقصى'};}
+  if(S.available<cost)return{ok:false,why:'ناقصك '+N(cost-S.available)+' '+S.cfg.name,need:cost-S.available};
+  return{ok:true};
+}
+function renderBody(){
+  var b=$('mzPtsBody');if(!b||!S.cfg)return;
+  $('mzPtsBigCoin').innerHTML=coin('mz-pts-coin',44);
+  $('mzPtsBigBal').textContent=N(S.available)+' '+S.cfg.name;
+  $('mzPtsBigHint').textContent='كل 100 جنيه شحن = '+N(S.cfg.per100)+' '+S.cfg.name+' • إجمالي ما كسبته '+N(S.earned);
+  if(tab==='gifts'){
+    var ids=Object.keys(S.gifts).filter(function(k){var g=S.gifts[k];return g&&g.active!==false&&g.name&&Number(g.cost)>0;}).sort(function(a,b){var A=S.gifts[a],B=S.gifts[b];return (Number(A.order)||99)-(Number(B.order)||99)||Number(A.cost)-Number(B.cost);});
+    if(!ids.length){b.innerHTML='<div class="mz-pts-empty"><i class="fas fa-gift" style="font-size:2rem;color:#fbbf24"></i><br>لا توجد هدايا متاحة حالياً. تابعنا قريباً!</div>';return;}
+    b.innerHTML='<div class="mz-pts-info-box"><i class="fas fa-circle-info"></i> بعد الاستبدال يراجع الفريق طلبك ويسلّم الهدية. لو اتعذّر التسليم بترجعلك نقاطك كاملة.</div><div class="mz-pts-grid">'+ids.map(function(id){
+      var g=S.gifts[id],st=giftState(id,g),cost=Math.floor(Number(g.cost)),pct=Math.min(100,Math.round(S.available/cost*100));
+      return '<div class="mz-gift"><div class="mz-gift-img">'+(g.image?'<img src="'+E(g.image)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.innerHTML=\'<i class=&quot;fas fa-gift&quot;></i>\'">':'<i class="fas fa-gift"></i>')+'</div><h4>'+E(g.name)+'</h4><p>'+E(g.desc||'')+'</p><div class="mz-gift-cost">'+coin('',20)+N(cost)+'</div>'+(st.ok?'':'<div class="mz-gift-bar"><i style="width:'+pct+'%"></i></div>')+'<button type="button" data-redeem="'+E(id)+'"'+(st.ok?'':' disabled')+'>'+(st.ok?'استبدال':E(st.why))+'</button></div>';
+    }).join('')+'</div>';
+  }else{
+    var rows=[];
+    Object.keys(S.redeems).forEach(function(k){var x=S.redeems[k];if(!x)return;rows.push({at:Number(x.createdAt)||0,html:redeemRow(x)});});
+    S.earnedList.forEach(function(e){rows.push({at:e.at,html:'<div class="mz-hrow"><div class="t"><b>'+E(e.game||'طلب شحن')+'</b><small>'+E(e.pack)+(e.at?' • '+E(new Date(e.at).toLocaleDateString('ar-EG')):'')+'</small></div><div class="p plus">+'+N(e.pts)+'</div></div>'});});
+    rows.sort(function(a,b){return b.at-a.at;});
+    b.innerHTML=rows.length?rows.slice(0,60).map(function(r){return r.html;}).join(''):'<div class="mz-pts-empty">لسه ما كسبتش نقاط. اشحن أي باقة وهتظهر هنا بعد تنفيذ الطلب.</div>';
+  }
+}
+function redeemRow(x){
+  var chip=x.status==='fulfilled'?'<span class="mz-chip g">تم التسليم</span>':(x.status==='rejected'?'<span class="mz-chip r">مرفوض — رجعت نقاطك</span>':'<span class="mz-chip w">قيد المراجعة</span>');
+  var note=x.adminNote?'<div class="mz-note">'+E(x.adminNote)+'</div>':'';
+  return '<div class="mz-hrow" style="flex-wrap:wrap"><div class="t"><b>🎁 '+E(x.giftName||'هدية')+'</b><small>'+(x.createdAt?E(new Date(Number(x.createdAt)).toLocaleDateString('ar-EG')):'')+'</small> '+chip+'</div><div class="p '+(x.status==='rejected'?'':'minus')+'">'+(x.status==='rejected'?'0':'−'+N(x.cost))+'</div>'+(note?'<div style="flex:1 0 100%">'+note+'</div>':'')+'</div>';
+}
+async function redeem(id){
+  if(busy)return;busy=true;
+  try{
+    var st=await load(true);if(!st||!st.cfg.enabled)return;
+    var g=st.gifts[id];if(!g||g.active===false){await walletShowNotice('الهدية غير متاحة','الهدية دي اتشالت أو اتوقفت.','warning');renderBody();return;}
+    var s1=giftState(id,g);if(!s1.ok){await walletShowNotice('مش متاح دلوقتي',s1.why,'warning');renderBody();return;}
+    var cost=Math.floor(Number(g.cost));
+    var msg='هتستبدل '+N(cost)+' '+st.cfg.name+' بـ «'+g.name+'».'+(g.type==='balance'?'\nهيتضاف '+N(Number(g.amountEgp)||0)+' ج لمحفظتك بعد مراجعة الطلب.':'\nهيتم تسليمها لك بعد مراجعة الطلب.')+'\nرصيدك بعد الاستبدال: '+N(st.available-cost)+' '+st.cfg.name;
+    var ok=await walletShowNotice('تأكيد الاستبدال',msg,'warning',true,'تأكيد الاستبدال');
+    if(!ok)return;
+    st=await load(true);var s2=giftState(id,st.gifts[id]||{});
+    if(!st.gifts[id]||!s2.ok){await walletShowNotice('تعذر الاستبدال',s2.why||'الهدية غير متاحة.','warning');renderBody();return;}
+    var ref=db.ref('wallet_users/'+st.uid+'/pointsRedeems').push();
+    await ref.set({giftId:id,giftName:String(g.name).slice(0,80),giftType:g.type==='balance'?'balance':'manual',cost:cost,status:'pending',email:walletUser.email||'',createdAt:firebase.database.ServerValue.TIMESTAMP});
+    await load(true);renderBody();refreshCard();
+    await walletShowNotice('تم إرسال طلب الاستبدال','طلبك اتسجّل وهيتراجع قريباً. تقدر تتابع حالته من تبويب «سجلّي».','success');
+  }catch(e){console.error(e);try{await walletShowNotice('تعذر الاستبدال','حصلت مشكلة. جرّب تاني بعد شوية. ما اتخصمش منك أي نقاط.','warning');}catch(_){}}
+  finally{busy=false;}
+}
+window.mzPtsOpenStore=async function(){
+  var d=ensureStore();tab='gifts';d.querySelectorAll('.mz-pts-tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')==='gifts');});
+  d.classList.add('open');$('mzPtsBody').innerHTML='<div class="mz-pts-empty"><i class="fas fa-spinner fa-spin"></i></div>';
+  var st=await load(true);if(!st||!st.cfg.enabled){$('mzPtsBody').innerHTML='<div class="mz-pts-empty">متجر النقاط غير مفعّل حالياً.</div>';return;}
+  try{localStorage.setItem('mz_pts_seen_'+st.uid,String(st.earned));}catch(e){}
+  renderBody();refreshCard();
+};
+window.mzPtsCloseStore=function(){var d=$('mzPtsStore');if(d)d.classList.remove('open');};
+/* ربط بفتح المحفظة وتغيّر حالة الدخول */
+var _ow=window.openWallet;
+if(typeof _ow==='function')window.openWallet=function(){var r=_ow.apply(this,arguments);scheduleCard();return r;};
+function boot(){
+  ensureCard();scheduleCard();
+  var p=$('walletProfile');if(p&&window.MutationObserver)new MutationObserver(scheduleCard).observe(p,{attributes:true,attributeFilter:['style']});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
 </script>
 </body>
 </html>
