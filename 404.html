@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261206224500">
+    <meta name="mohab-build" content="20261207013000">
     <script>
     (function(){
-      var BUILD='20261206224500';
+      var BUILD='20261207013000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -3927,7 +3927,7 @@ globalGames = data || {};
                 const providerKey=autoTopupProviderKey(game);
                 if(!gameCode&&!providerKey)return{valid:null,skipped:true};
                 const idToken=await user.getIdToken();
-                const res=await walletFetchWithTimeout(cfg.workerUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action:'check_player',game_code:gameCode,game_name:String(game&&game.name||''),player_id:String(playerId),product_key:providerKey,server:String(game&&game._srv&&game._srv.slug||'')}),cache:'no-store'},20000);
+                const res=await walletFetchWithTimeout(cfg.workerUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action:'check_player',provider_game:String(game&&game.auto_pslug||''),game_code:gameCode,game_name:String(game&&game.name||''),player_id:String(playerId),product_key:providerKey,server:String(game&&game._srv&&game._srv.slug||'')}),cache:'no-store'},20000);
                 const d=await res.json().catch(()=>null);
                 if(!d||typeof d!=='object')return{valid:null,unavailable:true};
                 if(d.status===true||d.success===true||d.valid===true||d.valid==='valid')return{valid:true,nickname:autoTopupPickNick(d),region:String(d.region||autoTopupPickRegion(d)||''),regionName:String(d.region_name||'')};
@@ -3943,6 +3943,7 @@ globalGames = data || {};
             const playerId=autoTopupNormalizeId(input?.value);
             if(autoTopupVerifiedPlayer&&autoTopupVerifiedPlayer.gameId===String(currentGameId)&&autoTopupVerifiedPlayer.playerId===playerId){await logoutAutoTopupInlinePlayer();return;}
             if(!playerId){state.className='auto-topup-player-state warn';state.textContent='أدخل معرف اللاعب أولاً.';input?.focus();return;}
+            if(/^\d+$/.test(playerId)&&playerId.length<6){state.className='auto-topup-player-state bad';state.textContent='الـ ID قصير جداً، تأكد من كتابته كاملاً.';input?.focus();return;}
             if(!walletUser){state.className='auto-topup-player-state warn';state.textContent='سجّل الدخول إلى حساب الموقع أولاً لحفظ معرفات ألعابك.';return;}
             const requestId=++autoTopupCheckRequest;btn.disabled=true;btn.textContent='جارٍ الحفظ...';
             try{
