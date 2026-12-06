@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261206170000">
+    <meta name="mohab-build" content="20261206193000">
     <script>
     (function(){
-      var BUILD='20261206170000';
+      var BUILD='20261206193000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -2063,15 +2063,66 @@ body.light-theme #pricesContent .mz-srv-menu{background:#fff;color:#17283c;borde
 body.light-theme #pricesContent .mz-srv-cur{color:#172033;background:linear-gradient(135deg,rgba(124,77,255,.1),rgba(47,123,255,.06))}
 </style>
 <style id="mz-acc-nick-css">
-.auto-topup-player-state.ok .mz-acc-nick{flex:0 0 100%;display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(52,211,153,.28);animation:mzNickIn .35s ease both}
-body.light-theme .auto-topup-player-state.ok .mz-acc-nick{background:rgba(255,255,255,.7);border-color:rgba(16,185,129,.35)}
-.mz-acc-ava{flex:0 0 40px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,#7c4dff,#22c5dc);box-shadow:0 6px 16px rgba(124,77,255,.35)}
-.mz-acc-nmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right}
-.mz-acc-nmeta small{font-size:.68rem;font-weight:700;opacity:.65;letter-spacing:.2px}
-.mz-acc-nmeta strong{font-size:1rem;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mz-acc-reg{font-style:normal;font-size:.68rem;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(124,77,255,.16);color:#9f7aff;white-space:nowrap}
-.mz-acc-ok{color:#34d399;font-size:1.05rem}
-@keyframes mzNickIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.auto-topup-player-state.ok{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.mz-pl{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(124,77,255,.10));border:1px solid rgba(16,185,129,.38);animation:mzPlIn .32s ease both}
+.mz-pl-ava{position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.15rem;color:#fff;background:linear-gradient(135deg,#10b981,#06b6d4);box-shadow:0 6px 16px rgba(16,185,129,.35)}
+.mz-pl-ava i{position:absolute;inset-inline-end:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:.58rem;background:#fff;color:#059669;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.mz-pl-ok{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#10b981,#06b6d4)}
+.mz-pl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:start}
+.mz-pl-t small{font-size:.68rem;font-weight:700;opacity:.65}
+.mz-pl-t strong{font-size:1.05rem;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mz-pl-sv{font-style:normal;font-size:.68rem;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(124,77,255,.16);color:#9f7aff;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+body.light-theme .mz-pl{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(124,77,255,.07));border-color:rgba(16,185,129,.45)}
+body.light-theme .mz-pl-sv{color:#5b2fe0;background:rgba(124,77,255,.12)}
+@keyframes mzPlIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style>
+<style id="mz-pts-v3-css">
+/* ===== أيقونة النقاط في الشريط العلوي ===== */
+.mz-pts-chip{position:absolute;left:154px;top:50%;transform:translateY(-50%);z-index:4;display:flex;align-items:center;gap:6px;height:42px;padding:0 12px 0 10px;border-radius:14px;border:1px solid rgba(251,191,36,.5);background:linear-gradient(135deg,rgba(251,191,36,.20),rgba(245,158,11,.10));color:#f59e0b;font:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.16);transition:transform .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.mz-pts-chip:active{transform:translateY(-50%) scale(.95)}
+.mz-pts-chip .mz-pts-coin{display:grid;place-items:center;width:22px;height:22px}
+.mz-pts-chip .mz-pts-coin>*{max-width:22px;max-height:22px}
+.mz-pts-chip b{font-size:.82rem;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr;color:#fbbf24;line-height:1}
+.mz-pts-chip.pop{animation:mzChipPop .55s ease}
+@keyframes mzChipPop{0%{box-shadow:0 0 0 0 rgba(251,191,36,.7)}60%{box-shadow:0 0 0 10px rgba(251,191,36,0)}100%{box-shadow:0 4px 14px rgba(0,0,0,.16)}}
+body.light-theme .mz-pts-chip{background:linear-gradient(135deg,#fff7e0,#fff1c7);border-color:#f3c969}
+body.light-theme .mz-pts-chip b{color:#b45309}
+@media(max-width:767px){.mz-pts-chip{left:136px;height:36px;padding:0 9px 0 7px;border-radius:12px;gap:4px}.mz-pts-chip .mz-pts-coin{width:19px;height:19px}.mz-pts-chip .mz-pts-coin>*{max-width:19px;max-height:19px}.mz-pts-chip b{font-size:.74rem}}
+@media(max-width:480px){body.mz-has-pts .main-logo{max-width:70px!important}}
+@media(max-width:360px){.mz-pts-chip{left:132px;padding:0 7px 0 5px}body.mz-has-pts .main-logo{max-width:56px!important}}
+/* ===== متجر النقاط: الرصيد والتبويبات ثابتة، الهدايا فقط هي اللي بتتحرك ===== */
+.mzs-body{overflow:hidden!important;display:flex;flex-direction:column;padding:6px 14px 0!important}
+.mzs-hero{flex:none;padding:12px 14px;border-radius:20px}
+.mzs-hero b{font-size:1.5rem}
+.mzs-hero .mz-coin{--s:52px}
+.mzs-goal{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.mzs-goal:empty{display:none}
+.mzs-goal .bar{height:6px;border-radius:9px;background:rgba(148,163,184,.25);overflow:hidden}
+.mzs-goal .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#fbbf24,#f59e0b);transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.mzs-goal span{font-size:.7rem;font-weight:800;color:var(--text-muted,#94a3b8)}
+.mzs-tabs{flex:none;margin:10px 0 8px}
+#mzsPane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 26px;scrollbar-width:thin}
+/* فلاتر الهدايا */
+.mzg-filter{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.mzg-filter::-webkit-scrollbar{display:none}
+.mzg-filter button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;border:1px solid var(--mz-border,rgba(124,77,255,.25));background:var(--mz-tint,rgba(124,77,255,.08));color:var(--text-muted,#94a3b8);font:inherit;font-size:.74rem;font-weight:800;cursor:pointer;transition:all .2s}
+.mzg-filter button i{font-style:normal;font-size:.64rem;padding:1px 7px;border-radius:99px;background:rgba(148,163,184,.2)}
+.mzg-filter button.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#7c4dff,#9f7aff);box-shadow:0 5px 14px rgba(124,77,255,.35)}
+.mzg-filter button.on i{background:rgba(255,255,255,.25)}
+/* بطاقات الهدايا */
+.mzg-grid{gap:12px}
+.mzg{border-radius:22px;transition:transform .2s,box-shadow .2s}
+.mzg:active{transform:scale(.985)}
+.mzg-art{height:110px;position:relative}
+.mzg-art img{max-height:92px;max-width:84%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.mzg-b h4{font-size:.9rem;font-weight:900;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mzg-b p{font-size:.72rem;line-height:1.5;opacity:.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.mzg-price{align-self:flex-start;padding:4px 10px;border-radius:99px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.35)}
+.mzg-btn{padding:11px;border-radius:14px;font-size:.8rem}
+body.light-theme .mzg-price{background:#fff7e0;border-color:#f3c969}
+body.light-theme .mzg-filter button{background:#f3efff;border-color:#d9ccff}
+body.light-theme .mzg-filter button.on{color:#fff}
+@media(min-width:520px){.mzg-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -2306,6 +2357,7 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#4a24c4!imp
                 <i class="fas fa-box-open"></i><span><small>طلباتي</small><b id="walletOrdersNavCount">0 طلب</b></span><em id="walletOrdersBadge" style="display:none;position:absolute;top:-5px;right:-5px;background:#ef4444;color:#fff;border-radius:99px;min-width:19px;height:19px;line-height:19px;font-size:11px;font-style:normal;font-weight:900;text-align:center;padding:0 4px">0</em>
             </button>
             <button id="themeToggleBtn" class="theme-toggle-btn" type="button" onclick="toggleSiteTheme()" aria-label="تفعيل الوضع الفاتح" title="تغيير المظهر"><i class="fas fa-sun"></i></button>
+            <button id="mzPtsChip" class="mz-pts-chip" type="button" aria-label="متجر النقاط" title="متجر النقاط والهدايا" style="display:none"><span class="mz-pts-coin"></span><b id="mzPtsChipN">0</b></button>
             <button id="currencyBtn" class="currency-toggle" onclick="toggleCurrency()" aria-label="تغيير العملة">
                 <img referrerpolicy="no-referrer" id="currencyFlag" class="currency-flag"
                      src="https://a.top4top.io/p_3914owpxp0.jpg"
@@ -3819,13 +3871,11 @@ globalGames = data || {};
             return /^[a-z0-9]+[_-][a-z0-9_-]+$/i.test(r)?'':r;
         }
         function autoTopupAccountStateHtml(id,nick,region){
-            let h='<span class="mz-acc-label"><i class="fas fa-circle-check"></i> الحساب</span><b class="mz-acc-id" dir="ltr">'+autoTopupEscape(id)+'</b>';
             nick=String(nick||'').trim();
-            if(nick){
-                const ch=Array.from(nick)[0]||'?',reg=autoTopupRegionLabel(region);
-                h+='<div class="mz-acc-nick"><span class="mz-acc-ava" aria-hidden="true">'+autoTopupEscape(ch.toUpperCase())+'</span><span class="mz-acc-nmeta"><small>اسم اللاعب في اللعبة</small><strong dir="auto">'+autoTopupEscape(nick)+'</strong></span>'+(reg?'<em class="mz-acc-reg">'+autoTopupEscape(reg)+'</em>':'')+'<i class="fas fa-circle-check mz-acc-ok" title="تم التحقق"></i></div>';
-            }
-            return h;
+            const reg=autoTopupRegionLabel(region);
+            if(!nick)return '<div class="mz-pl mz-pl-id"><span class="mz-pl-ok"><i class="fas fa-check"></i></span><span class="mz-pl-t"><small>تم التحقق من الحساب</small><strong dir="ltr">'+autoTopupEscape(id)+'</strong></span>'+(reg?'<em class="mz-pl-sv">'+autoTopupEscape(reg)+'</em>':'')+'</div>';
+            const ch=Array.from(nick)[0]||'?';
+            return '<div class="mz-pl"><span class="mz-pl-ava" aria-hidden="true">'+autoTopupEscape(ch.toUpperCase())+'<i class="fas fa-check"></i></span><span class="mz-pl-t"><small>اسم اللاعب</small><strong dir="auto">'+autoTopupEscape(nick)+'</strong></span>'+(reg?'<em class="mz-pl-sv">'+autoTopupEscape(reg)+'</em>':'')+'</div>';
         }
         /* يلتقط اسم اللاعب من أي صيغة يرجعها المزود/الـ Worker */
         function autoTopupPickNick(d){
@@ -5073,8 +5123,7 @@ globalGames = data || {};
                         if(o.playerNickname)mzRows.push(mzRow('user','اسم الحساب',walletEscape(o.playerNickname)));
                         if(o.serverName)mzRows.push(mzRow('earth-africa','السيرفر',walletEscape(o.serverName)));
                         if(o.zoneId)mzRows.push(mzRow('globe','المنطقة',walletEscape(o.zoneId)));
-                        mzRows.push(mzRow('gears','رقم الخدمة',walletEscape(o.serviceId||'—')));
-                        {const tr=o.providerStatus&&typeof o.providerStatus.result==='string'?o.providerStatus.result.trim():'';
+                                                {const tr=o.providerStatus&&typeof o.providerStatus.result==='string'?o.providerStatus.result.trim():'';
                          if(tr&&o.status==='processing')mzRows.push(mzRow('route','تتبع الطلب',walletEscape(tr.slice(0,200))));
                          if(tr&&o.status==='topup_failed')mzRows.push(mzRow('circle-exclamation','سبب المشكلة',walletEscape(tr.slice(0,200)),'warn'));}
                     } else if(o.playerNickname){
@@ -9781,7 +9830,8 @@ function ensureStore(){
     if(e.target===d){closeStore();return;}
     var a=e.target.closest('[data-act]');
     if(a){var k=a.getAttribute('data-act');if(k==='close'){closeStore();return;}if(k==='rclose'){closeRedeem();return;}if(k==='rsubmit'){submitRedeem();return;}if(k==='wa'){openWa(a.getAttribute('data-wa'));return;}}
-    var tb=e.target.closest('#mzsTabs button');if(tb){setTab(tb.getAttribute('data-t'));return;}
+    var gfb=e.target.closest('[data-gf]');if(gfb){gf=gfb.getAttribute('data-gf');renderPane();return;}
+var tb=e.target.closest('#mzsTabs button');if(tb){setTab(tb.getAttribute('data-t'));return;}
     var rb=e.target.closest('[data-redeem]');if(rb&&!rb.disabled)openRedeem(rb.getAttribute('data-redeem'));
     var rw=e.target.closest('[data-rwa]');if(rw)resendWa(rw.getAttribute('data-rwa'));
   });
@@ -9794,6 +9844,29 @@ function setTab(t){
   tabs.querySelector('.thumb').style.insetInlineStart='calc(4px + '+idx+' * (100% - 8px) / 3)';
   renderPane();
 }
+function filtersHtml(n){
+var okN=Object.keys(S.gifts).filter(function(id){var g=S.gifts[id];return g&&g.active!==false&&g.name&&giftCost(g,S.cfg)>0&&giftState(id,g).ok;}).length;
+function b(k,t,c){return '<button type="button" data-gf="'+k+'" class="'+(gf===k?'on':'')+'">'+t+(c!==undefined?'<i>'+c+'</i>':'')+'</button>';}
+return '<div class="mzg-filter">'+b('all','الكل',n)+b('can','أقدر أستبدل',okN)+b('cheap','الأرخص أولاً')+'</div>';
+}
+function updChip(){
+var c=$('mzPtsChip');if(!c)return;
+var on=!!(S&&S.cfg&&S.cfg.enabled&&typeof walletUser!=='undefined'&&walletUser);
+c.style.display=on?'flex':'none';document.body.classList.toggle('mz-has-pts',on);
+if(!on)return;
+var n=$('mzPtsChipN'),co=c.querySelector('.mz-pts-coin');
+if(co&&!co.firstChild)co.innerHTML=coin(20);
+var v=N(S.available||0);if(n&&n.textContent!==v){n.textContent=v;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');}
+c.setAttribute('aria-label','متجر النقاط — رصيدك '+v);
+}
+var chipBusy=false;
+async function syncChip(force){
+if(chipBusy)return;chipBusy=true;
+try{
+if(typeof walletUser==='undefined'||!walletUser){var c=$('mzPtsChip');if(c)c.style.display='none';document.body.classList.remove('mz-has-pts');return;}
+await load(!!force);updChip();
+}catch(e){}finally{chipBusy=false;}
+}
 function renderHero(){
   if(!S.cfg)return;
   $('mzsCoin').innerHTML=coin(62);
@@ -9802,6 +9875,10 @@ function renderHero(){
   var ch='<span class="mzs-chip g">'+IC.trend.replace('width="20" height="20"','width="13" height="13"')+'مكتسب '+N(S.earned)+'</span>';
   if(S.reserved>0)ch+='<span class="mzs-chip w">'+IC.clock.replace('width="20" height="20"','width="13" height="13"')+'محجوز '+N(S.reserved)+'</span>';
   $('mzsChips').innerHTML=ch;
+var gl=$('mzsGoal');if(!gl){gl=document.createElement('div');gl.id='mzsGoal';gl.className='mzs-goal';$('mzsChips').parentNode.appendChild(gl);}
+var nx=null;Object.keys(S.gifts||{}).forEach(function(id){var g=S.gifts[id];if(!g||g.active===false||!g.name)return;var c=giftCost(g,S.cfg);if(c>S.available&&(!nx||c<nx.c))nx={c:c,n:g.name};});
+gl.innerHTML=nx?'<div class="bar"><i style="width:'+Math.max(4,Math.min(100,Math.round(S.available/nx.c*100)))+'%"></i></div><span>باقي '+N(nx.c-S.available)+' على «'+E(nx.n)+'»</span>':'';
+updChip();
 }
 function giftState(id,g){
   var cost=giftCost(g,S.cfg),stock=Number(g.stock);
@@ -9816,12 +9893,14 @@ function renderPane(){
   var b=$('mzsPane');if(!b||!S.cfg)return;var h='';
   if(tab==='gifts'){
     var ids=Object.keys(S.gifts).filter(function(k){var g=S.gifts[k];return g&&g.active!==false&&g.name&&giftCost(g,S.cfg)>0;}).sort(function(a,b){var A=S.gifts[a],B=S.gifts[b];return (Number(A.order)||99)-(Number(B.order)||99)||giftCost(A,S.cfg)-giftCost(B,S.cfg);});
-    if(!ids.length){h='<div class="mzs-empty">'+IC.gift+'مفيش هدايا متاحة دلوقتي.<br>تابعنا قريب!</div>';}
+var allCount=ids.length;if(gf==='can')ids=ids.filter(function(id){return giftState(id,S.gifts[id]).ok;});else if(gf==='cheap')ids=ids.slice().sort(function(a,b){return giftCost(S.gifts[a],S.cfg)-giftCost(S.gifts[b],S.cfg);});
+    if(!ids.length){h='<div class="mzs-empty">'+IC.gift+(allCount?'مفيش هدايا تقدر تستبدلها بنقاطك الحالية.<br>كمّل شحن من المحفظة وهتوصل!':'مفيش هدايا متاحة دلوقتي.<br>تابعنا قريب!')+'</div>';}
     else h='<div class="mzg-grid">'+ids.map(function(id,i){
       var g=S.gifts[id],st=giftState(id,g),cost=giftCost(g,S.cfg);
       return '<div class="mzg'+(st.ok?' can':'')+'" style="--i:'+i+'">'+(st.tag?'<span class="mzg-tag">'+E(st.tag)+'</span>':'')+'<div class="mzg-art">'+(g.image&&/^https:\/\//i.test(g.image)?'<img src="'+E(g.image)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.remove()">':IC.gift.replace('width="20" height="20"','width="38" height="38"'))+'</div><div class="mzg-b"><h4>'+E(g.name)+'</h4><p>'+E(g.desc||'')+'</p><div class="mzg-price">'+coin(20)+N(cost)+'</div>'+(st.ok||st.tag?'':'<div class="mzg-bar"><i style="width:'+Math.max(4,st.pct||0)+'%"></i></div>')+'<button type="button" class="mzg-btn" data-redeem="'+E(id)+'"'+(st.ok?'':' disabled')+'>'+(st.ok?IC.gift.replace('width="20" height="20"','width="16" height="16"')+'استبدال':E(st.why))+'</button></div></div>';
     }).join('')+'</div>';
-  }else if(tab==='hist'){
+if(allCount)h=filtersHtml(allCount)+h;
+}else if(tab==='hist'){
     if(!S.log.length)h='<div class="mzs-empty">'+IC.hist+'لسه ما كسبتش نقاط.<br>اشحن من المحفظة وهتظهر هنا فوراً.</div>';
     else h=S.log.slice(0,80).map(function(r,i){return histRow(r,i);}).join('');
   }else{
@@ -9857,10 +9936,13 @@ async function openRedeem(id){
   $('mzsRc').innerHTML='<h3>تأكيد الاستبدال</h3><div class="sub">هيتم حجز النقاط وإرسال طلبك للإدارة، وبعد المراجعة بنسلّمك الهدية على واتساب.</div><div class="mzs-sum"><div><span>الهدية</span><b>'+E(g.name)+'</b></div><div><span>السعر</span><b>'+coin(18)+N(cost)+'</b></div><div><span>رصيدك بعد الاستبدال</span><b>'+N(st.available-cost)+'</b></div></div>'
    +(ask?'<label class="mzs-lab" for="mzsDetails">'+E(ask)+'</label><input id="mzsDetails" class="mzs-in" type="text" maxlength="120" autocomplete="off" placeholder="'+E(ask)+'">':'')
    +'<div class="mzs-err" id="mzsErr"></div><div class="mzs-act"><button type="button" class="no" data-act="rclose">إلغاء</button><button type="button" class="yes" data-act="rsubmit" id="mzsYes">'+IC.check+'تأكيد الاستبدال</button></div>';
-  $('mzsRedeem').classList.add('open');
-  setTimeout(function(){var i=$('mzsDetails');if(i)i.focus();},200);
+  if(!$('mzsRedeem').classList.contains('open'))pushLvl(2);$('mzsRedeem').classList.add('open');
+setTimeout(function(){var i=$('mzsDetails');if(i)i.focus();},200);
 }
-function closeRedeem(){$('mzsRedeem').classList.remove('open');cur=null;}
+var pushed=0,gf='all';
+function pushLvl(n){try{history.pushState(Object.assign({},history.state||{},{mzs:n}),'',location.href);pushed=n;}catch(e){}}
+function doCloseRedeem(){var r=$('mzsRedeem');if(r)r.classList.remove('open');cur=null;}
+function closeRedeem(){var r=$('mzsRedeem');if(!r||!r.classList.contains('open'))return;if(pushed>=2){history.back();setTimeout(function(){if(r.classList.contains('open')&&pushed>=2){pushed=1;doCloseRedeem();}},450);}else doCloseRedeem();}
 function waText(x,key){
   var lines=['طلب استبدال هدية من متجر النقاط','🎁 الهدية: '+x.giftName,'⭐ السعر: '+N(x.cost)+' نقطة'];
   if(x.ask&&x.details)lines.push('📝 '+x.ask+': '+x.details);else if(x.details)lines.push('📝 التفاصيل: '+x.details);
@@ -9891,10 +9973,11 @@ async function submitRedeem(){
   }finally{busy=false;}
 }
 function renderAll(){renderHero();renderPane();}
-function closeStore(){var d=$('mzPtsStore');if(d){d.classList.remove('open');closeRedeem();}document.body.classList.remove('mzs-lock');}
+function doCloseStore(){var d=$('mzPtsStore');if(d){d.classList.remove('open');doCloseRedeem();}document.body.classList.remove('mzs-lock');pushed=0;try{syncChip(true);}catch(e){}}
+function closeStore(){var d=$('mzPtsStore');if(!d||!d.classList.contains('open')){document.body.classList.remove('mzs-lock');return;}if(pushed>0){var n=pushed;history.go(-n);setTimeout(function(){if(d.classList.contains('open'))doCloseStore();},500);}else doCloseStore();}
 window.mzPtsCloseStore=closeStore;
 window.mzPtsOpenStore=async function(){
-  var d=ensureStore();d.classList.add('open');closeRedeem();
+  var d=ensureStore();var was=d.classList.contains('open');d.classList.add('open');if(!was){gf='all';pushLvl(1);}
   $('mzsPane').innerHTML='<div class="mzg-grid"><div class="mzs-skel"></div><div class="mzs-skel"></div></div>';
   tab='gifts';setTab('gifts');$('mzsPane').innerHTML='<div class="mzg-grid"><div class="mzs-skel"></div><div class="mzs-skel"></div></div>';
   var st=await load(true);
@@ -9924,8 +10007,19 @@ var _scn=window.walletShowChoiceNotice;
 if(typeof _scn==='function')window.walletShowChoiceNotice=function(title,message,okText,meta){var p=_scn.apply(this,arguments);try{decorateChoice(meta);}catch(e){}return p;};
 var _ow=window.openWallet;
 if(typeof _ow==='function')window.openWallet=function(){var r=_ow.apply(this,arguments);scheduleCard();return r;};
+window.addEventListener('popstate',function(e){
+var d=$('mzPtsStore');if(!d||!d.classList.contains('open'))return;
+var lvl=(e.state&&e.state.mzs)||0;e.stopImmediatePropagation();
+if(lvl>=2){pushed=lvl;return;}
+if(lvl===1){pushed=1;doCloseRedeem();return;}
+pushed=0;doCloseStore();
+},true);
 function boot(){
-  ensureCard();scheduleCard();
+var chip=$('mzPtsChip');if(chip)chip.addEventListener('click',function(){window.mzPtsOpenStore();});
+var lastUid='';setInterval(function(){var u=(typeof walletUser!=='undefined'&&walletUser)?walletUser.uid:'';if(u!==lastUid){lastUid=u;syncChip(true);}},2500);
+setInterval(function(){syncChip(true);},60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncChip(true);});
+ensureCard();scheduleCard();
   var p=$('walletProfile');if(p&&window.MutationObserver)new MutationObserver(scheduleCard).observe(p,{attributes:true,attributeFilter:['style']});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
