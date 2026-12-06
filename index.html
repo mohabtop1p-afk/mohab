@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261206201500">
+    <meta name="mohab-build" content="20261206224500">
     <script>
     (function(){
-      var BUILD='20261206201500';
+      var BUILD='20261206224500';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -3870,10 +3870,10 @@ globalGames = data || {};
             try{const info=autoTopupServersInfo(autoTopupSelectedGame);if(info&&info.on){const k=autoTopupRegionKey(r),hit=info.list.find(s=>!s.main&&(s.slug===r||autoTopupRegionKey(s.slug)===k));if(hit)return hit.name;}}catch(e){}
             return /^[a-z0-9]+[_-][a-z0-9_-]+$/i.test(r)?'':r;
         }
-        function autoTopupAccountStateHtml(id,nick,region){
+        function autoTopupAccountStateHtml(id,nick,region,unv){
             nick=String(nick||'').trim();
             const reg=autoTopupRegionLabel(region);
-            if(!nick)return '<div class="mz-pl mz-pl-id"><span class="mz-pl-ok"><i class="fas fa-check"></i></span><span class="mz-pl-t"><small>تم التحقق من الحساب</small><strong dir="ltr">'+autoTopupEscape(id)+'</strong></span>'+(reg?'<em class="mz-pl-sv">'+autoTopupEscape(reg)+'</em>':'')+'</div>';
+            if(!nick)return '<div class="mz-pl mz-pl-id"><span class="mz-pl-ok"><i class="fas fa-check"></i></span><span class="mz-pl-t"><small>'+(unv?'تم حفظ الـ ID — يُراجَع عند الشحن':'تم التحقق من الحساب')+'</small><strong dir="ltr">'+autoTopupEscape(id)+'</strong></span>'+(reg?'<em class="mz-pl-sv">'+autoTopupEscape(reg)+'</em>':'')+'</div>';
             const ch=Array.from(nick)[0]||'?';
             return '<div class="mz-pl"><span class="mz-pl-ava" aria-hidden="true">'+autoTopupEscape(ch.toUpperCase())+'<i class="fas fa-check"></i></span><span class="mz-pl-t"><small>اسم اللاعب</small><strong dir="auto">'+autoTopupEscape(nick)+'</strong></span>'+(reg?'<em class="mz-pl-sv">'+autoTopupEscape(reg)+'</em>':'')+'</div>';
         }
@@ -3932,6 +3932,7 @@ globalGames = data || {};
                 if(!d||typeof d!=='object')return{valid:null,unavailable:true};
                 if(d.status===true||d.success===true||d.valid===true||d.valid==='valid')return{valid:true,nickname:autoTopupPickNick(d),region:String(d.region||autoTopupPickRegion(d)||''),regionName:String(d.region_name||'')};
                 if(d.code==='WRONG_REGION')return{valid:false,wrongRegion:true,region:String(d.region||autoTopupPickRegion(d)||''),regionName:String(d.region_name||''),nickname:autoTopupPickNick(d),message:String(d.message||'')};
+                if(d.code==='VERIFY_UNSUPPORTED')return{valid:null,skipped:true,unsupported:true};
                 if(d.code==='PLAYER_NOT_FOUND'||d.code==='INVALID_PLAYER_ID_FORMAT')return{valid:false,message:String(d.message||'الـ ID غير صحيح، تأكد منه وحاول مرة أخرى.')};
                 return{valid:null,unavailable:true};
             }catch(e){return{valid:null,unavailable:true};}
@@ -3987,7 +3988,7 @@ globalGames = data || {};
                 if(requestId!==autoTopupCheckRequest)return;
                 autoTopupVerifiedPlayer={gameId:String(currentGameId),playerId,nickname:nick,region:reg,verified:isOk};
                 const menu=document.getElementById('autoTopupRecentMenu');if(menu)menu.innerHTML=autoTopupRecentMenuMarkup(recent);
-                autoTopupSetLoginUi(true);state.className='auto-topup-player-state ok';state.innerHTML=autoTopupAccountStateHtml(playerId,nick,reg);
+                autoTopupSetLoginUi(true);state.className='auto-topup-player-state ok';state.innerHTML=autoTopupAccountStateHtml(playerId,nick,reg,chk.skipped===true);
             }catch(error){if(requestId===autoTopupCheckRequest){state.className='auto-topup-player-state bad';state.textContent='تعذر حفظ المعرف. تحقق من اتصالك وصلاحيات حسابك.';}}
             finally{if(requestId===autoTopupCheckRequest){btn.disabled=false;btn.textContent=autoTopupVerifiedPlayer?'تسجيل الخروج':'تسجيل الدخول بالآيدي';}}
         }
