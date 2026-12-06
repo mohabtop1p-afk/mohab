@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261206193000">
+    <meta name="mohab-build" content="20261206201500">
     <script>
     (function(){
-      var BUILD='20261206193000';
+      var BUILD='20261206201500';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -2078,18 +2078,18 @@ body.light-theme .mz-pl-sv{color:#5b2fe0;background:rgba(124,77,255,.12)}
 </style>
 <style id="mz-pts-v3-css">
 /* ===== أيقونة النقاط في الشريط العلوي ===== */
-.mz-pts-chip{position:absolute;left:154px;top:50%;transform:translateY(-50%);z-index:4;display:flex;align-items:center;gap:6px;height:42px;padding:0 12px 0 10px;border-radius:14px;border:1px solid rgba(251,191,36,.5);background:linear-gradient(135deg,rgba(251,191,36,.20),rgba(245,158,11,.10));color:#f59e0b;font:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.16);transition:transform .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
-.mz-pts-chip:active{transform:translateY(-50%) scale(.95)}
+.mz-pts-chip{display:flex;align-items:center;justify-content:center;gap:5px;height:44px;padding:0 10px;border-radius:16px;border:1px solid rgba(251,191,36,.5);background:linear-gradient(135deg,rgba(251,191,36,.20),rgba(245,158,11,.10));color:#f59e0b;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+nav .nav-content>.mz-pts-chip{position:static!important;inset:auto!important;transform:none!important;margin:0!important;flex:0 0 auto;order:3}
+nav .nav-content>.mz-pts-chip:active{transform:scale(.95)!important}
+nav .nav-content>.main-logo{flex:0 1 auto;min-width:30px}
 .mz-pts-chip .mz-pts-coin{display:grid;place-items:center;width:22px;height:22px}
 .mz-pts-chip .mz-pts-coin>*{max-width:22px;max-height:22px}
-.mz-pts-chip b{font-size:.82rem;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr;color:#fbbf24;line-height:1}
+.mz-pts-chip b{font-size:.8rem;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr;color:#fbbf24;line-height:1}
 .mz-pts-chip.pop{animation:mzChipPop .55s ease}
-@keyframes mzChipPop{0%{box-shadow:0 0 0 0 rgba(251,191,36,.7)}60%{box-shadow:0 0 0 10px rgba(251,191,36,0)}100%{box-shadow:0 4px 14px rgba(0,0,0,.16)}}
+@keyframes mzChipPop{0%{box-shadow:0 0 0 0 rgba(251,191,36,.7)}60%{box-shadow:0 0 0 10px rgba(251,191,36,0)}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}
 body.light-theme .mz-pts-chip{background:linear-gradient(135deg,#fff7e0,#fff1c7);border-color:#f3c969}
 body.light-theme .mz-pts-chip b{color:#b45309}
-@media(max-width:767px){.mz-pts-chip{left:136px;height:36px;padding:0 9px 0 7px;border-radius:12px;gap:4px}.mz-pts-chip .mz-pts-coin{width:19px;height:19px}.mz-pts-chip .mz-pts-coin>*{max-width:19px;max-height:19px}.mz-pts-chip b{font-size:.74rem}}
-@media(max-width:480px){body.mz-has-pts .main-logo{max-width:70px!important}}
-@media(max-width:360px){.mz-pts-chip{left:132px;padding:0 7px 0 5px}body.mz-has-pts .main-logo{max-width:56px!important}}
+@media(max-width:480px){.mz-pts-chip{padding:0 8px;gap:4px}.mz-pts-chip .mz-pts-coin{width:20px;height:20px}.mz-pts-chip .mz-pts-coin>*{max-width:20px;max-height:20px}.mz-pts-chip b{font-size:.74rem}}
 /* ===== متجر النقاط: الرصيد والتبويبات ثابتة، الهدايا فقط هي اللي بتتحرك ===== */
 .mzs-body{overflow:hidden!important;display:flex;flex-direction:column;padding:6px 14px 0!important}
 .mzs-hero{flex:none;padding:12px 14px;border-radius:20px}
