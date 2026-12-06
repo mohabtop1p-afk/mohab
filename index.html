@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261206143000">
+    <meta name="mohab-build" content="20261206170000">
     <script>
     (function(){
-      var BUILD='20261206143000';
+      var BUILD='20261206170000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -3813,12 +3813,17 @@ globalGames = data || {};
             const name=String(game?.name||'').toLowerCase();
             return code==='freefire'||name.includes('فري فاير')||name.includes('free fire')||name.includes('freefire');
         }
+        function autoTopupRegionLabel(region){
+            const r=String(region||'').trim();if(!r)return '';
+            try{const info=autoTopupServersInfo(autoTopupSelectedGame);if(info&&info.on){const k=autoTopupRegionKey(r),hit=info.list.find(s=>!s.main&&(s.slug===r||autoTopupRegionKey(s.slug)===k));if(hit)return hit.name;}}catch(e){}
+            return /^[a-z0-9]+[_-][a-z0-9_-]+$/i.test(r)?'':r;
+        }
         function autoTopupAccountStateHtml(id,nick,region){
             let h='<span class="mz-acc-label"><i class="fas fa-circle-check"></i> الحساب</span><b class="mz-acc-id" dir="ltr">'+autoTopupEscape(id)+'</b>';
             nick=String(nick||'').trim();
             if(nick){
-                const ch=Array.from(nick)[0]||'?',reg=String(region||'').trim();
-                h+='<div class="mz-acc-nick"><span class="mz-acc-ava" aria-hidden="true">'+autoTopupEscape(ch.toUpperCase())+'</span><span class="mz-acc-nmeta"><small>اسم اللاعب في اللعبة</small><strong dir="auto">'+autoTopupEscape(nick)+'</strong></span>'+(reg?'<em class="mz-acc-reg" dir="ltr">'+autoTopupEscape(reg)+'</em>':'')+'<i class="fas fa-circle-check mz-acc-ok" title="تم التحقق"></i></div>';
+                const ch=Array.from(nick)[0]||'?',reg=autoTopupRegionLabel(region);
+                h+='<div class="mz-acc-nick"><span class="mz-acc-ava" aria-hidden="true">'+autoTopupEscape(ch.toUpperCase())+'</span><span class="mz-acc-nmeta"><small>اسم اللاعب في اللعبة</small><strong dir="auto">'+autoTopupEscape(nick)+'</strong></span>'+(reg?'<em class="mz-acc-reg">'+autoTopupEscape(reg)+'</em>':'')+'<i class="fas fa-circle-check mz-acc-ok" title="تم التحقق"></i></div>';
             }
             return h;
         }
@@ -3863,22 +3868,23 @@ globalGames = data || {};
             return code&&extra.indexOf(code)>-1?code:'';
         }
         async function autoTopupCheckPlayerRemote(game,playerId){
+            /* skipped = التحقق معطّل عمداً من لوحة التحكم | unavailable = التحقق مطلوب لكنه تعذّر (نرفض بدل ما نقبل ID غير مؤكد) */
             try{
-                const user=firebase.auth().currentUser;if(!user)return{valid:null};
+                const user=firebase.auth().currentUser;if(!user)return{valid:null,unavailable:true};
                 const cfg=mzSnap(await mzDbGet('settings/autoTopupApi')).val()||{};
-                if(cfg.enabled===false||cfg.verifyEnabled===false||!/^https:\/\//i.test(String(cfg.workerUrl||'')))return{valid:null};
+                if(cfg.enabled===false||cfg.verifyEnabled===false||!/^https:\/\//i.test(String(cfg.workerUrl||'')))return{valid:null,skipped:true};
                 const gameCode=autoTopupVerifyCode(game,cfg);
                 const providerKey=autoTopupProviderKey(game);
-                if(!gameCode&&!providerKey)return{valid:null};
+                if(!gameCode&&!providerKey)return{valid:null,skipped:true};
                 const idToken=await user.getIdToken();
-                const res=await walletFetchWithTimeout(cfg.workerUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action:'check_player',game_code:gameCode,game_name:String(game&&game.name||''),player_id:String(playerId),product_key:providerKey,server:String(game&&game._srv&&game._srv.slug||'')}),cache:'no-store'},16000);
+                const res=await walletFetchWithTimeout(cfg.workerUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action:'check_player',game_code:gameCode,game_name:String(game&&game.name||''),player_id:String(playerId),product_key:providerKey,server:String(game&&game._srv&&game._srv.slug||'')}),cache:'no-store'},20000);
                 const d=await res.json().catch(()=>null);
-                if(!d||typeof d!=='object')return{valid:null};
-                if(d.status===true||d.success===true||d.valid===true||d.valid==='valid')return{valid:true,nickname:autoTopupPickNick(d),region:autoTopupPickRegion(d)};
-                if(d.code==='WRONG_REGION')return{valid:false,wrongRegion:true,region:autoTopupPickRegion(d),nickname:autoTopupPickNick(d),message:String(d.message||'')};
+                if(!d||typeof d!=='object')return{valid:null,unavailable:true};
+                if(d.status===true||d.success===true||d.valid===true||d.valid==='valid')return{valid:true,nickname:autoTopupPickNick(d),region:String(d.region||autoTopupPickRegion(d)||''),regionName:String(d.region_name||'')};
+                if(d.code==='WRONG_REGION')return{valid:false,wrongRegion:true,region:String(d.region||autoTopupPickRegion(d)||''),regionName:String(d.region_name||''),nickname:autoTopupPickNick(d),message:String(d.message||'')};
                 if(d.code==='PLAYER_NOT_FOUND'||d.code==='INVALID_PLAYER_ID_FORMAT')return{valid:false,message:String(d.message||'الـ ID غير صحيح، تأكد منه وحاول مرة أخرى.')};
-                return{valid:null};
-            }catch(e){return{valid:null};}
+                return{valid:null,unavailable:true};
+            }catch(e){return{valid:null,unavailable:true};}
         }
         async function saveAutoTopupPlayer(){
             const game=autoTopupSelectedGame;if(!game)return;
@@ -3908,7 +3914,7 @@ globalGames = data || {};
                         chk={valid:true,nickname:String(chk.nickname||''),region:String(chk.region||'')};
                     }else{
                         autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);
-                        state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-circle-xmark"></i> الـ ID ده تابع لسيرفر'+(chk.region?' ('+autoTopupEscape(chk.region)+')':' مختلف')+' وغير متاح للشحن حالياً من هنا.';
+                        state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-circle-xmark"></i> الـ ID ده تابع لسيرفر'+((chk.regionName||chk.region)?' ('+autoTopupEscape(chk.regionName||chk.region)+')':' مختلف')+' وغير متاح للشحن حالياً من هنا، ولا يمكن حفظه.';
                         input?.focus();return;
                     }
                 }
@@ -3917,7 +3923,13 @@ globalGames = data || {};
                     state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-circle-xmark"></i> '+autoTopupEscape(chk.message||'الـ ID غير صحيح، تأكد منه وحاول مرة أخرى.');
                     input?.focus();return;
                 }
-                const nick=chk.valid===true?String(chk.nickname||''):'',reg=chk.valid===true?String(chk.region||''):'',isOk=chk.valid===true;
+                if(chk.valid!==true&&!chk.skipped){
+                    /* حماية: لا نسجّل أي ID لم يتأكد المزود منه */
+                    autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);
+                    state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-triangle-exclamation"></i> تعذّر التحقق من الـ ID الآن، لذلك لم يتم حفظه. حاول مرة أخرى بعد لحظات.';
+                    input?.focus();return;
+                }
+                const nick=chk.valid===true?String(chk.nickname||''):'',reg=chk.valid===true?String(chk.region||''):'',isOk=chk.valid===true||chk.skipped===true;
                 const apath=autoTopupAccountPath(game),oldSnap=mzSnap(await mzDbGet(apath)),old=oldSnap.val()||{};
                 if(requestId!==autoTopupCheckRequest)return;
                 const recent=[...new Set([playerId,...autoTopupRecentList(old)])].slice(0,5);
@@ -3978,6 +3990,18 @@ globalGames = data || {};
                 pack=chosenPack;autoTopupSelectedPack=pack;
             }
             const player=autoTopupVerifiedPlayer;
+            if(player.verified!==true){autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);await autoTopupDbLogout(game);await walletShowNotice('الـ ID غير مؤكد','لم يتم التأكد من هذا الـ ID لدى المزود. سجّل الدخول بالـ ID مرة أخرى.','warning');return;}
+            {   /* فحص أخير قبل الدفع: الـ ID موجود وتابع للسيرفر المختار */
+                const stG=document.getElementById('autoTopupInlinePlayerState');if(stG){stG.className='auto-topup-player-state warn';stG.textContent='جارٍ التأكد من الـ ID والسيرفر قبل الشحن…';}
+                const fin=await autoTopupCheckPlayerRemote(game,player.playerId);
+                if(fin.valid===false){
+                    autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);await autoTopupDbLogout(game);
+                    if(stG){stG.className='auto-topup-player-state bad';stG.textContent='تم إلغاء العملية: الـ ID غير صالح لهذا السيرفر.';}
+                    await walletShowNotice('لا يمكن الشحن',fin.wrongRegion?('هذا الـ ID تابع لسيرفر «'+(fin.regionName||fin.region||'آخر')+'» وليس للسيرفر المختار. غيّر السيرفر أو استخدم ID صحيح.'):(fin.message||'الـ ID غير موجود في اللعبة.'),'warning');return;
+                }
+                if(fin.valid!==true&&!fin.skipped){if(stG){stG.className='auto-topup-player-state bad';stG.textContent='تعذّر التحقق من الـ ID الآن، لم يتم الشحن. حاول بعد قليل.';}await walletShowNotice('تعذّر التحقق','لم نستطع التأكد من الـ ID حالياً، ولحمايتك لم يتم إرسال الطلب. حاول بعد لحظات.','warning');return;}
+                if(stG){stG.className='auto-topup-player-state ok';stG.innerHTML=autoTopupAccountStateHtml(player.playerId,player.nickname,player.region);}
+            }
             const order={gameName:game.name,packName:pack.name,price:pack.price,method:'شحن تلقائي بالـ ID',
                 autoTopup:{service:pack.service,player_id:player.playerId,zone_id:String((pack.parameters||{}).server_id||(pack.parameters||{}).zone_id||(pack.parameters||{}).serverId||(pack.parameters||{}).zoneId||''),server:String(game._srv&&game._srv.slug||''),server_name:String(game._srv&&game._srv.name||''),parameters:pack.parameters||{},quantity:pack.quantity||null,workerUrl:apiSettings.workerUrl,game_code:game.auto_game_code||autoTopupGameKey(game),game_name:game.name,player_label:game.auto_player_label||'Player ID',nickname:player.nickname,verified:player.verified,account_key:autoTopupGameKey(game)}};
             const ok=await walletShowNotice('تأكيد الشحن التلقائي',
