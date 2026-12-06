@@ -5016,6 +5016,9 @@ globalGames = data || {};
                         if(o.serverName)mzRows.push(mzRow('earth-africa','السيرفر',walletEscape(o.serverName)));
                         if(o.zoneId)mzRows.push(mzRow('globe','المنطقة',walletEscape(o.zoneId)));
                         mzRows.push(mzRow('gears','رقم الخدمة',walletEscape(o.serviceId||'—')));
+                        {const tr=o.providerStatus&&typeof o.providerStatus.result==='string'?o.providerStatus.result.trim():'';
+                         if(tr&&o.status==='processing')mzRows.push(mzRow('route','تتبع الطلب',walletEscape(tr.slice(0,200))));
+                         if(tr&&o.status==='topup_failed')mzRows.push(mzRow('circle-exclamation','سبب المشكلة',walletEscape(tr.slice(0,200)),'warn'));}
                     } else if(o.playerNickname){
                         mzRows.push(mzRow('user','اسم اللاعب',walletEscape(o.playerNickname)));
                     }
@@ -5315,6 +5318,11 @@ globalGames = data || {};
                 overlay.setAttribute('aria-hidden','true');
             }
         }
+        function walletSlimProviderStatus(d){
+            if(!d||typeof d!=='object')return null;
+            const o={};['status','progress','msg','result','nickname'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)o[k]=typeof d[k]==='string'?d[k].slice(0,300):d[k];});
+            return o;
+        }
         function walletGetProviderProgress(payload,depth=0,seen=new Set()){
             if(!payload||typeof payload!=='object'||depth>5||seen.has(payload))return null;
             seen.add(payload);
@@ -5379,19 +5387,19 @@ globalGames = data || {};
                         if(progress===4){
                             const delivery=String(data.result||data.msg||'تم تنفيذ طلب الشحن بنجاح.');
                             const playerNickname=walletExtractPlayerName({deliveryDetails:delivery,providerStatus:data});
-                            await orderRef.update({status:'shipped',deliveryDetails:'',...(playerNickname?{playerNickname}:{}),providerStatus:data,shippedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
+                            await orderRef.update({status:'shipped',deliveryDetails:'',...(playerNickname?{playerNickname}:{}),providerStatus:walletSlimProviderStatus(data),shippedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
                             if(playerNickname)await walletPersistTopupPlayerName(orderRef,delivery,data);
                             walletListenOrders();await walletShowTopupSuccess(code,orderKey);return 'shipped';
                         }
                         if(progress===5){
                             const refunded=await walletRefundAutoTopupOnce(balanceRef,orderRef,orderKey,refundAmountEgp);
-                            await orderRef.update({status:'topup_failed',topupError:'Provider confirmed delivery failure',updatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+                            await orderRef.update({status:'topup_failed',topupError:'Provider confirmed delivery failure',providerStatus:walletSlimProviderStatus(data),updatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
                             walletListenOrders();
-                            await walletShowTopupFailure(code,orderKey,refunded?'تعذر تنفيذ الشحن، وتم رد المبلغ إلى محفظتك.':'تعذر تنفيذ الشحن. يمكنك مراجعة تفاصيل الطلب.');return 'refunded';
+                            {const why=String(data.reason||data.result||'').trim().slice(0,160);await walletShowTopupFailure(code,orderKey,(refunded?'تعذر تنفيذ الشحن، وتم رد المبلغ إلى محفظتك.':'تعذر تنفيذ الشحن. يمكنك مراجعة تفاصيل الطلب.')+(why?'\nسبب المشكلة: '+why:''));}return 'refunded';
                         }
                     }catch(error){console.warn('Auto topup status check:',error);}
                 }
-                await orderRef.update({status:'processing',providerStatus:last||null,topupError:'لم يصل تأكيد نهائي من نظام الشحن خلال مهلة الانتظار',updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
+                await orderRef.update({status:'processing',providerStatus:walletSlimProviderStatus(last),topupError:'لم يصل تأكيد نهائي من نظام الشحن خلال مهلة الانتظار',updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
                 walletListenOrders();
                 await walletShowTopupResult('info',code,orderKey,'تأخر رد نظام الشحن. تم حفظ الطلب في صفحة طلباتي. لا تكرر الشراء قبل مراجعة الحالة.','الطلب قيد التنفيذ');
                 return 'processing';
@@ -5428,11 +5436,13 @@ globalGames = data || {};
                         if(progress===4){
                             const delivery=String(data.result||data.msg||'تم تنفيذ طلب الشحن بنجاح.');
                             const playerNickname=walletExtractPlayerName({deliveryDetails:delivery,providerStatus:data});
-                            await orderRef.update({status:'shipped',deliveryDetails:'',playerNickname:playerNickname||o.playerNickname||'',providerStatus:data,topupError:null,shippedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
+                            await orderRef.update({status:'shipped',deliveryDetails:'',playerNickname:playerNickname||o.playerNickname||'',providerStatus:walletSlimProviderStatus(data),topupError:null,shippedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
                             if(playerNickname)await walletPersistTopupPlayerName(orderRef,delivery,data);
                         }else if(progress===5){
                             await walletRefundAutoTopupOnce(balanceRef,orderRef,o.key,Number(o.chargedAmountEgp||0));
-                            await orderRef.update({status:'topup_failed',topupError:'Provider confirmed delivery failure',providerStatus:data,updatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+                            await orderRef.update({status:'topup_failed',topupError:'Provider confirmed delivery failure',providerStatus:walletSlimProviderStatus(data),updatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+                        }else if(String((o.providerStatus&&o.providerStatus.result)||'')!==String(data.result||'')){
+                            await orderRef.update({providerStatus:walletSlimProviderStatus(data),topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
                         }
                     }catch(error){console.warn('Auto topup recheck:',error);}
                 }
