@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261204120000">
+    <meta name="mohab-build" content="20261206143000">
     <script>
     (function(){
-      var BUILD='20261204120000';
+      var BUILD='20261206143000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -2062,6 +2062,17 @@ body.light-theme #mzReceipt .mzr-status.ok{color:#fff}body.light-theme #mzReceip
 body.light-theme #pricesContent .mz-srv-menu{background:#fff;color:#17283c;border-color:#cbd8e5;box-shadow:0 16px 38px rgba(15,35,60,.18)}
 body.light-theme #pricesContent .mz-srv-cur{color:#172033;background:linear-gradient(135deg,rgba(124,77,255,.1),rgba(47,123,255,.06))}
 </style>
+<style id="mz-acc-nick-css">
+.auto-topup-player-state.ok .mz-acc-nick{flex:0 0 100%;display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(52,211,153,.28);animation:mzNickIn .35s ease both}
+body.light-theme .auto-topup-player-state.ok .mz-acc-nick{background:rgba(255,255,255,.7);border-color:rgba(16,185,129,.35)}
+.mz-acc-ava{flex:0 0 40px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,#7c4dff,#22c5dc);box-shadow:0 6px 16px rgba(124,77,255,.35)}
+.mz-acc-nmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right}
+.mz-acc-nmeta small{font-size:.68rem;font-weight:700;opacity:.65;letter-spacing:.2px}
+.mz-acc-nmeta strong{font-size:1rem;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mz-acc-reg{font-style:normal;font-size:.68rem;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(124,77,255,.16);color:#9f7aff;white-space:nowrap}
+.mz-acc-ok{color:#34d399;font-size:1.05rem}
+@keyframes mzNickIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 
@@ -3756,7 +3767,7 @@ globalGames = data || {};
             const playerValue=saved?autoTopupEscape(saved.playerId):'';
             const playerLabel=game.auto_player_label||'Player ID';
             const logged=!!saved;
-            const stateText=saved?(autoTopupAccountStateHtml(saved.playerId)+(saved.nickname?`<br><span class="auto-topup-saved-nickname">اسم اللاعب: ${autoTopupEscape(saved.nickname)}</span>`:'')):(walletUser?'أدخل معرف اللاعب ثم اضغط تسجيل الدخول.':'سجّل الدخول للمحفظة أولاً لحفظ حسابات الألعاب.');
+            const stateText=saved?(autoTopupAccountStateHtml(saved.playerId,saved.nickname,saved.region)):(walletUser?'أدخل معرف اللاعب ثم اضغط تسجيل الدخول.':'سجّل الدخول للمحفظة أولاً لحفظ حسابات الألعاب.');
             const stateClass=saved?'ok':'';
             const recentItems=autoTopupRecentMenuMarkup(recent);
             const panel=`<section class="auto-topup-player-panel">
@@ -3788,11 +3799,12 @@ globalGames = data || {};
                     const inp=document.getElementById('autoTopupInlinePlayerId');
                     if(sv&&inp&&!inp.value)inp.value=sv.playerId;
                     const st=document.getElementById('autoTopupInlinePlayerState');
-                    if(sv&&st){st.className='auto-topup-player-state ok';st.innerHTML=autoTopupAccountStateHtml(sv.playerId)+(sv.nickname?`<br><span class="auto-topup-saved-nickname">اسم اللاعب: ${autoTopupEscape(sv.nickname)}</span>`:'');}
+                    if(sv&&st){st.className='auto-topup-player-state ok';st.innerHTML=autoTopupAccountStateHtml(sv.playerId,sv.nickname,sv.region);}
                     else if(st&&!sv){st.textContent='أدخل معرف اللاعب ثم اضغط تسجيل الدخول.';}
                     const chk=document.getElementById('autoTopupPlayerCheck');if(chk&&sv)chk.classList.add('visible');
                     const vb=document.getElementById('autoTopupInlineVerifyBtn');if(vb&&sv){vb.classList.add('logged-in');vb.textContent='تسجيل الخروج';}
                     const menu=document.getElementById('autoTopupRecentMenu');if(menu)menu.innerHTML=autoTopupRecentMenuMarkup(acc.recent||[]);
+                    if(sv&&!sv.nickname){autoTopupCheckPlayerRemote(game,sv.playerId).then(r=>{if(r&&r.valid===true&&r.nickname&&autoTopupVerifiedPlayer&&autoTopupVerifiedPlayer.playerId===sv.playerId&&String(currentGameId)===gid){autoTopupVerifiedPlayer.nickname=r.nickname;autoTopupVerifiedPlayer.region=r.region||autoTopupVerifiedPlayer.region||'';const st2=document.getElementById('autoTopupInlinePlayerState');if(st2&&st2.classList.contains('ok'))st2.innerHTML=autoTopupAccountStateHtml(sv.playerId,r.nickname,r.region);}}).catch(()=>{});}
                 }).catch(()=>{});
             }
         }
@@ -3801,8 +3813,30 @@ globalGames = data || {};
             const name=String(game?.name||'').toLowerCase();
             return code==='freefire'||name.includes('فري فاير')||name.includes('free fire')||name.includes('freefire');
         }
-        function autoTopupAccountStateHtml(id){
-            return '<span class="mz-acc-label"><i class="fas fa-circle-check"></i> الحساب</span><b class="mz-acc-id" dir="ltr">'+autoTopupEscape(id)+'</b>';
+        function autoTopupAccountStateHtml(id,nick,region){
+            let h='<span class="mz-acc-label"><i class="fas fa-circle-check"></i> الحساب</span><b class="mz-acc-id" dir="ltr">'+autoTopupEscape(id)+'</b>';
+            nick=String(nick||'').trim();
+            if(nick){
+                const ch=Array.from(nick)[0]||'?',reg=String(region||'').trim();
+                h+='<div class="mz-acc-nick"><span class="mz-acc-ava" aria-hidden="true">'+autoTopupEscape(ch.toUpperCase())+'</span><span class="mz-acc-nmeta"><small>اسم اللاعب في اللعبة</small><strong dir="auto">'+autoTopupEscape(nick)+'</strong></span>'+(reg?'<em class="mz-acc-reg" dir="ltr">'+autoTopupEscape(reg)+'</em>':'')+'<i class="fas fa-circle-check mz-acc-ok" title="تم التحقق"></i></div>';
+            }
+            return h;
+        }
+        /* يلتقط اسم اللاعب من أي صيغة يرجعها المزود/الـ Worker */
+        function autoTopupPickNick(d){
+            const keys=['nickname','nick_name','nickName','player_name','playerName','username','user_name','userName','account_name','accountName','role_name','roleName','ign','name'];
+            const seen=new Set();
+            const walk=(o,depth)=>{
+                if(!o||typeof o!=='object'||depth>4||seen.has(o))return '';seen.add(o);
+                for(const k of keys){const v=o[k];if(typeof v==='string'&&v.trim()&&!/^(ok|success|valid|true)$/i.test(v.trim()))return v.trim();}
+                for(const k of ['data','result','player','account','user','info','response']){const r=walk(o[k],depth+1);if(r)return r;}
+                return '';
+            };
+            return walk(d,0).slice(0,60);
+        }
+        function autoTopupPickRegion(d){
+            const g=(o)=>{if(!o||typeof o!=='object')return '';for(const k of ['region','server','zone','country']){const v=o[k];if(typeof v==='string'&&v.trim())return v.trim();}return '';};
+            return g(d)||g(d&&d.data)||g(d&&d.result)||g(d&&d.player)||'';
         }
         function autoTopupNormalizeId(value){
             const arabicDigits='٠١٢٣٤٥٦٧٨٩',persianDigits='۰۱۲۳۴۵۶۷۸۹';
@@ -3840,8 +3874,8 @@ globalGames = data || {};
                 const res=await walletFetchWithTimeout(cfg.workerUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action:'check_player',game_code:gameCode,game_name:String(game&&game.name||''),player_id:String(playerId),product_key:providerKey,server:String(game&&game._srv&&game._srv.slug||'')}),cache:'no-store'},16000);
                 const d=await res.json().catch(()=>null);
                 if(!d||typeof d!=='object')return{valid:null};
-                if(d.status===true)return{valid:true,nickname:String(d.nickname||''),region:String(d.region||'')};
-                if(d.code==='WRONG_REGION')return{valid:false,wrongRegion:true,region:String(d.region||''),nickname:String(d.nickname||''),message:String(d.message||'')};
+                if(d.status===true||d.success===true||d.valid===true||d.valid==='valid')return{valid:true,nickname:autoTopupPickNick(d),region:autoTopupPickRegion(d)};
+                if(d.code==='WRONG_REGION')return{valid:false,wrongRegion:true,region:autoTopupPickRegion(d),nickname:autoTopupPickNick(d),message:String(d.message||'')};
                 if(d.code==='PLAYER_NOT_FOUND'||d.code==='INVALID_PLAYER_ID_FORMAT')return{valid:false,message:String(d.message||'الـ ID غير صحيح، تأكد منه وحاول مرة أخرى.')};
                 return{valid:null};
             }catch(e){return{valid:null};}
@@ -3891,7 +3925,7 @@ globalGames = data || {};
                 if(requestId!==autoTopupCheckRequest)return;
                 autoTopupVerifiedPlayer={gameId:String(currentGameId),playerId,nickname:nick,region:reg,verified:isOk};
                 const menu=document.getElementById('autoTopupRecentMenu');if(menu)menu.innerHTML=autoTopupRecentMenuMarkup(recent);
-                autoTopupSetLoginUi(true);state.className='auto-topup-player-state ok';state.innerHTML=autoTopupAccountStateHtml(playerId)+(nick?`<br><span class="auto-topup-saved-nickname">اسم اللاعب: ${autoTopupEscape(nick)}</span>`:'');
+                autoTopupSetLoginUi(true);state.className='auto-topup-player-state ok';state.innerHTML=autoTopupAccountStateHtml(playerId,nick,reg);
             }catch(error){if(requestId===autoTopupCheckRequest){state.className='auto-topup-player-state bad';state.textContent='تعذر حفظ المعرف. تحقق من اتصالك وصلاحيات حسابك.';}}
             finally{if(requestId===autoTopupCheckRequest){btn.disabled=false;btn.textContent=autoTopupVerifiedPlayer?'تسجيل الخروج':'تسجيل الدخول بالآيدي';}}
         }
