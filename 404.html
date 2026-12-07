@@ -9739,6 +9739,26 @@ body.light-theme .mzg-art{color:#b45309}
 @media(min-width:620px){.mzs{align-items:center}.mzs-sheet{height:min(88vh,760px);border-radius:26px}}
 @media(prefers-reduced-motion:reduce){.mzp-card::after,.mz-coin::after,.mzs-hero .mz-coin,.mzs-hero .sp,.mzg.can,.mzp-earn{animation:none!important}.mzg,.mzh,.mzs-pane{animation:none!important;opacity:1}}
 </style>
+<style id="mz-pts-fast-v2">
+/* ===== متجر النقاط: استجابة فورية للمس + أداء أخف ===== */
+.mzs,.mzs button,.mzs a,.mzs [data-act],.mzs [data-redeem],.mzs [data-gf],.mzp-card,.mz-pts-chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mzs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(5,7,15,.78)}
+.mzs-sheet,.mzs-rc{contain:layout paint}
+.mzs-body{-webkit-overflow-scrolling:touch}
+.mzg{animation-delay:min(calc(var(--i,0)*35ms),210ms)}
+.mzg.can{animation:mzgIn .4s cubic-bezier(.2,.9,.3,1) forwards;animation-delay:min(calc(var(--i,0)*35ms),210ms);box-shadow:0 0 0 1px rgba(251,191,36,.28),0 8px 20px rgba(251,191,36,.12)}
+.mzg-btn,.mzs-act button,.mzs-act a{min-height:44px;position:relative;z-index:1}
+.mzg-btn:not(:disabled):active,.mzs-act .yes:not(:disabled):active{transform:scale(.97);filter:brightness(1.08)}
+.mzs-act .yes:disabled{cursor:progress}
+.mzs:has(.mzs-r.open) .mzs-hero,.mzs:has(.mzs-r.open) .mzs-hero *{animation-play-state:paused!important}
+.mzs-r{background:rgba(5,7,15,.7)}
+.mzs-gifthead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.mzs-gifthead .ga{flex:0 0 54px;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;overflow:hidden;color:#fbbf24;background:radial-gradient(90% 120% at 50% 0,rgba(251,191,36,.25),transparent 70%),linear-gradient(135deg,rgba(124,77,255,.3),rgba(124,77,255,.08))}
+.mzs-gifthead .ga img{max-width:84%;max-height:84%;object-fit:contain;border-radius:8px}
+.mzs-rc .mzs-gifthead h3{margin:0 0 2px;font-size:.74rem;font-weight:800;color:var(--text-muted,#94a3b8)}
+.mzs-gifthead .gn{font-size:1.02rem;font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.mzg.can{animation:none!important;opacity:1}}
+</style>
 <style id="mz-pl-compact-v2">
 /* ===== كارت اسم اللاعب: نسخة مدمجة وأنيقة (تصميم فقط) ===== */
 .auto-topup-player-state.ok:has(.mz-pl){display:block!important;margin:10px 0 0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
@@ -9974,16 +9994,31 @@ function histRow(r,i){
 }
 /* ---- الاستبدال ---- */
 var cur=null;
+function setRcErr(msg,lock){var e=$('mzsErr');if(e)e.textContent=msg||'';if(lock){var y=$('mzsYes');if(y)y.disabled=true;}}
 async function openRedeem(id){
-  var st=await load(true);var g=st&&st.gifts[id];if(!g||g.active===false){renderAll();return;}
+  /* فتح فوري من البيانات المحمّلة بالفعل (بدون انتظار الشبكة)، ثم مراجعة في الخلفية */
+  var st=(S.cfg&&S.uid)?S:await load(false);var g=st&&st.gifts[id];if(!g||g.active===false){renderAll();return;}
   var s=giftState(id,g);if(!s.ok){renderAll();return;}
-  var cost=giftCost(g,st.cfg);cur={id:id,g:g,cost:cost};
-  var ask=String(g.ask||'').trim();
-  $('mzsRc').innerHTML='<h3>تأكيد الاستبدال</h3><div class="sub">هيتم حجز النقاط وإرسال طلبك للإدارة، وبعد المراجعة بنسلّمك الهدية على واتساب.</div><div class="mzs-sum"><div><span>الهدية</span><b>'+E(g.name)+'</b></div><div><span>السعر</span><b>'+coin(18)+N(cost)+'</b></div><div><span>رصيدك بعد الاستبدال</span><b>'+N(st.available-cost)+'</b></div></div>'
+  var cost=giftCost(g,st.cfg),ask=String(g.ask||'').trim(),key='';
+  try{key=db.ref('wallet_points_redeems/'+st.uid).push().key;}catch(e){}
+  cur={id:id,g:g,cost:cost,key:key,ask:ask,sent:false};
+  var art=(g.image&&/^https:\/\//i.test(g.image))?'<img src="'+E(g.image)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':IC.gift.replace('width="20" height="20"','width="26" height="26"');
+  $('mzsRc').innerHTML='<div class="mzs-gifthead"><span class="ga">'+art+'</span><div><h3>تأكيد الاستبدال</h3><div class="gn">'+E(g.name)+'</div></div></div><div class="sub">هيتم حجز النقاط وإرسال طلبك للإدارة، وبعد المراجعة بنسلّمك الهدية على واتساب.</div><div class="mzs-sum"><div><span>السعر</span><b id="mzsRcCost">'+coin(18)+N(cost)+'</b></div><div><span>رصيدك الحالي</span><b id="mzsRcNow">'+N(st.available)+'</b></div><div><span>رصيدك بعد الاستبدال</span><b id="mzsRcAfter">'+N(st.available-cost)+'</b></div></div>'
    +(ask?'<label class="mzs-lab" for="mzsDetails">'+E(ask)+'</label><input id="mzsDetails" class="mzs-in" type="text" maxlength="120" autocomplete="off" placeholder="'+E(ask)+'">':'')
    +'<div class="mzs-err" id="mzsErr"></div><div class="mzs-act"><button type="button" class="no" data-act="rclose">إلغاء</button><button type="button" class="yes" data-act="rsubmit" id="mzsYes">'+IC.check+'تأكيد الاستبدال</button></div>';
   if(!$('mzsRedeem').classList.contains('open'))pushLvl(2);$('mzsRedeem').classList.add('open');
-setTimeout(function(){var i=$('mzsDetails');if(i)i.focus();},200);
+  setTimeout(function(){var i=$('mzsDetails');if(i)i.focus({preventScroll:true});},220);
+  /* مراجعة هادئة في الخلفية: لو تغيّر الرصيد/السعر/التوفر نحدّث الأرقام أو نمنع التأكيد */
+  load(true).then(function(f){
+    if(!cur||cur.key!==key||cur.sent||busy)return;
+    var g2=f.gifts[id],s2=g2?giftState(id,g2):{ok:false,why:'الهدية غير متاحة حالياً.'};
+    if(!g2||g2.active===false||!s2.ok){setRcErr(s2.why||'الهدية غير متاحة حالياً.',true);renderAll();return;}
+    if(String(g2.ask||'').trim()!==cur.ask){setRcErr('اتحدثت بيانات الهدية. اقفل النافذة وافتحها تاني.',true);renderAll();return;}
+    var c2=giftCost(g2,f.cfg);cur.g=g2;
+    if(c2!==cur.cost){cur.cost=c2;var cc=$('mzsRcCost');if(cc)cc.innerHTML=coin(18)+N(c2);}
+    var n=$('mzsRcNow');if(n)n.textContent=N(f.available);var af=$('mzsRcAfter');if(af)af.textContent=N(f.available-cur.cost);
+    renderAll();
+  }).catch(function(){});
 }
 var pushed=0,gf='all';
 function pushLvl(n){try{history.pushState(Object.assign({},history.state||{},{mzs:n}),'',location.href);pushed=n;}catch(e){}}
@@ -9998,25 +10033,41 @@ function waText(x,key){
 function waLink(x,key){return 'https://wa.me/'+(S.cfg?S.cfg.wa:WA_DEFAULT)+'?text='+encodeURIComponent(waText(x,key));}
 function openWa(url){if(!url)return;var w=null;try{w=window.open(url,'_blank');}catch(e){}if(w){try{w.opener=null;}catch(e){}}else{location.href=url;}}
 function resendWa(id){var x=S.redeems[id];if(x)openWa(waLink(x,id));}
+function redeemOkHtml(cost,url,opened){
+  return '<div class="mzs-ok"><svg class="big" viewBox="0 0 72 72" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle class="ring" cx="36" cy="36" r="30" stroke="#34d399" stroke-width="4"/><path class="tick" d="M23 37l9 9 18-20" stroke="#34d399" stroke-width="5"/></svg><h3>تم إرسال طلبك</h3><p>اتحجزت '+N(cost)+' نقطة لحد المراجعة.<br>'+(opened?'اتفتح واتساب برسالة جاهزة، ابعتها عشان نسلّمك الهدية.':'ابعت الرسالة على واتساب عشان نسلّمك الهدية.')+'</p></div><div class="mzs-act"><button type="button" class="no" data-act="rclose">تمام</button><a class="wa" href="'+E(url)+'" target="_blank" rel="noopener noreferrer">'+IC.wa+'فتح واتساب</a></div>';
+}
 async function submitRedeem(){
   if(busy||!cur)return;
-  var id=cur.id,ask=String(cur.g.ask||'').trim(),inp=$('mzsDetails'),details=inp?inp.value.trim():'',err=$('mzsErr'),yes=$('mzsYes');
+  var c0=cur,id=c0.id,ask=c0.ask,inp=$('mzsDetails'),details=inp?inp.value.trim():'',err=$('mzsErr'),yes=$('mzsYes');
+  if(!yes||yes.disabled)return;
   if(ask&&details.length<2){err.textContent='اكتب '+ask+' عشان نقدر نسلّمك الهدية.';if(inp)inp.focus();return;}
-  busy=true;yes.disabled=true;yes.innerHTML='جاري الإرسال...';
+  busy=true;err.textContent='';yes.disabled=true;yes.innerHTML='جاري الإرسال...';
+  var slow=setTimeout(function(){var e2=$('mzsErr');if(e2&&busy&&cur===c0)e2.textContent='الاتصال بطيء شوية… استنى لحظة ومتضغطش تاني.';},7000);
+  var rec=null,key=c0.key,st=null,cost=0;
+  function finish(r,k,c){
+    c0.sent=true;var x={giftName:r.giftName,cost:c,ask:r.ask||'',details:details,email:r.email};
+    var url=waLink(x,k),w=null;try{w=window.open(url,'_blank');}catch(e){}if(w){try{w.opener=null;}catch(e){}}
+    if(cur===c0&&$('mzsRc'))$('mzsRc').innerHTML=redeemOkHtml(c,url,!!w);
+    load(true).then(function(){renderAll();refreshCard();try{syncChip(false);}catch(e){}}).catch(function(){});
+  }
   try{
-    var st=await load(true),g=st.gifts[id],s=g?giftState(id,g):{ok:false,why:'الهدية غير متاحة'};
+    st=await load(true);
+    if(key&&st.redeems&&st.redeems[key]){/* وصل الطلب قبل كده (إعادة محاولة بعد بطء/انقطاع) فلا نكرره */var ex=st.redeems[key];finish({giftName:ex.giftName||c0.g.name,ask:ex.ask||'',email:ex.email||''},key,Math.max(0,Number(ex.cost)||c0.cost));return;}
+    var g=st.gifts[id],s=g?giftState(id,g):{ok:false,why:'الهدية غير متاحة'};
     if(!g||!s.ok){err.textContent=s.why||'الهدية غير متاحة حالياً.';busy=false;yes.disabled=false;yes.innerHTML=IC.check+'تأكيد الاستبدال';renderAll();return;}
-    var cost=giftCost(g,st.cfg),ref=db.ref('wallet_points_redeems/'+st.uid).push(),key=ref.key;
-    var rec={giftId:id,giftName:String(g.name).slice(0,80),giftType:'manual',cost:cost,status:'pending',email:walletUser.email||'',createdAt:firebase.database.ServerValue.TIMESTAMP};
+    cost=giftCost(g,st.cfg);
+    var base=db.ref('wallet_points_redeems/'+st.uid),ref=key?base.child(key):base.push();key=ref.key;c0.key=key;
+    rec={giftId:id,giftName:String(g.name).slice(0,80),giftType:'manual',cost:cost,status:'pending',email:walletUser.email||'',createdAt:firebase.database.ServerValue.TIMESTAMP};
     if(ask)rec.ask=ask.slice(0,60);if(details)rec.details=details.slice(0,120);
     await ref.set(rec);
-    var x={giftName:rec.giftName,cost:cost,ask:rec.ask||'',details:details,email:rec.email};
-    var url=waLink(x,key),w=null;try{w=window.open(url,'_blank');}catch(e){}if(w){try{w.opener=null;}catch(e){}}
-    await load(true);renderAll();refreshCard();
-    $('mzsRc').innerHTML='<div class="mzs-ok"><svg class="big" viewBox="0 0 72 72" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle class="ring" cx="36" cy="36" r="30" stroke="#34d399" stroke-width="4"/><path class="tick" d="M23 37l9 9 18-20" stroke="#34d399" stroke-width="5"/></svg><h3>تم إرسال طلبك</h3><p>اتحجزت '+N(cost)+' نقطة لحد المراجعة.<br>'+(w?'اتفتح واتساب برسالة جاهزة، ابعتها عشان نسلّمك الهدية.':'ابعت الرسالة على واتساب عشان نسلّمك الهدية.')+'</p></div><div class="mzs-act"><button type="button" class="no" data-act="rclose">تمام</button><a class="wa" href="'+E(url)+'" target="_blank" rel="noopener noreferrer">'+IC.wa+'فتح واتساب</a></div>';
+    finish(rec,key,cost);
   }catch(e){
-    console.error(e);err.textContent='حصلت مشكلة وماتخصمش منك أي نقاط. جرّب تاني بعد شوية.';yes.disabled=false;yes.innerHTML=IC.check+'تأكيد الاستبدال';
-  }finally{busy=false;}
+    console.error(e);
+    var saved=false;
+    try{if(rec&&key&&st){var sn=await db.ref('wallet_points_redeems/'+st.uid+'/'+key).once('value');saved=sn.exists();}}catch(_){}
+    if(saved)finish(rec,key,cost);
+    else if(cur===c0){var e3=$('mzsErr'),y3=$('mzsYes');if(e3)e3.textContent='حصلت مشكلة وماتخصمش منك أي نقاط. جرّب تاني بعد شوية.';if(y3){y3.disabled=false;y3.innerHTML=IC.check+'تأكيد الاستبدال';}}
+  }finally{clearTimeout(slow);busy=false;}
 }
 function renderAll(){renderHero();renderPane();}
 function doCloseStore(){var d=$('mzPtsStore');if(d){d.classList.remove('open');doCloseRedeem();}document.body.classList.remove('mzs-lock');pushed=0;try{syncChip(true);}catch(e){}}
