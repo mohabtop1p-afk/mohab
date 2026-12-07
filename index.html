@@ -2813,25 +2813,21 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#4a24c4!imp
         let currentCurrency = 'EGP';
         let usdPricingSettings = { applyToAll:false, selectedGames:{} };
         let storeUsdToEgp = 50;
-        /* ===== نظام الدولار العام: سعر واحد يحدده الأدمن يتحوّل منه كل الأسعار بالجنيه (عدا السوشيال) ===== */
-        let mzAdminUsdRate = 0, mzUsdGlobal = null;
-        function mzUsdForce(){ return !mzUsdGlobal || mzUsdGlobal.force !== false; }
-        function mzUseAdminRate(){ return mzUsdForce() && mzAdminUsdRate > 0; }
-        function mzPriceRate(){ return mzUseAdminRate() ? mzAdminUsdRate : Number(storeUsdToEgp); }
-        function mzApplyAdminRate(){
-            if(!mzUseAdminRate()) return;
-            /* نثبّت سعر الصرف على سعر الأدمن حتى يكون سعر العرض = سعر الخصم من المحفظة */
-            try{ walletFxRate = mzAdminUsdRate; storeUsdToEgp = mzAdminUsdRate; mzFxSource = 'store'; }catch(_){}
-            try{ walletDisplayBalance(); }catch(_){}
-            try{ walletUpdateDepositCurrency(); }catch(_){}
+        /* ===== سعر دولار خاص بكل منتج (usd_rate): يحوّل قوائم الجنيه للدولار لهذا المنتج فقط، ومالوش علاقة بسعر الإيداع ===== */
+        function mzGameRate(game){ const r = Number(game && game.usd_rate); return (Number.isFinite(r) && r > 0) ? r : 0; }
+        function mzGameByName(name){
+            const n = String(name == null ? '' : name).trim(); if(!n) return null;
+            for(const id in globalGames){ const g = globalGames[id]; if(g && String(g.name || '').trim() === n) return g; }
+            return null;
         }
-        function mzRefreshUsdViews(){
-            try{
-                if(currentCurrency === 'USD' && currentGameId && currentPriceType && document.getElementById('stepPrices')?.classList.contains('active')) showPrices(currentPriceType, true);
-            }catch(_){}
+        const mzUsdBack = {}; /* "سعر الدولار المعروض@سعر المنتج" ← سعر الجنيه الأصلي بالظبط (لحساب الخصم بدون كسور تقريب) */
+        function mzUsdToEgp(usd, rate){
+            const key = (Math.round(Number(usd) * 10000) / 10000) + '@' + rate;
+            if(mzUsdBack[key] != null) return mzUsdBack[key];
+            return Math.round(Number(usd) * rate * 100) / 100;
         }
         function isUsdAutoPricingEnabled(gameId, listType) {
-            if (mzUsdForce()) return true;
+            if (mzGameRate(globalGames[gameId])) return true;
             const game = globalGames[gameId] || {};
             const field = listType === 'id' ? 'id_auto_usd' : (listType === 'account' ? 'account_auto_usd' : '');
             if (field && typeof game[field] === 'boolean') return game[field];
@@ -2843,8 +2839,8 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#4a24c4!imp
             // Compatibility with the older game-wide selector saved in the previous version.
             return !!(usdPricingSettings && (usdPricingSettings.applyToAll === true || (usdPricingSettings.selectedGames && usdPricingSettings.selectedGames[gameId] === true)));
         }
-        function convertEgpPriceListToUsd(priceList) {
-            const rate = Number(mzPriceRate());
+        function convertEgpPriceListToUsd(priceList, rateOverride) {
+            const rate = Number(rateOverride > 0 ? rateOverride : storeUsdToEgp);
             if (!Number.isFinite(rate) || rate <= 0 || !priceList) return priceList || '';
             const toLatin = value => String(value).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
             return String(priceList).split(/\r?\n/).map(line => {
@@ -2859,13 +2855,13 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#4a24c4!imp
                     const value = Number(token.replace(/,/g, ''));
                     if (!Number.isFinite(value)) return token;
                     const prec = /open\s*=\s*(?:1|true|yes)/i.test(tail) ? 10000 : 100; /* الكمية المفتوحة: دقة أعلى حتى لا يضيع سعر الوحدة الصغير */
-                    return (Math.round((value / rate) * prec) / prec).toLocaleString('en-US', {maximumFractionDigits: prec === 10000 ? 4 : 2}) + ' USD';
+                    const usdVal = Math.round((value / rate) * prec) / prec;
+                    if (rateOverride > 0) mzUsdBack[usdVal + '@' + rate] = value;
+                    return usdVal.toLocaleString('en-US', {maximumFractionDigits: prec === 10000 ? 4 : 2}) + ' USD';
                 }).replace(/جنيه مصري|جنيه|ج\.م|EGP|ج(?=\s|$)/gi, '');
                 return left + '= ' + converted.replace(/\s+/g, ' ').trim() + (tail ? ' ' + tail : '');
             }).join('\n');
         }
-        db.ref('settings/usdGlobal').on('value', snap => { mzUsdGlobal = snap.val() || null; mzApplyAdminRate(); mzRefreshUsdViews(); }, err => console.error('USD global:', err));
-        db.ref('wallet_settings/usdToEgp').on('value', snap => { const n = Number(snap.val()); mzAdminUsdRate = (Number.isFinite(n) && n > 0) ? n : 0; mzApplyAdminRate(); mzRefreshUsdViews(); }, err => console.error('USD rate:', err));
         db.ref('settings/usdPricing').on('value', snap => {
             usdPricingSettings = snap.val() || { applyToAll:false, selectedGames:{} };
             if (currentCurrency === 'USD' && currentGameId && currentPriceType && document.getElementById('stepPrices')?.classList.contains('active')) showPrices(currentPriceType, true);
@@ -3659,16 +3655,16 @@ globalGames = data || {};
             
             if (type === 'id') {
                 const manualUsd = String(game.id_prices_usd || '').trim();
-                pricesStr = currentCurrency === 'USD' ? (manualUsd ? mzMergeUsd(game.id_prices || '', manualUsd, isUsdAutoPricingEnabled(currentGameId, 'id')) : (isUsdAutoPricingEnabled(currentGameId, 'id') ? convertEgpPriceListToUsd(game.id_prices || '') : '')) : (game.id_prices || '');
+                pricesStr = currentCurrency === 'USD' && mzGameRate(game) > 0 ? convertEgpPriceListToUsd(game.id_prices || '', mzGameRate(game)) : currentCurrency === 'USD' ? (manualUsd ? mzMergeUsd(game.id_prices || '', manualUsd, isUsdAutoPricingEnabled(currentGameId, 'id')) : (isUsdAutoPricingEnabled(currentGameId, 'id') ? convertEgpPriceListToUsd(game.id_prices || '') : '')) : (game.id_prices || '');
                 methodTextForWhatsApp = 'عن طريق شحن الـ ID';
             } else if (type === 'account') {
                 const manualUsd = String(game.account_prices_usd || '').trim();
-                pricesStr = currentCurrency === 'USD' ? (manualUsd ? mzMergeUsd(game.account_prices || '', manualUsd, isUsdAutoPricingEnabled(currentGameId, 'account')) : (isUsdAutoPricingEnabled(currentGameId, 'account') ? convertEgpPriceListToUsd(game.account_prices || '') : '')) : (game.account_prices || '');
+                pricesStr = currentCurrency === 'USD' && mzGameRate(game) > 0 ? convertEgpPriceListToUsd(game.account_prices || '', mzGameRate(game)) : currentCurrency === 'USD' ? (manualUsd ? mzMergeUsd(game.account_prices || '', manualUsd, isUsdAutoPricingEnabled(currentGameId, 'account')) : (isUsdAutoPricingEnabled(currentGameId, 'account') ? convertEgpPriceListToUsd(game.account_prices || '') : '')) : (game.account_prices || '');
                 methodTextForWhatsApp = 'عن طريق شحن الحساب';
             } else if (type.startsWith('custom_')) {
                 const index = parseInt(type.split('_')[1]); const customMethod = game.custom_methods[index];
                 const manualUsd = String(customMethod.prices_usd || '').trim();
-                pricesStr = currentCurrency === 'USD' ? (manualUsd ? mzMergeUsd(customMethod.prices || '', manualUsd, isUsdAutoPricingEnabled(currentGameId, type)) : (isUsdAutoPricingEnabled(currentGameId, type) ? convertEgpPriceListToUsd(customMethod.prices || '') : '')) : (customMethod.prices || '');
+                pricesStr = currentCurrency === 'USD' && mzGameRate(game) > 0 ? convertEgpPriceListToUsd(customMethod.prices || '', mzGameRate(game)) : currentCurrency === 'USD' ? (manualUsd ? mzMergeUsd(customMethod.prices || '', manualUsd, isUsdAutoPricingEnabled(currentGameId, type)) : (isUsdAutoPricingEnabled(currentGameId, type) ? convertEgpPriceListToUsd(customMethod.prices || '') : '')) : (customMethod.prices || '');
                 methodTextForWhatsApp = customMethod.name;
             }
             
@@ -3845,7 +3841,7 @@ globalGames = data || {};
             let settingsText=game.auto_prices||'';
             if(__srv.on&&__srv.cur)settingsText=__srv.cur.prices;
             if(currentCurrency==='USD'){
-                settingsText=mzMergeUsd(settingsText,(__srv.on&&__srv.cur)?__srv.cur.prices_usd:game.auto_prices_usd,game.auto_auto_usd!==false);
+                settingsText=mzMergeUsd(settingsText,(__srv.on&&__srv.cur)?__srv.cur.prices_usd:game.auto_prices_usd,game.auto_auto_usd!==false,mzGameRate(game));
             }
             if(window.mzWsApply)settingsText=window.mzWsApply(settingsText,currentGameId,'auto',currentCurrency); /* أسعار التاجر */
             const packs=autoTopupParsePriceLines(settingsText),content=document.getElementById('pricesContent');
@@ -4269,7 +4265,6 @@ globalGames = data || {};
         }
         async function mzApplyLiveRate(){
             try{
-                if(mzUseAdminRate()){mzApplyAdminRate();return;}
                 if(!window.mzRateWorkerUrl&&!MZ_LIVE_WORKER_URL){try{const u=await mzDbGet('settings/liveRateWorker');if(typeof u==='string'&&/^https:\/\//i.test(u))window.mzRateWorkerUrl=u;}catch(_){}}
                 const base=await mzFetchLiveRate();
                 if(!(base>0))return;
@@ -4282,7 +4277,7 @@ globalGames = data || {};
             }catch(_){}
         }
         function mzStartLiveRate(){
-            try{const c=JSON.parse(localStorage.getItem('mz_live_rate')||'null');if(!mzUseAdminRate()&&c&&c.n>0&&Date.now()-c.t<6*3600e3){walletFxRate=c.n;storeUsdToEgp=c.n;mzFxSource='live';}}catch(_){}
+            try{const c=JSON.parse(localStorage.getItem('mz_live_rate')||'null');if(c&&c.n>0&&Date.now()-c.t<6*3600e3){walletFxRate=c.n;storeUsdToEgp=c.n;mzFxSource='live';}}catch(_){}
             mzApplyLiveRate();
             setInterval(mzApplyLiveRate,MZ_LIVE_REFRESH_MS);
             document.addEventListener('visibilitychange',()=>{if(!document.hidden)mzApplyLiveRate();});
@@ -5613,16 +5608,23 @@ globalGames = data || {};
             const amount=match?Number(match[0]):NaN;
             if(!Number.isFinite(amount)||amount<=0){await walletShowNotice('تعذر تحديد السعر','تعذر تحديد سعر الطلب. تواصل مع الدعم لإتمام الطلب.','warning');return;}
             const currency=/\$|USD/i.test(priceText)?'USD':(/جنيه|EGP|ج\.م|جنيه مصري|ج(?:\s|$)/i.test(priceText)?'EGP':currentCurrency);
-            const rate=Number(walletFxRate)||50,baseUsd=currency==='USD'?amount:amount/rate;
+            const rate=Number(walletFxRate)||50;
+            /* منتج له سعر دولار خاص: المبلغ المخصوم = سعر الجنيه الأصلي للمنتج (وليس السعر × سعر الإيداع) */
+            const gRateP=order.cartItems?0:mzGameRate(mzGameByName(order.gameName));
+            let egp0=null;
+            if(Number.isFinite(Number(order.egpExact))&&Number(order.egpExact)>0)egp0=Math.round(Number(order.egpExact)*100)/100;
+            else if(currency==='USD'&&gRateP>0)egp0=mzUsdToEgp(amount,gRateP);
+            const baseUsd=egp0!=null?egp0/rate:(currency==='USD'?amount:amount/rate);
+            const dispRate=(currency==='USD'&&egp0!=null&&amount>0)?egp0/amount:rate;
             const balanceRef=db.ref(`wallet_users/${walletUser.uid}`),walletSnap=await balanceRef.once('value');
             const oldCoupon=(walletSnap.val()||{}).nextDiscount;
             const couponOption=walletDiscountSettings&&walletDiscountSettings.options&&walletDiscountSettings.options[Number(oldCoupon&&oldCoupon.percent)];
             const couponPercent=walletDiscountSettings.enabled!==false&&walletCouponIsActive(oldCoupon)&&Number(oldCoupon.percent)>=5&&Number(oldCoupon.percent)<=10&&couponOption&&couponOption.enabled!==false&&Number(couponOption.weight)>0?Number(oldCoupon.percent):0;
-            const baseCostEgp=Math.round(baseUsd*rate*100)/100,discountEgp=Math.round(baseCostEgp*couponPercent)/100;
+            const baseCostEgp=egp0!=null?egp0:Math.round(baseUsd*rate*100)/100,discountEgp=Math.round(baseCostEgp*couponPercent)/100;
             const finalCostEgp=Math.max(0,Math.round((baseCostEgp-discountEgp)*100)/100),finalCostUsd=Math.round((finalCostEgp/rate)*10000)/10000;
-            const shownAmount=currentCurrency==='USD'?finalCostUsd:finalCostEgp;
-            const oldCouponLine=couponPercent?`\n\n🎁 تم تطبيق خصمك ${couponPercent}% وتوفير ${(currentCurrency==='USD'?discountEgp/rate:discountEgp).toFixed(2)} ${currentCurrency}.`:'';
-            if(!await walletShowNotice('تأكيد شراء الباقة',`السعر قبل الخصم: ${(currentCurrency==='USD'?baseUsd:baseCostEgp).toFixed(2)} ${currentCurrency}${oldCouponLine}\nالمبلغ النهائي: ${shownAmount.toFixed(2)} ${currentCurrency}\nسيتم خصم المبلغ من محفظتك وإرسال طلب الشحن تلقائياً. هل تريد المتابعة؟`,'warning',true))return;
+            const shownAmount=currentCurrency==='USD'?Math.round(finalCostEgp/dispRate*100)/100:finalCostEgp;
+            const oldCouponLine=couponPercent?`\n\n🎁 تم تطبيق خصمك ${couponPercent}% وتوفير ${(currentCurrency==='USD'?discountEgp/dispRate:discountEgp).toFixed(2)} ${currentCurrency}.`:'';
+            if(!await walletShowNotice('تأكيد شراء الباقة',`السعر قبل الخصم: ${(currentCurrency==='USD'?baseCostEgp/dispRate:baseCostEgp).toFixed(2)} ${currentCurrency}${oldCouponLine}\nالمبلغ النهائي: ${shownAmount.toFixed(2)} ${currentCurrency}\nسيتم خصم المبلغ من محفظتك وإرسال طلب الشحن تلقائياً. هل تريد المتابعة؟`,'warning',true))return;
             const showTopupLoader=!!order.autoTopup;if(showTopupLoader){closeModal('gameModal');walletSetAutoTopupLoading(true);}
             let orderRef=null,code='';
             try{
@@ -5661,7 +5663,7 @@ globalGames = data || {};
                     }
                 }else{
                     const paidPrice=`${shownAmount.toFixed(2)} ${currentCurrency}${couponPercent?` (بعد خصم ${couponPercent}%)`:''}`;
-                    await walletShowNotice(couponPercent?'تم تطبيق الخصم':'تم تأكيد الشراء',`تم خصم ${shownAmount.toFixed(2)} ${currentCurrency} من محفظتك.${couponPercent?` تم توفير ${(currentCurrency==='USD'?discountEgp/rate:discountEgp).toFixed(2)} ${currentCurrency}.`:''}`,'success');
+                    await walletShowNotice(couponPercent?'تم تطبيق الخصم':'تم تأكيد الشراء',`تم خصم ${shownAmount.toFixed(2)} ${currentCurrency} من محفظتك.${couponPercent?` تم توفير ${(currentCurrency==='USD'?discountEgp/dispRate:discountEgp).toFixed(2)} ${currentCurrency}.`:''}`,'success');
                     if(typeof launch==='function')launch(code,paidPrice);
                 }
             }catch(e){
@@ -7289,13 +7291,13 @@ body.light-theme.mz-ws-on #pricesContent::before{color:#92400e;background:linear
     try{
       if(!list||!WS||WS.enabled!==true||!WS.prices)return list;
       var g=WS.prices[gameId]; var m=g&&g[method]; if(!m)return list;
-      var r=rate();
+      var gr=(typeof globalGames!=='undefined'&&globalGames[gameId]&&Number(globalGames[gameId].usd_rate)>0)?Number(globalGames[gameId].usd_rate):0,r=gr||rate();
       return String(list).split(/\r?\n/).map(function(line){
         var eq=line.indexOf('='); if(eq<1)return line;
         var name=line.slice(0,eq).trim(); if(!name)return line;
         var o=m[packKey(name)]; if(!o)return line;
         var val=null;
-        if(cur==='USD'){ if(isNum(o.u)) val=Number(o.u); else if(isNum(o.e)) val=Math.round(Number(o.e)/r*100)/100; }
+        if(cur==='USD'){ if(gr>0&&isNum(o.e)){ val=Math.round(Number(o.e)/gr*100)/100; try{mzUsdBack[val+'@'+gr]=Number(o.e);}catch(_){} } else if(isNum(o.u)) val=Number(o.u); else if(isNum(o.e)) val=Math.round(Number(o.e)/r*100)/100; }
         else { if(isNum(o.e)) val=Number(o.e); }
         if(!(val>0))return line;
         var parts=line.slice(eq+1).split('|');
@@ -7341,7 +7343,7 @@ body.light-theme.mz-ws-on #pricesContent::before{color:#92400e;background:linear
     var sv=autoTopupServersInfo(game),useSv=sv.on&&sv.cur;
     var t=useSv?sv.cur.prices:(game.auto_prices||'');
     if(currentCurrency==='USD'){
-      t=mzMergeUsd(t,useSv?sv.cur.prices_usd:game.auto_prices_usd,game.auto_auto_usd!==false);
+      t=mzMergeUsd(t,useSv?sv.cur.prices_usd:game.auto_prices_usd,game.auto_auto_usd!==false,mzGameRate(game));
     }
     var packs=autoTopupParsePriceLines(window.mzWsApply(t,currentGameId,'auto',currentCurrency));
     var cur=autoTopupSelectedGame._autoParsedPacks;
@@ -7610,11 +7612,17 @@ function parse(t){t=String(t||'');var m=t.replace(/,/g,'').match(/\d+(?:\.\d+)?/
   return {n:m?Number(m[0]):NaN,cur:cur};}
 function num(n){return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});}
 function money(n,cur){return cur==='USD'?num(n)+' USD':num(n)+' جنيه';}
+function egpOf(i){ /* سعر الوحدة بالجنيه: لو منتجها له سعر دولار خاص نستخدمه */
+  if(i.cur!=='USD')return i.n;
+  var g=(typeof mzGameByName==='function')?mzGameByName(i.game):null,gr=g?mzGameRate(g):0;
+  return gr>0?mzUsdToEgp(i.n,gr):i.n*rate();
+}
 function sum(list){ /* يجمع بعملة واحدة؛ لو مختلطة يحوّل لعملة الموقع الحالية */
   var curs={};list.forEach(function(i){curs[i.cur]=1;});
   var keys=Object.keys(curs),target=keys.length===1?keys[0]:((typeof currentCurrency!=='undefined'&&currentCurrency)||'EGP'),r=rate(),t=0;
-  list.forEach(function(i){var v=i.n*i.qty;if(i.cur!==target)v=target==='EGP'?v*r:v/r;t+=v;});
-  return {n:t,cur:target,text:money(t,target)};}
+  var egp=0;
+  list.forEach(function(i){var v=i.n*i.qty;egp+=egpOf(i)*i.qty;if(i.cur!==target)v=target==='EGP'?egpOf(i)*i.qty:v/r;t+=v;});
+  return {n:t,cur:target,text:money(t,target),egp:egp};}
 function qtyOf(list){return list.reduce(function(a,i){return a+i.qty;},0);}
 function $(id){return document.getElementById(id);}
 
@@ -7724,7 +7732,7 @@ function checkout(){
   var act=items.filter(function(i){return !i.saved;});if(!act.length)return;
   var t=sum(act),n=qtyOf(act);
   var lines=act.map(function(i,k){return (k+1)+'. '+i.game+' — '+i.pack+' × '+i.qty+' = '+money(i.n*i.qty,i.cur);});
-  var order={gameName:'سلة مشتريات ('+n+' قطعة)',packName:lines.join('\n'),price:t.text,method:'سلة مشتريات',cartCount:n,
+  var order={gameName:'سلة مشتريات ('+n+' قطعة)',packName:lines.join('\n'),price:t.text,egpExact:t.egp,method:'سلة مشتريات',cartCount:n,
     cartItems:act.map(function(i){return {game:i.game,pack:i.pack,method:i.method,price:i.price,qty:i.qty,lineTotal:money(i.n*i.qty,i.cur)};})};
   var launch=function(code,paid){
     var text='مرحباً، أريد طلب شحن (سلة مشتريات):\n\n'+lines.join('\n')+'\n\n📦 عدد القطع: '+n+'\n💰 الإجمالي: '+(paid||t.text);
@@ -9598,8 +9606,8 @@ function mzSrvPick(slug){
 document.addEventListener('click',function(e){var dd=document.getElementById('mzSrvDd');if(dd&&dd.classList.contains('open')&&!dd.contains(e.target))dd.classList.remove('open');});
 
 /* ===== مساعدات: دمج أسعار الدولار اليدوية + مطابقة سيرفر/منطقة الـ ID (MENA وغيره) ===== */
-function mzMergeUsd(egp,usd,auto){
-  if(typeof mzUsdForce==='function'&&mzUsdForce()&&typeof convertEgpPriceListToUsd==='function')return convertEgpPriceListToUsd(egp);
+function mzMergeUsd(egp,usd,auto,gameRate){
+  if(gameRate>0&&typeof convertEgpPriceListToUsd==='function')return convertEgpPriceListToUsd(egp,gameRate);
   var conv=function(s){return(auto!==false&&typeof convertEgpPriceListToUsd==='function')?convertEgpPriceListToUsd(s):s;};
   var man={},order=[];
   String(usd||'').split(/\r?\n/).forEach(function(l){var i=l.indexOf('=');if(i<1)return;var n=l.slice(0,i).trim(),p=l.slice(i+1).split('|')[0].trim();if(n&&p){man[n]=p;order.push(n);}});
