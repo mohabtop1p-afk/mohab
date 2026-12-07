@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261207030000">
+    <meta name="mohab-build" content="20261207051500">
     <script>
     (function(){
-      var BUILD='20261207030000';
+      var BUILD='20261207051500';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -2064,17 +2064,32 @@ body.light-theme #pricesContent .mz-srv-cur{color:#172033;background:linear-grad
 </style>
 <style id="mz-acc-nick-css">
 .auto-topup-player-state.ok{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
-.mz-pl{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(124,77,255,.10));border:1px solid rgba(16,185,129,.38);animation:mzPlIn .32s ease both}
-.mz-pl-ava{position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.15rem;color:#fff;background:linear-gradient(135deg,#10b981,#06b6d4);box-shadow:0 6px 16px rgba(16,185,129,.35)}
-.mz-pl-ava i{position:absolute;inset-inline-end:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:.58rem;background:#fff;color:#059669;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.mz-pl-ok{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#10b981,#06b6d4)}
-.mz-pl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:start}
-.mz-pl-t small{font-size:.68rem;font-weight:700;opacity:.65}
-.mz-pl-t strong{font-size:1.05rem;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mz-pl-sv{font-style:normal;font-size:.68rem;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(124,77,255,.16);color:#9f7aff;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
-body.light-theme .mz-pl{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(124,77,255,.07));border-color:rgba(16,185,129,.45)}
+.mz-pl{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:14px 14px;border-radius:22px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(135deg,rgba(16,185,129,.20),rgba(99,102,241,.16) 55%,rgba(168,85,247,.14));
+  border:1px solid transparent;background-clip:padding-box;box-shadow:0 10px 30px rgba(16,185,129,.18),inset 0 1px 0 rgba(255,255,255,.12);animation:mzPlIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.mz-pl::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(135deg,#34d399,#6366f1,#a855f7,#34d399);background-size:300% 300%;animation:mzPlBorder 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:-1}
+.mz-pl::after{content:"";position:absolute;top:0;bottom:0;width:60px;inset-inline-start:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:mzPlShine 3.6s ease-in-out .5s infinite;z-index:-1}
+.mz-pl.unv{background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(99,102,241,.12))}
+.mz-pl-ava{position:relative;flex:0 0 58px;width:58px;height:58px;border-radius:20px;display:grid;place-items:center;color:#fff;font-size:1.5rem;font-weight:900;background:linear-gradient(145deg,#10b981,#06b6d4 60%,#6366f1);box-shadow:0 8px 20px rgba(16,185,129,.45),inset 0 2px 0 rgba(255,255,255,.35)}
+.mz-pl-ava b{font-weight:900;line-height:1}
+.mz-pl-ava i{position:absolute;inset-inline-end:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;background:#fff;color:#059669;box-shadow:0 3px 10px rgba(0,0,0,.35);animation:mzPlPop .5s .25s cubic-bezier(.2,1.6,.4,1) both}
+.mz-pl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:start}
+.mz-pl-t small{display:flex;align-items:center;gap:6px;font-size:.7rem;font-weight:800;color:#34d399;letter-spacing:.2px}
+.mz-pl.unv .mz-pl-t small{color:#fbbf24}
+.mz-pl-t strong{font-size:1.2rem;line-height:1.35;font-weight:900;color:var(--text-main);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
+.mz-pl-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.mz-pl-id,.mz-pl-sv{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:.7rem;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.mz-pl-id{background:rgba(255,255,255,.08);color:var(--text-muted,#a5a8c7);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
+.mz-pl-sv{background:rgba(124,77,255,.2);color:#b79bff;border:1px solid rgba(124,77,255,.35)}
+body.light-theme .mz-pl{background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(99,102,241,.10) 55%,rgba(168,85,247,.08));box-shadow:0 10px 26px rgba(16,185,129,.14)}
+body.light-theme .mz-pl-id{background:rgba(15,23,42,.05);border-color:rgba(15,23,42,.1);color:#475569}
 body.light-theme .mz-pl-sv{color:#5b2fe0;background:rgba(124,77,255,.12)}
-@keyframes mzPlIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+body.light-theme .mz-pl-t small{color:#059669}
+@keyframes mzPlIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes mzPlBorder{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+@keyframes mzPlShine{0%,60%{inset-inline-start:-80px}100%{inset-inline-start:115%}}
+@keyframes mzPlPop{from{transform:scale(0)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.mz-pl,.mz-pl::before,.mz-pl::after,.mz-pl-ava i{animation:none}}
 </style>
 <style id="mz-pts-v3-css">
 /* ===== أيقونة النقاط في الشريط العلوي ===== */
@@ -3598,7 +3613,7 @@ globalGames = data || {};
             const optionsList = document.getElementById('modalOptionsList'); let htmlString = ''; let hasAnyOption = false;
             
             if (game.id_available) { hasAnyOption = true; htmlString += `<div class="option-card" onclick="showPrices('id')"><div class="option-icon"><i class="fas fa-id-card"></i></div><div><h4 style="color:#fff; font-size:0.95rem;">شحن عن طريق ID</h4></div></div>`; }
-            if ((game.auto_available === true || game.auto_available === 'true') && game.auto_prices) { hasAnyOption = true; const autoTitle=String(game.auto_title||'شحن تلقائي بالـ ID').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch])); const autoSub=String(game.auto_subtitle||'شحن مباشر وآمن عبر الموقع').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch])); htmlString = `<div class="option-card auto-topup-option mz-auto-card" onclick="openAutoTopupPrices()"><span class="mz-auto-ribbon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2 4.6 13.4a.8.8 0 0 0 .64 1.28H10l-1.1 6.5a.6.6 0 0 0 1.07.46l8.6-11.5a.8.8 0 0 0-.64-1.28H13l1.1-6.4A.6.6 0 0 0 13.2 2Z"/></svg>الأسرع</span><div class="option-icon mz-auto-icon"><span class="mz-auto-ring"></span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2 4.6 13.4a.8.8 0 0 0 .64 1.28H10l-1.1 6.5a.6.6 0 0 0 1.07.46l8.6-11.5a.8.8 0 0 0-.64-1.28H13l1.1-6.4A.6.6 0 0 0 13.2 2Z"/></svg></div><div class="mz-auto-text"><h4 style="color:#fff;font-size:.98rem;">${autoTitle}</h4><small style="display:block;color:var(--text-muted);margin-top:4px">${autoSub}</small><span class="auto-topup-badge"><i class="fas fa-shield-alt"></i> شحن تلقائي</span></div><span class="mz-auto-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></span></div>` + htmlString; }
+            if ((game.auto_available === true || game.auto_available === 'true') && (game.auto_prices || autoTopupServersInfo(game).on)) { hasAnyOption = true; const autoTitle=String(game.auto_title||'شحن تلقائي بالـ ID').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch])); const autoSub=String(game.auto_subtitle||'شحن مباشر وآمن عبر الموقع').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch])); htmlString = `<div class="option-card auto-topup-option mz-auto-card" onclick="openAutoTopupPrices()"><span class="mz-auto-ribbon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2 4.6 13.4a.8.8 0 0 0 .64 1.28H10l-1.1 6.5a.6.6 0 0 0 1.07.46l8.6-11.5a.8.8 0 0 0-.64-1.28H13l1.1-6.4A.6.6 0 0 0 13.2 2Z"/></svg>الأسرع</span><div class="option-icon mz-auto-icon"><span class="mz-auto-ring"></span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2 4.6 13.4a.8.8 0 0 0 .64 1.28H10l-1.1 6.5a.6.6 0 0 0 1.07.46l8.6-11.5a.8.8 0 0 0-.64-1.28H13l1.1-6.4A.6.6 0 0 0 13.2 2Z"/></svg></div><div class="mz-auto-text"><h4 style="color:#fff;font-size:.98rem;">${autoTitle}</h4><small style="display:block;color:var(--text-muted);margin-top:4px">${autoSub}</small><span class="auto-topup-badge"><i class="fas fa-shield-alt"></i> شحن تلقائي</span></div><span class="mz-auto-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></span></div>` + htmlString; }
             if (game.account_available) { hasAnyOption = true; htmlString += `<div class="option-card" onclick="showPrices('account')"><div class="option-icon"><i class="fas fa-user-shield"></i></div><div><h4 style="color:#fff; font-size:0.95rem;">شحن عن طريق الحساب</h4></div></div>`; }
             
             if (game.custom_methods && game.custom_methods.length > 0) {
@@ -3868,14 +3883,15 @@ globalGames = data || {};
         function autoTopupRegionLabel(region){
             const r=String(region||'').trim();if(!r)return '';
             try{const info=autoTopupServersInfo(autoTopupSelectedGame);if(info&&info.on){const k=autoTopupRegionKey(r),hit=info.list.find(s=>!s.main&&(s.slug===r||autoTopupRegionKey(s.slug)===k));if(hit)return hit.name;}}catch(e){}
-            return /^[a-z0-9]+[_-][a-z0-9_-]+$/i.test(r)?'':r;
+            return /^[a-z0-9_-]+$/i.test(r)?'':r;
         }
         function autoTopupAccountStateHtml(id,nick,region,unv){
             nick=String(nick||'').trim();
             const reg=autoTopupRegionLabel(region);
-            if(!nick)return '<div class="mz-pl mz-pl-id"><span class="mz-pl-ok"><i class="fas fa-check"></i></span><span class="mz-pl-t"><small>'+(unv?'تم حفظ الـ ID — يُراجَع عند الشحن':'تم التحقق من الحساب')+'</small><strong dir="ltr">'+autoTopupEscape(id)+'</strong></span>'+(reg?'<em class="mz-pl-sv">'+autoTopupEscape(reg)+'</em>':'')+'</div>';
-            const ch=Array.from(nick)[0]||'?';
-            return '<div class="mz-pl"><span class="mz-pl-ava" aria-hidden="true">'+autoTopupEscape(ch.toUpperCase())+'<i class="fas fa-check"></i></span><span class="mz-pl-t"><small>اسم اللاعب</small><strong dir="auto">'+autoTopupEscape(nick)+'</strong></span>'+(reg?'<em class="mz-pl-sv">'+autoTopupEscape(reg)+'</em>':'')+'</div>';
+            const tag=unv?'<i class="fas fa-circle-info"></i> تم حفظ الـ ID — يُراجَع عند الشحن':'<i class="fas fa-shield-halved"></i> حساب مؤكد';
+            const meta='<div class="mz-pl-meta"><span class="mz-pl-id" dir="ltr"><i class="fas fa-fingerprint"></i> '+autoTopupEscape(id)+'</span>'+(reg?'<em class="mz-pl-sv"><i class="fas fa-earth-africa"></i> '+autoTopupEscape(reg)+'</em>':'')+'</div>';
+            const ch=nick?(Array.from(nick)[0]||'?').toUpperCase():'<i class="fas fa-user"></i>';
+            return '<div class="mz-pl'+(unv?' unv':'')+'"><span class="mz-pl-ava" aria-hidden="true"><b>'+(nick?autoTopupEscape(ch):ch)+'</b><i class="fas fa-check"></i></span><span class="mz-pl-t"><small>'+tag+'</small>'+(nick?'<strong dir="auto">'+autoTopupEscape(nick)+'</strong>':'<strong dir="ltr">'+autoTopupEscape(id)+'</strong>')+(nick?meta:(reg?'<div class="mz-pl-meta"><em class="mz-pl-sv"><i class="fas fa-earth-africa"></i> '+autoTopupEscape(reg)+'</em></div>':''))+'</span></div>';
         }
         /* يلتقط اسم اللاعب من أي صيغة يرجعها المزود/الـ Worker */
         function autoTopupPickNick(d){
@@ -3917,17 +3933,27 @@ globalGames = data || {};
             const extra=Array.isArray(cfg&&cfg.verifyGames)?cfg.verifyGames.map(sq):[];
             return code&&extra.indexOf(code)>-1?code:'';
         }
+        const autoTopupCheckCache=new Map();let autoTopupCfgCache={t:0,v:null};
         async function autoTopupCheckPlayerRemote(game,playerId){
+            const ck=String(game&&game.id||currentGameId||'')+'|'+String(game&&game._srv&&game._srv.slug||'')+'|'+String(playerId);
+            const hit=autoTopupCheckCache.get(ck);
+            if(hit&&Date.now()-hit.t<600000)return hit.v;
+            const r=await autoTopupCheckPlayerRemote0(game,playerId);
+            if(r&&(r.valid===true||r.valid===false))autoTopupCheckCache.set(ck,{t:Date.now(),v:r});
+            if(autoTopupCheckCache.size>200)autoTopupCheckCache.clear();
+            return r;
+        }
+        async function autoTopupCheckPlayerRemote0(game,playerId){
             /* skipped = التحقق معطّل عمداً من لوحة التحكم | unavailable = التحقق مطلوب لكنه تعذّر (نرفض بدل ما نقبل ID غير مؤكد) */
             try{
                 const user=firebase.auth().currentUser;if(!user)return{valid:null,unavailable:true};
-                const cfg=mzSnap(await mzDbGet('settings/autoTopupApi')).val()||{};
+                let cfg;if(autoTopupCfgCache.v&&Date.now()-autoTopupCfgCache.t<300000)cfg=autoTopupCfgCache.v;else{cfg=mzSnap(await mzDbGet('settings/autoTopupApi')).val()||{};autoTopupCfgCache={t:Date.now(),v:cfg};}
                 if(cfg.enabled===false||cfg.verifyEnabled===false||!/^https:\/\//i.test(String(cfg.workerUrl||'')))return{valid:null,skipped:true};
                 const gameCode=autoTopupVerifyCode(game,cfg);
                 const providerKey=autoTopupProviderKey(game);
                 if(!gameCode&&!providerKey)return{valid:null,skipped:true};
                 const idToken=await user.getIdToken();
-                const res=await walletFetchWithTimeout(cfg.workerUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action:'check_player',provider_game:String(game&&game.auto_pslug||''),game_code:gameCode,game_name:String(game&&game.name||''),player_id:String(playerId),product_key:providerKey,server:String(game&&game._srv&&game._srv.slug||'')}),cache:'no-store'},20000);
+                const res=await walletFetchWithTimeout(cfg.workerUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action:'check_player',provider_game:String(game&&game.auto_pslug||''),game_code:gameCode,game_name:String(game&&game.name||''),player_id:String(playerId),product_key:providerKey,server:String(game&&game._srv&&game._srv.slug||'')}),cache:'no-store'},12000);
                 const d=await res.json().catch(()=>null);
                 if(!d||typeof d!=='object')return{valid:null,unavailable:true};
                 if(d.status===true||d.success===true||d.valid===true||d.valid==='valid')return{valid:true,nickname:autoTopupPickNick(d),region:String(d.region||autoTopupPickRegion(d)||''),regionName:String(d.region_name||'')};
