@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261207013000">
+    <meta name="mohab-build" content="20261207030000">
     <script>
     (function(){
-      var BUILD='20261207013000';
+      var BUILD='20261207030000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -3975,10 +3975,10 @@ globalGames = data || {};
                     state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-circle-xmark"></i> '+autoTopupEscape(chk.message||'الـ ID غير صحيح، تأكد منه وحاول مرة أخرى.');
                     input?.focus();return;
                 }
-                if(chk.valid!==true&&!chk.skipped){
+                if(chk.valid!==true&&(!chk.skipped||(chk.unsupported&&game.auto_allow_unverified!==true))){
                     /* حماية: لا نسجّل أي ID لم يتأكد المزود منه */
                     autoTopupVerifiedPlayer=null;autoTopupSetLoginUi(false);
-                    state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-triangle-exclamation"></i> تعذّر التحقق من الـ ID الآن، لذلك لم يتم حفظه. حاول مرة أخرى بعد لحظات.';
+                    state.className='auto-topup-player-state bad';state.innerHTML='<i class="fas fa-triangle-exclamation"></i> '+(chk.unsupported?'التحقق من الـ ID غير متاح لهذه اللعبة حالياً، لذلك لم يتم حفظه. تواصل مع الدعم.':'تعذّر التحقق من الـ ID الآن، لذلك لم يتم حفظه. حاول مرة أخرى بعد لحظات.');
                     input?.focus();return;
                 }
                 const nick=chk.valid===true?String(chk.nickname||''):'',reg=chk.valid===true?String(chk.region||''):'',isOk=chk.valid===true||chk.skipped===true;
@@ -4051,7 +4051,7 @@ globalGames = data || {};
                     if(stG){stG.className='auto-topup-player-state bad';stG.textContent='تم إلغاء العملية: الـ ID غير صالح لهذا السيرفر.';}
                     await walletShowNotice('لا يمكن الشحن',fin.wrongRegion?('هذا الـ ID تابع لسيرفر «'+(fin.regionName||fin.region||'آخر')+'» وليس للسيرفر المختار. غيّر السيرفر أو استخدم ID صحيح.'):(fin.message||'الـ ID غير موجود في اللعبة.'),'warning');return;
                 }
-                if(fin.valid!==true&&!fin.skipped){if(stG){stG.className='auto-topup-player-state bad';stG.textContent='تعذّر التحقق من الـ ID الآن، لم يتم الشحن. حاول بعد قليل.';}await walletShowNotice('تعذّر التحقق','لم نستطع التأكد من الـ ID حالياً، ولحمايتك لم يتم إرسال الطلب. حاول بعد لحظات.','warning');return;}
+                if(fin.valid!==true&&(!fin.skipped||(fin.unsupported&&game.auto_allow_unverified!==true))){if(stG){stG.className='auto-topup-player-state bad';stG.textContent='تعذّر التحقق من الـ ID الآن، لم يتم الشحن. حاول بعد قليل.';}await walletShowNotice('تعذّر التحقق','لم نستطع التأكد من الـ ID حالياً، ولحمايتك لم يتم إرسال الطلب. حاول بعد لحظات.','warning');return;}
                 if(stG){stG.className='auto-topup-player-state ok';stG.innerHTML=autoTopupAccountStateHtml(player.playerId,player.nickname,player.region);}
             }
             const order={gameName:game.name,packName:pack.name,price:pack.price,method:'شحن تلقائي بالـ ID',
