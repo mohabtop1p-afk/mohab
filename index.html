@@ -2813,7 +2813,25 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#4a24c4!imp
         let currentCurrency = 'EGP';
         let usdPricingSettings = { applyToAll:false, selectedGames:{} };
         let storeUsdToEgp = 50;
+        /* ===== نظام الدولار العام: سعر واحد يحدده الأدمن يتحوّل منه كل الأسعار بالجنيه (عدا السوشيال) ===== */
+        let mzAdminUsdRate = 0, mzUsdGlobal = null;
+        function mzUsdForce(){ return !mzUsdGlobal || mzUsdGlobal.force !== false; }
+        function mzUseAdminRate(){ return mzUsdForce() && mzAdminUsdRate > 0; }
+        function mzPriceRate(){ return mzUseAdminRate() ? mzAdminUsdRate : Number(storeUsdToEgp); }
+        function mzApplyAdminRate(){
+            if(!mzUseAdminRate()) return;
+            /* نثبّت سعر الصرف على سعر الأدمن حتى يكون سعر العرض = سعر الخصم من المحفظة */
+            try{ walletFxRate = mzAdminUsdRate; storeUsdToEgp = mzAdminUsdRate; mzFxSource = 'store'; }catch(_){}
+            try{ walletDisplayBalance(); }catch(_){}
+            try{ walletUpdateDepositCurrency(); }catch(_){}
+        }
+        function mzRefreshUsdViews(){
+            try{
+                if(currentCurrency === 'USD' && currentGameId && currentPriceType && document.getElementById('stepPrices')?.classList.contains('active')) showPrices(currentPriceType, true);
+            }catch(_){}
+        }
         function isUsdAutoPricingEnabled(gameId, listType) {
+            if (mzUsdForce()) return true;
             const game = globalGames[gameId] || {};
             const field = listType === 'id' ? 'id_auto_usd' : (listType === 'account' ? 'account_auto_usd' : '');
             if (field && typeof game[field] === 'boolean') return game[field];
@@ -2826,7 +2844,7 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#4a24c4!imp
             return !!(usdPricingSettings && (usdPricingSettings.applyToAll === true || (usdPricingSettings.selectedGames && usdPricingSettings.selectedGames[gameId] === true)));
         }
         function convertEgpPriceListToUsd(priceList) {
-            const rate = Number(storeUsdToEgp);
+            const rate = Number(mzPriceRate());
             if (!Number.isFinite(rate) || rate <= 0 || !priceList) return priceList || '';
             const toLatin = value => String(value).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
             return String(priceList).split(/\r?\n/).map(line => {
@@ -2840,11 +2858,14 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#4a24c4!imp
                 const converted = toLatin(right).replace(/([0-9][0-9,]*(?:\.[0-9]+)?)(?=\s*(?:جنيه مصري|جنيه|ج\.م|EGP|ج)?(?:\s|$|بدل))/gi, (token) => {
                     const value = Number(token.replace(/,/g, ''));
                     if (!Number.isFinite(value)) return token;
-                    return (Math.round((value / rate) * 100) / 100).toLocaleString('en-US', {maximumFractionDigits:2}) + ' $';
+                    const prec = /open\s*=\s*(?:1|true|yes)/i.test(tail) ? 10000 : 100; /* الكمية المفتوحة: دقة أعلى حتى لا يضيع سعر الوحدة الصغير */
+                    return (Math.round((value / rate) * prec) / prec).toLocaleString('en-US', {maximumFractionDigits: prec === 10000 ? 4 : 2}) + ' USD';
                 }).replace(/جنيه مصري|جنيه|ج\.م|EGP|ج(?=\s|$)/gi, '');
                 return left + '= ' + converted.replace(/\s+/g, ' ').trim() + (tail ? ' ' + tail : '');
             }).join('\n');
         }
+        db.ref('settings/usdGlobal').on('value', snap => { mzUsdGlobal = snap.val() || null; mzApplyAdminRate(); mzRefreshUsdViews(); }, err => console.error('USD global:', err));
+        db.ref('wallet_settings/usdToEgp').on('value', snap => { const n = Number(snap.val()); mzAdminUsdRate = (Number.isFinite(n) && n > 0) ? n : 0; mzApplyAdminRate(); mzRefreshUsdViews(); }, err => console.error('USD rate:', err));
         db.ref('settings/usdPricing').on('value', snap => {
             usdPricingSettings = snap.val() || { applyToAll:false, selectedGames:{} };
             if (currentCurrency === 'USD' && currentGameId && currentPriceType && document.getElementById('stepPrices')?.classList.contains('active')) showPrices(currentPriceType, true);
@@ -4105,7 +4126,7 @@ globalGames = data || {};
         function autoTopupOpenFormat(total,priceText){
             const cur=/\$|USD/i.test(priceText)?'USD':(/جنيه|EGP|ج\.م|ج(?:\s|$)/i.test(priceText)?'EGP':(typeof currentCurrency!=='undefined'?currentCurrency:'EGP'));
             const s=Number(total).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
-            return {cur,text:cur==='USD'?s+' $':s+' جنيه'};
+            return {cur,text:cur==='USD'?s+' USD':s+' جنيه'};
         }
         function autoTopupAskQuantity(pack,game){
             return new Promise(resolve=>{
@@ -4161,8 +4182,8 @@ globalGames = data || {};
                         const bal=f.cur==='USD'?(typeof walletBalanceUsd!=='undefined'?Number(walletBalanceUsd):NaN):(typeof walletBalanceEgp!=='undefined'?Number(walletBalanceEgp):NaN);
                         if(Number.isFinite(bal)){
                             const need=f.cur==='USD'?total:total;
-                            if(bal+0.0000001<need){balEl.classList.add('low');balEl.innerHTML='<i class="fas fa-triangle-exclamation"></i> رصيد محفظتك الحالي '+esc(fmt(bal))+(f.cur==='USD'?' $':' جنيه')+' ولا يكفي لهذه الكمية';}
-                            else{balEl.innerHTML='<i class="fas fa-wallet"></i> رصيد محفظتك '+esc(fmt(bal))+(f.cur==='USD'?' $':' جنيه');}
+                            if(bal+0.0000001<need){balEl.classList.add('low');balEl.innerHTML='<i class="fas fa-triangle-exclamation"></i> رصيد محفظتك الحالي '+esc(fmt(bal))+(f.cur==='USD'?' USD':' جنيه')+' ولا يكفي لهذه الكمية';}
+                            else{balEl.innerHTML='<i class="fas fa-wallet"></i> رصيد محفظتك '+esc(fmt(bal))+(f.cur==='USD'?' USD':' جنيه');}
                         }
                     }else{qtyEl.textContent='—';totEl.textContent='—';}
                 };
@@ -4248,6 +4269,7 @@ globalGames = data || {};
         }
         async function mzApplyLiveRate(){
             try{
+                if(mzUseAdminRate()){mzApplyAdminRate();return;}
                 if(!window.mzRateWorkerUrl&&!MZ_LIVE_WORKER_URL){try{const u=await mzDbGet('settings/liveRateWorker');if(typeof u==='string'&&/^https:\/\//i.test(u))window.mzRateWorkerUrl=u;}catch(_){}}
                 const base=await mzFetchLiveRate();
                 if(!(base>0))return;
@@ -4260,7 +4282,7 @@ globalGames = data || {};
             }catch(_){}
         }
         function mzStartLiveRate(){
-            try{const c=JSON.parse(localStorage.getItem('mz_live_rate')||'null');if(c&&c.n>0&&Date.now()-c.t<6*3600e3){walletFxRate=c.n;storeUsdToEgp=c.n;mzFxSource='live';}}catch(_){}
+            try{const c=JSON.parse(localStorage.getItem('mz_live_rate')||'null');if(!mzUseAdminRate()&&c&&c.n>0&&Date.now()-c.t<6*3600e3){walletFxRate=c.n;storeUsdToEgp=c.n;mzFxSource='live';}}catch(_){}
             mzApplyLiveRate();
             setInterval(mzApplyLiveRate,MZ_LIVE_REFRESH_MS);
             document.addEventListener('visibilitychange',()=>{if(!document.hidden)mzApplyLiveRate();});
@@ -7279,7 +7301,7 @@ body.light-theme.mz-ws-on #pricesContent::before{color:#92400e;background:linear
         var parts=line.slice(eq+1).split('|');
         var base=toLatin(parts[0].split('بدل')[0].trim());
         var mt=base.match(NUM), f=fmt(val);
-        parts[0]=' '+(mt?base.replace(mt[0],f):(f+(cur==='USD'?' $':' جنيه')))+' ';
+        parts[0]=' '+(mt?base.replace(mt[0],f):(f+(cur==='USD'?' USD':' جنيه')))+' ';
         return line.slice(0,eq)+'='+parts.join('|');
       }).join('\n');
     }catch(e){ console.warn('wholesale apply',e); return list; }
@@ -7587,7 +7609,7 @@ function parse(t){t=String(t||'');var m=t.replace(/,/g,'').match(/\d+(?:\.\d+)?/
   var cur=/\$|USD/i.test(t)?'USD':(/جنيه|EGP|ج\.م|ج(?:\s|$)/i.test(t)?'EGP':(typeof currentCurrency!=='undefined'?currentCurrency:'EGP'));
   return {n:m?Number(m[0]):NaN,cur:cur};}
 function num(n){return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});}
-function money(n,cur){return cur==='USD'?num(n)+' $':num(n)+' جنيه';}
+function money(n,cur){return cur==='USD'?num(n)+' USD':num(n)+' جنيه';}
 function sum(list){ /* يجمع بعملة واحدة؛ لو مختلطة يحوّل لعملة الموقع الحالية */
   var curs={};list.forEach(function(i){curs[i.cur]=1;});
   var keys=Object.keys(curs),target=keys.length===1?keys[0]:((typeof currentCurrency!=='undefined'&&currentCurrency)||'EGP'),r=rate(),t=0;
@@ -9577,6 +9599,7 @@ document.addEventListener('click',function(e){var dd=document.getElementById('mz
 
 /* ===== مساعدات: دمج أسعار الدولار اليدوية + مطابقة سيرفر/منطقة الـ ID (MENA وغيره) ===== */
 function mzMergeUsd(egp,usd,auto){
+  if(typeof mzUsdForce==='function'&&mzUsdForce()&&typeof convertEgpPriceListToUsd==='function')return convertEgpPriceListToUsd(egp);
   var conv=function(s){return(auto!==false&&typeof convertEgpPriceListToUsd==='function')?convertEgpPriceListToUsd(s):s;};
   var man={},order=[];
   String(usd||'').split(/\r?\n/).forEach(function(l){var i=l.indexOf('=');if(i<1)return;var n=l.slice(0,i).trim(),p=l.slice(i+1).split('|')[0].trim();if(n&&p){man[n]=p;order.push(n);}});
