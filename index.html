@@ -9424,6 +9424,134 @@ body.light-theme .v5-toast{color:#1b1540}
   var TX_DEF={"brand": "MOHAB STORE", "siteName": "موقع مهاب ستور", "tagline": "أفضل الأسعار  •  شحن سريع وآمن  •  ثقة وأمان", "titlePrefix": "قائمة أسعار ", "discount": "خصم", "thanks": "شكرًا لثقتكم في موقع مهاب ستور", "datePrefix": "تاريخ القائمة: ", "autoMethod": "شحن تلقائي بالـ ID"};
   function getTX(){var o=window.mzPriceImgText||{},r={};Object.keys(TX_DEF).forEach(function(k){var v=o[k];r[k]=(typeof v==='string'&&v.trim()!=='')?v:TX_DEF[k];});return r;}
   try{db.ref('settings/priceImageText').on('value',function(s){window.mzPriceImgText=s.val()||{};});}catch(_){}
+  /* ============ تخطيط عريض (بحجم صورة يوتيوب المصغرة 16:9) للقوائم كثيرة الأسعار ============
+     يُستخدم فقط لما عدد الأسعار يزيد عن MANY_ITEMS، وغير كده الصورة بتتولّد بنفس الشكل القديم تمامًا. */
+  var MANY_ITEMS=12;
+  function drawWide(items,imgs,gameImg,info,TX,P,light){
+    var W=1920,BASE_H=1080,PAD=48,GAP=18,HEADH=176,FOOTH=92;
+    var n=items.length,best=null,extra=0;
+    var zoneOf=function(H){return H-HEADH-30-(FOOTH+28)-24;};
+    /* اختيار عدد الأعمدة الأنسب: أكبر كروت ممكنة داخل إطار 16:9، ولو القائمة ضخمة جدًا بنزوّد الارتفاع بأقل قدر */
+    for(extra=0;extra<=9000;extra+=60){
+      var zone=zoneOf(BASE_H+extra);
+      for(var cols=3;cols<=18;cols++){
+        var cw=(W-PAD*2-(cols-1)*GAP)/cols,rows=Math.ceil(n/cols);
+        var chFit=(zone-(rows-1)*GAP)/rows,ch=Math.min(cw*0.72,chFit,250);
+        if(ch<cw*0.5||ch<70)continue;
+        var score=ch+(ch/cw)*20;
+        if(!best||score>best.score)best={cols:cols,cw:cw,rows:rows,ch:ch,score:score};
+      }
+      if(best)break;
+    }
+    if(!best){var c0=18;best={cols:c0,cw:(W-PAD*2-(c0-1)*GAP)/c0,rows:Math.ceil(n/c0),ch:90};extra=9000;}
+    var H=BASE_H+extra,cols2=best.cols,CW=best.cw,CH=best.ch,rows2=best.rows;
+    var fy=H-FOOTH-28,zoneTop=HEADH+30,zoneH=fy-24-zoneTop;
+    var gh=rows2*CH+(rows2-1)*GAP,top=zoneTop+Math.max(0,(zoneH-gh)/2);
+
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var ctx=cv.getContext('2d');ctx.direction='rtl';ctx.textBaseline='alphabetic';
+
+    /* الخلفية */
+    var bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,P.bg1);bg.addColorStop(1,P.bg2);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    var g1=ctx.createRadialGradient(W*.85,HEADH+120,0,W*.85,HEADH+120,820);g1.addColorStop(0,P.glow);g1.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+    var g2=ctx.createRadialGradient(W*.08,H*.7,0,W*.08,H*.7,780);g2.addColorStop(0,light?'rgba(47,123,255,.12)':'rgba(79,139,255,.16)');g2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+
+    /* الهيدر المدمج */
+    var hg=ctx.createLinearGradient(0,0,W,HEADH);hg.addColorStop(0,'#7b4dff');hg.addColorStop(.55,'#5b2fe0');hg.addColorStop(1,'#2f7bff');
+    ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,HEADH-26);ctx.quadraticCurveTo(W/2,HEADH+26,0,HEADH-26);ctx.closePath();ctx.fill();
+    ctx.save();ctx.globalAlpha=.15;ctx.fillStyle='#fff';
+    [[260,40,120],[960,10,80],[1500,120,130],[1840,20,60]].forEach(function(c){ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,Math.PI*2);ctx.fill();});
+    ctx.restore();
+    var textRight=W-PAD,leftLimit=PAD+620;
+    if(gameImg){
+      var gs=112,gx=W-PAD-gs,gy=(HEADH-26-gs)/2+4;
+      ctx.save();ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;rr(ctx,gx-8,gy-8,gs+16,gs+16,32);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+      ctx.save();rr(ctx,gx,gy,gs,gs,26);ctx.clip();
+      var sc=Math.min(gs/gameImg.width,gs/gameImg.height),dw=gameImg.width*sc,dh=gameImg.height*sc;
+      ctx.drawImage(gameImg,gx+(gs-dw)/2,gy+(gs-dh)/2,dw,dh);ctx.restore();
+      textRight=gx-30;
+    }
+    var title=TX.titlePrefix+(info.name||''),hasM=!!info.method;
+    ctx.textAlign='right';ctx.fillStyle='#fff';
+    var tpx=fit(ctx,title,textRight-leftLimit,58,'800',30);ctx.font='800 '+tpx+'px '+FONT;
+    ctx.fillText(title,textRight,hasM?78:96);
+    if(hasM){
+      var mpx=fit(ctx,info.method,textRight-leftLimit,30,'500',18);ctx.font='500 '+mpx+'px '+FONT;
+      ctx.globalAlpha=.92;ctx.fillText(info.method,textRight,124);ctx.globalAlpha=1;
+    }
+    ctx.textAlign='left';
+    ctx.font='700 22px '+FONT;if('letterSpacing' in ctx)ctx.letterSpacing='6px';
+    ctx.globalAlpha=.9;ctx.fillText(TX.brand,PAD,56);ctx.globalAlpha=1;if('letterSpacing' in ctx)ctx.letterSpacing='0px';
+    var spx=fit(ctx,TX.siteName,560,50,'800',28);ctx.font='800 '+spx+'px '+FONT;ctx.fillText(TX.siteName,PAD,56+spx+4);
+    var gpx=fit(ctx,TX.tagline,560,22,'500',14);ctx.font='500 '+gpx+'px '+FONT;ctx.globalAlpha=.9;ctx.fillText(TX.tagline,PAD,56+spx+4+gpx+14);ctx.globalAlpha=1;
+
+    /* الكروت المدمجة: الاسم والسعر ظاهرين بوضوح جنب بعض في شاشة واحدة */
+    items.forEach(function(it,i){
+      var row=Math.floor(i/cols2),col=i%cols2,m=Math.min(cols2,n-row*cols2);
+      var rowW=m*CW+(m-1)*GAP,left=(W-rowW)/2;
+      var x=left+(m-1-col)*(CW+GAP),y=top+row*(CH+GAP);
+      var R=CH*0.16,p=CH*0.09;
+      ctx.save();ctx.shadowColor=P.shadow;ctx.shadowBlur=18;ctx.shadowOffsetY=6;
+      rr(ctx,x,y,CW,CH,R);var bgr=ctx.createLinearGradient(x,y,x+CW,y+CH);bgr.addColorStop(0,P.b1);bgr.addColorStop(.5,light?'#c9b6ff':'rgba(255,255,255,.06)');bgr.addColorStop(1,P.b2);
+      ctx.fillStyle=bgr;ctx.fill();ctx.restore();
+      rr(ctx,x+2.5,y+2.5,CW-5,CH-5,R-2);ctx.fillStyle=P.card;ctx.fill();
+      ctx.save();rr(ctx,x+2.5,y+2.5,CW-5,CH-5,R-2);ctx.clip();
+      var rg=ctx.createRadialGradient(x+CW/2,y-10,0,x+CW/2,y-10,CW*.8);rg.addColorStop(0,P.glow);rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(x,y,CW,CH);ctx.restore();
+
+      var cx=x+CW/2,pillH=CH*0.30,pillY=y+CH-p*0.9-pillH;
+      var areaTop=y+p*0.8,areaBottom=pillY-(it.old?CH*0.17:CH*0.05);
+      var img=imgs[i];
+      if(img){
+        var s=CH*0.24,sc2=Math.min(s/img.width,s/img.height),w2=img.width*sc2,h2=img.height*sc2;
+        ctx.drawImage(img,cx-w2/2,areaTop+(s-h2)/2,w2,h2);areaTop+=s+CH*0.02;
+      }
+      /* الاسم */
+      var qtyPx=CH*0.2,typePx=CH*0.135,maxW=CW-p*2-4,gapTxt=CH*0.05,wq=0,wt=0;
+      if(it.qty){ctx.font='800 '+qtyPx+'px '+FONT;wq=ctx.measureText(it.qty).width;}
+      if(it.type){ctx.font='500 '+typePx+'px '+FONT;wt=ctx.measureText(it.type).width;}
+      var total=wq+wt+((wq&&wt)?gapTxt:0);
+      if(!it.qty&&it.type){
+        var np=fit(ctx,it.type,maxW,Math.floor(CH*0.19),'800',12);ctx.font='800 '+np+'px '+FONT;ctx.fillStyle=P.text;ctx.textAlign='center';
+        ctx.fillText(it.type,cx,areaTop+(areaBottom-areaTop)/2+np*.35);
+      }else{
+        var k=total>maxW?maxW/total:1,qp=Math.floor(qtyPx*k),tp=Math.floor(typePx*k);
+        ctx.font='800 '+qp+'px '+FONT;wq=ctx.measureText(it.qty).width;
+        ctx.font='500 '+tp+'px '+FONT;wt=it.type?ctx.measureText(it.type).width:0;
+        var tot=wq+wt+((wq&&wt)?gapTxt:0),right=cx+tot/2,base=areaTop+(areaBottom-areaTop)/2+qp*.35;
+        ctx.textAlign='left';
+        ctx.font='800 '+qp+'px '+FONT;ctx.fillStyle=P.text;ctx.fillText(it.qty,right-wq,base);
+        if(it.type){ctx.font='500 '+tp+'px '+FONT;ctx.fillStyle=P.muted;ctx.fillText(it.type,right-wq-(wq?gapTxt:0)-wt,base);}
+      }
+      /* السعر القديم + خصم */
+      if(it.old){
+        var op=Math.max(11,Math.floor(CH*0.105)),bp=Math.max(10,Math.floor(CH*0.082));
+        ctx.textAlign='left';ctx.font='500 '+op+'px '+FONT;var wo=ctx.measureText(it.old).width;
+        var bw=0,badge=TX.discount;
+        if(it.hasDisc){ctx.font='700 '+bp+'px '+FONT;bw=ctx.measureText(badge).width+bp*1.2;}
+        var gp2=it.hasDisc?bp*.5:0,tot2=wo+bw+gp2,sx=cx-tot2/2,by=pillY-CH*0.05;
+        ctx.font='500 '+op+'px '+FONT;ctx.fillStyle=P.oldTx;ctx.fillText(it.old,sx+bw+gp2,by);
+        ctx.strokeStyle=P.oldTx;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx+bw+gp2,by-op*.36);ctx.lineTo(sx+bw+gp2+wo,by-op*.36);ctx.stroke();
+        if(it.hasDisc){var bh=bp*1.6;rr(ctx,sx,by-bh+bp*.35,bw,bh,bh/2);ctx.fillStyle=P.badgeBg;ctx.fill();ctx.font='700 '+bp+'px '+FONT;ctx.fillStyle=P.badgeTx;ctx.textAlign='center';ctx.fillText(badge,sx+bw/2,by-bh/2+bp*.35+bp*.35);}
+      }
+      /* زر السعر */
+      var pw=CW-p*2,px0=x+p;
+      var pg=ctx.createLinearGradient(px0,pillY,px0+pw,pillY+pillH);pg.addColorStop(0,P.pill1);pg.addColorStop(.55,P.pill2);pg.addColorStop(1,P.pill3);
+      ctx.save();ctx.shadowColor='rgba(106,61,240,.4)';ctx.shadowBlur=10;ctx.shadowOffsetY=4;rr(ctx,px0,pillY,pw,pillH,pillH*0.34);ctx.fillStyle=pg;ctx.fill();ctx.restore();
+      var pp=fit(ctx,it.price,pw-CH*0.12,Math.floor(CH*0.19),'800',12);ctx.font='800 '+pp+'px '+FONT;ctx.fillStyle='#fff';ctx.textAlign='center';
+      ctx.fillText(it.price,cx,pillY+pillH/2+pp*.35);
+    });
+
+    /* الفوتر المدمج في سطر واحد */
+    var fg=ctx.createLinearGradient(PAD,fy,W-PAD,fy+FOOTH);fg.addColorStop(0,'#7b4dff');fg.addColorStop(.6,'#5b2fe0');fg.addColorStop(1,'#2f7bff');
+    ctx.save();ctx.shadowColor='rgba(91,47,224,.35)';ctx.shadowBlur=22;ctx.shadowOffsetY=8;rr(ctx,PAD,fy,W-PAD*2,FOOTH,30);ctx.fillStyle=fg;ctx.fill();ctx.restore();
+    var fb=fy+FOOTH/2+11;ctx.fillStyle='#fff';
+    ctx.textAlign='right';ctx.font='800 34px '+FONT;ctx.fillText(TX.thanks,W-PAD-44,fb);
+    var link='';try{link=location.origin.replace(/^https?:\/\//,'');}catch(_){}
+    ctx.textAlign='center';ctx.font='600 26px '+FONT;ctx.globalAlpha=.95;ctx.direction='ltr';ctx.fillText(link||'MOHAB STORE',W/2+120,fb-1);ctx.direction='rtl';ctx.globalAlpha=1;
+    var d='';try{d=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});}catch(_){}
+    if(d){ctx.textAlign='left';ctx.font='500 22px '+FONT;ctx.globalAlpha=.92;ctx.fillText(TX.datePrefix+d,PAD+44,fb-1);ctx.globalAlpha=1;}
+    return cv;
+  }
   async function buildImage(){
     var TX=getTX();
     var items=collectItems();
@@ -9444,6 +9572,7 @@ body.light-theme .v5-toast{color:#1b1540}
     var gameImgEl=document.getElementById('modalGameImg');
     var imgs=await Promise.all(items.map(function(i){return loadImg(i.icon,cache);}));
     var gameImg=await loadImg(gameImgEl&&(gameImgEl.currentSrc||gameImgEl.src),cache);
+    if(items.length>MANY_ITEMS)return drawWide(items,imgs,gameImg,info,TX,P,light); /* قائمة طويلة: صورة عريضة 16:9 */
 
     var W=1080,PAD=54,GAP=26,COLS=2,CW=(W-PAD*2-GAP)/2,CH=304;
     var HEAD=360,TITLE_H=150,TY=HEAD-TITLE_H/2+42;
