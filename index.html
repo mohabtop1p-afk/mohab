@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261214180000">
+    <meta name="mohab-build" content="20261214200000">
     <script>
     (function(){
-      var BUILD='20261214180000';
+      var BUILD='20261214200000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -3674,12 +3674,18 @@ globalGames = data || {};
         function mzPromoMoney(g,v,cur){const n=mzNum(v);if(!n)return '';if(cur!=='USD')return n.toLocaleString('en-US')+' EGP';const r=mzGameRate(g)||Number(storeUsdToEgp);return r>0?(Math.round(n/r*100)/100).toLocaleString('en-US')+' USD':'';}
         const MZ_PICONS=[[/مشاهد|view/i,'fa-eye','👁'],[/لايك|إعجاب|اعجاب|like/i,'fa-heart','❤️'],[/متابع|follow/i,'fa-user-plus','👥'],[/[اإ]كسبلور|explore/i,'fa-compass','🧭'],[/تعليق|كومنت/i,'fa-comment','💬'],[/مشارك|شير|share/i,'fa-share','🔁'],[/مبيع|طلب|sale/i,'fa-bag-shopping','🛒']];
         function mzPIcon(t){return MZ_PICONS.find(x=>x[0].test(t))||[0,'fa-star','⭐'];}
+        const MZ_PEMO={'fa-eye':'👁','fa-heart':'❤️','fa-user-plus':'👥','fa-compass':'🧭','fa-comment':'💬','fa-share':'🔁','fa-bag-shopping':'🛒','fa-star':'⭐','fa-fire':'🔥','fa-bolt':'⚡','fa-rocket':'🚀','fa-chart-line':'📈','fa-bullseye':'🎯','fa-location-dot':'📍','fa-bookmark':'🔖','fa-play':'▶️','fa-gem':'💎','fa-crown':'👑','fa-gift':'🎁','fa-shield-halved':'🛡️','fa-clock':'⏱','fa-circle-check':'✅','fa-tiktok':'🎵','fa-instagram':'📸','fa-facebook':'👍','fa-youtube':'📺'};
+        function mzFeat(line){const m=String(line).match(/^(fa-[a-z-]+)::(.*)$/),t=m?m[2]:String(line),ic=m?m[1]:mzPIcon(t)[1];return {t:t,ic:ic,cls:/tiktok|instagram|facebook|youtube/.test(ic)?'fab':'fas',e:MZ_PEMO[ic]||'⭐'};}
+        function mzDays(v){const n=mzNum(v);return !n?'':n===1?'يوم واحد':n===2?'يومين':n+(n<=10?' أيام':' يوم');}
+        function mzRange(p){const f=mzNum(p.exFrom),t=mzNum(p.exTo);return f||t?{v:[f,t].filter(Boolean).map(n=>n.toLocaleString('en-US')),u:p.exUnit||'مشاهدة'}:null;}
+        function mzRangeText(r){return r.v.length>1?'من '+r.v[0]+' إلى '+r.v[1]+' '+r.u:r.v[0]+' '+r.u;}
         function mzRenderPromo(game){
             const c=document.getElementById('pricesContent'),list=mzPromoItems(game);
             c.classList.remove('auto-topup-prices-view');c.classList.add('mz-promo-view');
             c.innerHTML=list.map((p,i)=>{const price=mzPromoMoney(game,p.price,currentCurrency),old=mzNum(p.old)>mzNum(p.price)?mzPromoMoney(game,p.old,currentCurrency):'';
               const box=(t,ic,v)=>mzLines(v).length?`<div class="mzp-note"><b><i class="fas ${ic}"></i> ${t}</b>${mzLines(v).map(x=>`<span>${mzEsc(x)}</span>`).join('')}</div>`:'';
-              return `<div class="mzp-card" onclick="mzAskPromo(${i})"><div class="mzp-head">${p.badge?`<em>${mzEsc(p.badge)}</em>`:''}<h3>${mzEsc(p.name)}</h3></div><div class="mzp-body"><div class="mzp-feats">${mzLines(p.features).map(f=>`<div><i class="fas ${mzPIcon(f)[1]}"></i><span>${mzEsc(f)}</span></div>`).join('')}</div>${box('طريقة الترويج','fa-bullhorn',p.method)}${box('بعد إتمام الطلب','fa-clipboard-list',p.after)}${p.time?`<div class="mzp-time"><i class="fas fa-clock"></i> مدة التنفيذ: ${mzEsc(p.time)}</div>`:''}<div class="mzp-foot">${old?`<div class="mzp-old"><s>${old}</s><span>خصم</span></div>`:''}${price?`<div class="mzp-price">${price}</div>`:''}<button type="button"><i class="fas fa-cart-shopping"></i> شراء الآن</button></div></div></div>`;}).join('')||'<div class="empty-msg">لا توجد باقات حالياً</div>';
+              const r=mzRange(p),more=box('طريقة الترويج','fa-bullhorn',p.method)+box('بعد إتمام الطلب','fa-clipboard-list',p.after)+(p.time?`<div class="mzp-note"><span><i class="fas fa-clock"></i> التنفيذ: ${mzEsc(p.time)}</span></div>`:'');
+              return `<div class="mzp-card" onclick="mzAskPromo(${i})"><div class="mzp-head">${p.badge?`<em>${mzEsc(p.badge)}</em>`:''}<h3>${mzEsc(p.name)}</h3></div><div class="mzp-body"><div class="mzp-feats">${mzLines(p.features).map(mzFeat).map(f=>`<div><i class="${f.cls} ${f.ic}"></i><span>${mzEsc(f.t)}</span></div>`).join('')}</div>${r?`<div class="mzp-range"><small><i class="fas fa-chart-line"></i> المقترح يوصلك</small><p>${r.v.length>1?`<span>من</span><b>${r.v[0]}</b><span>إلى</span><b>${r.v[1]}</b>`:`<b>${r.v[0]}</b>`}<span>${mzEsc(r.u)}</span></p><u></u></div>`:''}${mzNum(p.days)?`<div class="mzp-days"><i class="fas fa-calendar-check"></i> الإعلان ساري ${mzDays(p.days)}</div>`:''}${more?`<details onclick="event.stopPropagation()"><summary>تفاصيل أكثر</summary>${more}</details>`:''}<div class="mzp-foot">${old?`<div class="mzp-old"><s>${old}</s><span>خصم</span></div>`:''}${price?`<div class="mzp-price">${price}</div>`:''}${p.stamp?`<div class="mzp-stamp"><i class="fas fa-circle-check"></i> ${mzEsc(p.stamp)}</div>`:''}<button type="button"><i class="fas fa-cart-shopping"></i> شراء الآن</button></div></div></div>`;}).join('')||'<div class="empty-msg">لا توجد باقات حالياً</div>';
             const h=document.querySelector('#stepPrices .prices-top-bar span');if(h)h.textContent='الباقات';
             const s=document.querySelector('#stepPrices .prices-share-btn');if(s)s.style.visibility='visible';
             const d=document.querySelector('#stepPrices .mz-dl-btn');if(d)d.classList.remove('mz-dl-on');
@@ -3688,7 +3694,7 @@ globalGames = data || {};
         function mzAskPromo(i){
             const g=globalGames[currentGameId],p=mzPromoItems(g)[i];if(!p)return;
             const list=(v,m)=>mzLines(v).map(x=>m+' '+x).join('\n');
-            const text=['مرحباً، أريد طلب باقة ترويج:','🎮 المنتج: '+g.name,'📦 الباقة: '+p.name,list(p.features,'✅'),'💰 السعر: '+(mzPromoMoney(g,p.price,currentCurrency)||p.price||'-'),p.method?'📣 طريقة الترويج:\n'+list(p.method,'-'):'',p.after?'📝 المطلوب بعد الطلب:\n'+list(p.after,'-'):'',p.time?'⏱ مدة التنفيذ: '+p.time:''].filter(Boolean).join('\n');
+            const text=['مرحباً، أريد طلب باقة ترويج:','🎮 المنتج: '+g.name,'📦 الباقة: '+p.name,mzLines(p.features).map(x=>'✅ '+mzFeat(x).t).join('\n'),mzRange(p)?'📈 المقترح: '+mzRangeText(mzRange(p)):'',mzNum(p.days)?'📅 مدة الإعلان: '+mzDays(p.days):'',p.stamp?'✔️ '+p.stamp:'','💰 السعر: '+(mzPromoMoney(g,p.price,currentCurrency)||p.price||'-'),p.method?'📣 طريقة الترويج:\n'+list(p.method,'-'):'',p.after?'📝 المطلوب بعد الطلب:\n'+list(p.after,'-'):'',p.time?'⏱ مدة التنفيذ: '+p.time:''].filter(Boolean).join('\n');
             window.location.href=`https://wa.me/201125808758?text=${encodeURIComponent(text)}`;
         }
         function showPrices(type, fromRoute = false) {
@@ -9260,6 +9266,27 @@ body #pricesContent .mzp-card:active{transform:scale(.98)}
 .mzp-note b,.mzp-note span{display:block}.mzp-note b{color:#b79cff}
 .mzp-time{font-size:.8rem;text-align:center;font-weight:700}
 .mzp-foot{margin-top:auto;text-align:center}
+body #pricesContent.mz-promo-view{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))!important;gap:10px!important}
+body #pricesContent .mzp-card{border-radius:18px}
+#pricesContent .mzp-head{padding:10px 6px}#pricesContent .mzp-head h3{font-size:.92rem}
+#pricesContent .mzp-head em{font-size:.6rem;padding:1px 8px;margin-bottom:4px;animation:mzpPulse 1.8s ease-in-out infinite}
+@keyframes mzpPulse{50%{transform:scale(1.08)}}
+#pricesContent .mzp-body{padding:8px;gap:7px}
+#pricesContent .mzp-feats{gap:5px}#pricesContent .mzp-feats div{gap:6px;padding:5px;border-radius:11px;font-size:.73rem}
+#pricesContent .mzp-feats i{flex-basis:25px;height:25px;border-radius:8px;font-size:.72rem}
+.mzp-range{border-radius:13px;padding:7px 5px;text-align:center;background:linear-gradient(135deg,rgba(34,197,94,.16),rgba(79,139,255,.18));border:1px solid rgba(34,197,94,.45)}
+.mzp-range small{display:block;font-size:.62rem;font-weight:800}
+.mzp-range p{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:3px;margin:3px 0 5px;font-size:.62rem}.mzp-range b{font-size:.92rem;font-weight:900}
+.mzp-range u{display:block;height:5px;border-radius:9px;background:linear-gradient(90deg,#4f8bff,#22c55e);transform-origin:right;animation:mzpGrow 2.2s ease-out infinite}
+@keyframes mzpGrow{0%{transform:scaleX(.15)}70%,100%{transform:scaleX(1)}}
+.mzp-days{font-size:.66rem;font-weight:800;text-align:center;padding:5px;border-radius:20px;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.5)}
+.mzp-card summary{cursor:pointer;text-align:center;font-size:.68rem;font-weight:800;padding:3px}
+#pricesContent .mzp-note{padding:6px;font-size:.68rem;margin-top:5px}
+#pricesContent .mzp-price{font-size:1.2rem}#pricesContent .mzp-old{font-size:.72rem}
+.mzp-stamp{display:inline-block;font-size:.62rem;font-weight:800;color:#052e16;background:linear-gradient(110deg,#86efac 30%,#fff 50%,#86efac 70%) 0 0/250% 100%;border-radius:20px;padding:3px 9px;animation:mzpGlint 2.5s linear infinite}
+@keyframes mzpGlint{to{background-position:-250% 0}}
+#pricesContent .mzp-foot button{min-height:38px;font-size:.78rem;border-radius:12px}
+@media(prefers-reduced-motion:reduce){#pricesContent .mzp-head em,.mzp-range u,.mzp-stamp{animation:none}}
 .mzp-old s{direction:ltr;unicode-bidi:isolate;display:inline-block;text-decoration:line-through;color:#f87171;font-weight:800;margin-inline-end:8px}.mzp-old span{background:rgba(244,63,94,.18);color:#fb7185;border-radius:8px;padding:2px 8px;font-size:.72rem;font-weight:800}
 .mzp-price{font-size:1.8rem;font-weight:900;color:#c4b0ff;direction:ltr}
 .mzp-foot button{width:100%;border:0;border-radius:15px;min-height:48px;margin-top:6px;font:800 1rem 'Readex Pro',Tahoma,sans-serif;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);cursor:pointer}
@@ -9664,10 +9691,10 @@ body.light-theme .v5-toast{color:#1b1540}
     function grad(x,y,w,h){var q=ctx.createLinearGradient(x,y,x+w,y+h);q.addColorStop(0,'#7b4dff');q.addColorStop(.55,'#5b2fe0');q.addColorStop(1,'#2f7bff');return q;}
     function txt(t,x,y,px,wt,col,max,al){ctx.textAlign=al||'center';var s=fit(ctx,t,max,px,wt,12);ctx.font=wt+' '+s+'px '+FONT;ctx.fillStyle=col;ctx.fillText(t,x,y,max);}
     function wrap(t){ctx.font='500 22px '+FONT;var out=[];mzLines(t).forEach(function(l){var c='';l.split(/\s+/).forEach(function(w){var n=c?c+' '+w:w;if(c&&ctx.measureText(n).width>CW-60){out.push(c);c=w;}else c=n;});out.push(c);});return out;}
-    var cards=list.map(function(p){var f=mzLines(p.features),notes=[];
-      [['طريقة الترويج',p.method],['بعد إتمام الطلب',p.after],['مدة التنفيذ',p.time]].forEach(function(n){var l=wrap(n[1]);if(l.length)notes.push([n[0],l]);});
+    var cards=list.map(function(p){var f=mzLines(p.features).map(mzFeat),notes=[],rg=mzRange(p);
+      [['المقترح يوصلك',rg?mzRangeText(rg):''],['مدة سريان الإعلان',mzDays(p.days)],['طريقة الترويج',p.method],['بعد إتمام الطلب',p.after],['مدة التنفيذ',p.time]].forEach(function(n){var l=wrap(n[1]);if(l.length)notes.push([n[0],l]);});
       var old=mzNum(p.old)>mzNum(p.price);
-      return {p:p,f:f,n:notes,old:old,h:(p.badge?136:100)+f.length*54+notes.reduce(function(a,n){return a+40+n[1].length*30;},0)+(old?40:0)+(two?130:84)+30};});
+      return {p:p,f:f,n:notes,old:old,h:(p.badge?136:100)+f.length*54+notes.reduce(function(a,n){return a+40+n[1].length*30;},0)+(old?40:0)+(two?130:84)+(p.stamp?48:0)+30};});
     /* نختار عدد الأعمدة اللي يطلع أكبر حجم داخل 1920×1080 */
     var zw=W-96,zh=H-176-92-90,best=null;
     for(var cols=1;cols<=Math.min(8,cards.length);cols++){var rows=[];for(var i=0;i<cards.length;i+=cols)rows.push(cards.slice(i,i+cols));
@@ -9686,9 +9713,10 @@ body.light-theme .v5-toast{color:#1b1540}
         rr(ctx,x,y,CW,h,32);ctx.lineWidth=3;ctx.strokeStyle='#8b5cff';ctx.stroke();
         if(c.p.badge){rr(ctx,cx-105,y+10,210,36,18);ctx.fillStyle='#fbbf24';ctx.fill();txt(c.p.badge,cx,y+36,21,'800','#241600',190);}
         txt(c.p.name,cx,y+hh-27,40,'800','#fff',CW-40);
-        c.f.forEach(function(f){rr(ctx,x+18,t,CW-36,46,15);ctx.fillStyle='rgba(139,92,255,.16)';ctx.fill();txt(mzPIcon(f)[2],x+CW-46,t+33,26,'500',text,40);txt(f,x+CW-76,t+33,27,'800',text,CW-110,'right');t+=54;});
+        c.f.forEach(function(f){rr(ctx,x+18,t,CW-36,46,15);ctx.fillStyle='rgba(139,92,255,.16)';ctx.fill();txt(f.e,x+CW-46,t+33,26,'500',text,40);txt(f.t,x+CW-76,t+33,27,'800',text,CW-110,'right');t+=54;});
         c.n.forEach(function(n){txt(n[0],x+CW-28,t+28,23,'800',accent,CW-56,'right');t+=40;n[1].forEach(function(l){txt(l,x+CW-28,t+18,22,'500',text,CW-56,'right');t+=30;});});
-        var b=y+h-(two?146:100);
+        var b=y+h-(two?146:100)-(c.p.stamp?48:0);
+        if(c.p.stamp){var sy=b+(two?136:90);rr(ctx,cx-150,sy,300,40,20);ctx.fillStyle='#86efac';ctx.fill();txt('✔ '+c.p.stamp,cx,sy+28,23,'800','#052e16',280);}
         if(c.old){var os='\u2066'+mzPromoMoney(g,c.p.old,'EGP')+'\u2069'+(two?'  |  \u2066'+mzPromoMoney(g,c.p.old,'USD')+'\u2069':'');txt(os,cx,b-10,26,'700','#f87171',CW-60);var ow=Math.min(ctx.measureText(os).width,CW-60);ctx.fillRect(cx-ow/2,b-19,ow,2.5);}
         rr(ctx,x+18,b,CW-36,two?128:82,22);ctx.fillStyle=grad(x,b,CW,128);ctx.fill();
         txt('\u2066'+(mzPromoMoney(g,c.p.price,'EGP')||String(c.p.price||''))+'\u2069',cx,b+55,42,'800','#fff',CW-70);
