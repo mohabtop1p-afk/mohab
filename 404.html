@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261214200000">
+    <meta name="mohab-build" content="20261214220000">
     <script>
     (function(){
-      var BUILD='20261214200000';
+      var BUILD='20261214220000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -3671,10 +3671,10 @@ globalGames = data || {};
         function mzLines(t){return String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);}
         function mzNum(v){const t=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'').match(/\d+(\.\d+)?/);return t?Number(t[0]):0;}
         /* سعر الباقة بالعملة: دولار المنتج أولاً، ثم سعر الدولار العام */
-        function mzPromoMoney(g,v,cur){const n=mzNum(v);if(!n)return '';if(cur!=='USD')return n.toLocaleString('en-US')+' EGP';const r=mzGameRate(g)||Number(storeUsdToEgp);return r>0?(Math.round(n/r*100)/100).toLocaleString('en-US')+' USD':'';}
+        function mzPromoMoney(g,v,cur){const n=mzNum(v);if(!n)return '';if(cur!=='USD')return n.toLocaleString('en-US')+' EGP';const r=mzGameRate(g)||Number(storeUsdToEgp);if(!(r>0))return '';const u=Math.round(n/r*100)/100;mzUsdBack[u+'@'+r]=n;return u.toLocaleString('en-US')+' USD';}
         const MZ_PICONS=[[/مشاهد|view/i,'fa-eye','👁'],[/لايك|إعجاب|اعجاب|like/i,'fa-heart','❤️'],[/متابع|follow/i,'fa-user-plus','👥'],[/[اإ]كسبلور|explore/i,'fa-compass','🧭'],[/تعليق|كومنت/i,'fa-comment','💬'],[/مشارك|شير|share/i,'fa-share','🔁'],[/مبيع|طلب|sale/i,'fa-bag-shopping','🛒']];
         function mzPIcon(t){return MZ_PICONS.find(x=>x[0].test(t))||[0,'fa-star','⭐'];}
-        const MZ_PEMO={'fa-eye':'👁','fa-heart':'❤️','fa-user-plus':'👥','fa-compass':'🧭','fa-comment':'💬','fa-share':'🔁','fa-bag-shopping':'🛒','fa-star':'⭐','fa-fire':'🔥','fa-bolt':'⚡','fa-rocket':'🚀','fa-chart-line':'📈','fa-bullseye':'🎯','fa-location-dot':'📍','fa-bookmark':'🔖','fa-play':'▶️','fa-gem':'💎','fa-crown':'👑','fa-gift':'🎁','fa-shield-halved':'🛡️','fa-clock':'⏱','fa-circle-check':'✅','fa-tiktok':'🎵','fa-instagram':'📸','fa-facebook':'👍','fa-youtube':'📺'};
+        const MZ_PEMO={'fa-layer-group':'🗂','fa-eye':'👁','fa-heart':'❤️','fa-user-plus':'👥','fa-compass':'🧭','fa-comment':'💬','fa-share':'🔁','fa-bag-shopping':'🛒','fa-star':'⭐','fa-fire':'🔥','fa-bolt':'⚡','fa-rocket':'🚀','fa-chart-line':'📈','fa-bullseye':'🎯','fa-location-dot':'📍','fa-bookmark':'🔖','fa-play':'▶️','fa-gem':'💎','fa-crown':'👑','fa-gift':'🎁','fa-shield-halved':'🛡️','fa-clock':'⏱','fa-circle-check':'✅','fa-tiktok':'🎵','fa-instagram':'📸','fa-facebook':'👍','fa-youtube':'📺'};
         function mzFeat(line){const m=String(line).match(/^(fa-[a-z-]+)::(.*)$/),t=m?m[2]:String(line),ic=m?m[1]:mzPIcon(t)[1];return {t:t,ic:ic,cls:/tiktok|instagram|facebook|youtube/.test(ic)?'fab':'fas',e:MZ_PEMO[ic]||'⭐'};}
         function mzDays(v){const n=mzNum(v);return !n?'':n===1?'يوم واحد':n===2?'يومين':n+(n<=10?' أيام':' يوم');}
         function mzRange(p){const f=mzNum(p.exFrom),t=mzNum(p.exTo);return f||t?{v:[f,t].filter(Boolean).map(n=>n.toLocaleString('en-US')),u:p.exUnit||'مشاهدة'}:null;}
@@ -3682,10 +3682,10 @@ globalGames = data || {};
         function mzRenderPromo(game){
             const c=document.getElementById('pricesContent'),list=mzPromoItems(game);
             c.classList.remove('auto-topup-prices-view');c.classList.add('mz-promo-view');
-            c.innerHTML=list.map((p,i)=>{const price=mzPromoMoney(game,p.price,currentCurrency),old=mzNum(p.old)>mzNum(p.price)?mzPromoMoney(game,p.old,currentCurrency):'';
+            c.innerHTML=mzTabs(game)+(list.map((p,i)=>{if(mzCatNow(game)&&p.cat!==mzCatNow(game))return '';const price=mzPromoMoney(game,p.price,currentCurrency),old=mzNum(p.old)>mzNum(p.price)?mzPromoMoney(game,p.old,currentCurrency):'';
               const box=(t,ic,v)=>mzLines(v).length?`<div class="mzp-note"><b><i class="fas ${ic}"></i> ${t}</b>${mzLines(v).map(x=>`<span>${mzEsc(x)}</span>`).join('')}</div>`:'';
               const r=mzRange(p),more=box('طريقة الترويج','fa-bullhorn',p.method)+box('بعد إتمام الطلب','fa-clipboard-list',p.after)+(p.time?`<div class="mzp-note"><span><i class="fas fa-clock"></i> التنفيذ: ${mzEsc(p.time)}</span></div>`:'');
-              return `<div class="mzp-card" onclick="mzAskPromo(${i})"><div class="mzp-head">${p.badge?`<em>${mzEsc(p.badge)}</em>`:''}<h3>${mzEsc(p.name)}</h3></div><div class="mzp-body"><div class="mzp-feats">${mzLines(p.features).map(mzFeat).map(f=>`<div><i class="${f.cls} ${f.ic}"></i><span>${mzEsc(f.t)}</span></div>`).join('')}</div>${r?`<div class="mzp-range"><small><i class="fas fa-chart-line"></i> المقترح يوصلك</small><p>${r.v.length>1?`<span>من</span><b>${r.v[0]}</b><span>إلى</span><b>${r.v[1]}</b>`:`<b>${r.v[0]}</b>`}<span>${mzEsc(r.u)}</span></p><u></u></div>`:''}${mzNum(p.days)?`<div class="mzp-days"><i class="fas fa-calendar-check"></i> الإعلان ساري ${mzDays(p.days)}</div>`:''}${more?`<details onclick="event.stopPropagation()"><summary>تفاصيل أكثر</summary>${more}</details>`:''}<div class="mzp-foot">${old?`<div class="mzp-old"><s>${old}</s><span>خصم</span></div>`:''}${price?`<div class="mzp-price">${price}</div>`:''}${p.stamp?`<div class="mzp-stamp"><i class="fas fa-circle-check"></i> ${mzEsc(p.stamp)}</div>`:''}<button type="button"><i class="fas fa-cart-shopping"></i> شراء الآن</button></div></div></div>`;}).join('')||'<div class="empty-msg">لا توجد باقات حالياً</div>';
+              return `<div class="mzp-card" onclick="mzAskPromo(${i})"><div class="mzp-head">${p.badge?`<em>${mzEsc(p.badge)}</em>`:''}<h3>${mzEsc(p.name)}</h3></div><div class="mzp-body"><div class="mzp-feats">${mzLines(p.features).map(mzFeat).map(f=>`<div><i class="${f.cls} ${f.ic}"></i><span>${mzEsc(f.t)}</span></div>`).join('')}</div>${r?`<div class="mzp-range"><small><i class="fas fa-chart-line"></i> المقترح يوصلك</small><p>${r.v.length>1?`<span>من</span><b>${r.v[0]}</b><span>إلى</span><b>${r.v[1]}</b>`:`<b>${r.v[0]}</b>`}<span>${mzEsc(r.u)}</span></p><u></u></div>`:''}${mzNum(p.days)?`<div class="mzp-days"><i class="fas fa-calendar-check"></i> الإعلان ساري ${mzDays(p.days)}</div>`:''}${more?`<details onclick="event.stopPropagation()"><summary>تفاصيل أكثر</summary>${more}</details>`:''}<div class="mzp-foot">${old?`<div class="mzp-old"><s>${old}</s><span>خصم</span></div>`:''}${price?`<div class="mzp-price">${price}</div>`:''}${p.stamp?`<div class="mzp-stamp"><i class="fas fa-circle-check"></i> ${mzEsc(p.stamp)}</div>`:''}<button type="button"><i class="fas fa-cart-shopping"></i> شراء الآن</button></div></div></div>`;}).join('')||'<div class="empty-msg">لا توجد باقات حالياً</div>');
             const h=document.querySelector('#stepPrices .prices-top-bar span');if(h)h.textContent='الباقات';
             const s=document.querySelector('#stepPrices .prices-share-btn');if(s)s.style.visibility='visible';
             const d=document.querySelector('#stepPrices .mz-dl-btn');if(d)d.classList.remove('mz-dl-on');
@@ -3693,10 +3693,22 @@ globalGames = data || {};
         }
         function mzAskPromo(i){
             const g=globalGames[currentGameId],p=mzPromoItems(g)[i];if(!p)return;
-            const list=(v,m)=>mzLines(v).map(x=>m+' '+x).join('\n');
-            const text=['مرحباً، أريد طلب باقة ترويج:','🎮 المنتج: '+g.name,'📦 الباقة: '+p.name,mzLines(p.features).map(x=>'✅ '+mzFeat(x).t).join('\n'),mzRange(p)?'📈 المقترح: '+mzRangeText(mzRange(p)):'',mzNum(p.days)?'📅 مدة الإعلان: '+mzDays(p.days):'',p.stamp?'✔️ '+p.stamp:'','💰 السعر: '+(mzPromoMoney(g,p.price,currentCurrency)||p.price||'-'),p.method?'📣 طريقة الترويج:\n'+list(p.method,'-'):'',p.after?'📝 المطلوب بعد الطلب:\n'+list(p.after,'-'):'',p.time?'⏱ مدة التنفيذ: '+p.time:''].filter(Boolean).join('\n');
-            window.location.href=`https://wa.me/201125808758?text=${encodeURIComponent(text)}`;
+            const price=mzPromoMoney(g,p.price,currentCurrency)||mzPromoMoney(g,p.price,'EGP');if(!price)return;
+            const r=mzRange(p),feats=mzLines(p.features).map(x=>mzFeat(x).t);
+            const pack=p.name+(feats.length?' ('+feats.join(' + ')+')':'');
+            const method=[g.promo.title||'باقة ترويج',p.cat,r?'المقترح '+mzRangeText(r):'',mzNum(p.days)?'ساري '+mzDays(p.days):'',...mzLines(p.method),p.after?'المطلوب بعد الطلب: '+mzLines(p.after).join('، '):''].filter(Boolean).join(' | ');
+            const el=document.createElement('div');
+            [['data-game',g.name],['data-pack',pack],['data-price',price],['data-method',method]].forEach(a=>el.setAttribute(a[0],encodeURIComponent(a[1])));
+            window.openWhatsApp(el);
         }
+        /* تصنيفات الباقات */
+        let mzPromoCat='',mzPromoCatGame='';
+        function mzCats(g){const used=mzPromoItems(g).map(p=>p.cat);return mzLines(g&&g.promo&&g.promo.cats).map(mzFeat).filter(c=>used.includes(c.t));}
+        function mzCatNow(g){if(mzPromoCatGame!==currentGameId){mzPromoCatGame=currentGameId;mzPromoCat='';}return mzCats(g).some(c=>c.t===mzPromoCat)?mzPromoCat:'';}
+        function mzShown(g){const c=mzCatNow(g);return mzPromoItems(g).filter(p=>!c||p.cat===c);}
+        function mzSetCat(n){const g=globalGames[currentGameId],c=mzCats(g)[n-1];mzPromoCat=c?c.t:'';mzRenderPromo(g);}
+        function mzTabs(g){const cats=mzCats(g);if(!cats.length)return '';const now=mzCatNow(g),all=mzPromoItems(g);
+            return '<div class="mzp-tabs">'+[{t:'',ic:'fa-layer-group',cls:'fas'},...cats].map((c,n)=>`<button type="button" class="${c.t===now?'on':''}" onclick="mzSetCat(${n})"><i class="${c.cls} ${c.ic}"></i><span>${mzEsc(c.t||'الكل')}</span><em>${c.t?all.filter(p=>p.cat===c.t).length:all.length}</em></button>`).join('')+'</div>';}
         function showPrices(type, fromRoute = false) {
             if (!fromRoute) mohabPushRoute('game/' + encodeURIComponent(currentGameId) + '/prices/' + encodeURIComponent(type), { mohabRoute: 'prices' });
             currentPriceType = type; const game = globalGames[currentGameId];
@@ -9287,6 +9299,13 @@ body #pricesContent .mzp-card{border-radius:18px}
 @keyframes mzpGlint{to{background-position:-250% 0}}
 #pricesContent .mzp-foot button{min-height:38px;font-size:.78rem;border-radius:12px}
 @media(prefers-reduced-motion:reduce){#pricesContent .mzp-head em,.mzp-range u,.mzp-stamp{animation:none}}
+.mzp-tabs{grid-column:1/-1;display:flex;gap:7px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.mzp-tabs button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1.5px solid rgba(139,92,255,.4);border-radius:30px;padding:8px 13px;background:rgba(139,92,255,.12);color:#f6f4ff;font:800 .76rem 'Readex Pro',Tahoma,sans-serif;cursor:pointer;transition:transform .2s}
+.mzp-tabs button:active{transform:scale(.95)}
+.mzp-tabs em{font-style:normal;font-size:.65rem;border-radius:10px;padding:0 6px;background:rgba(139,92,255,.3)}
+.mzp-tabs button.on{background:linear-gradient(135deg,#7b4dff,#5b2fe0 55%,#2f7bff);border-color:transparent;color:#fff;box-shadow:0 8px 18px -8px #5b2fe0}
+.mzp-tabs button.on em{background:rgba(255,255,255,.25)}
+body.light-theme .mzp-tabs button:not(.on){color:#3b1fa8}
 .mzp-old s{direction:ltr;unicode-bidi:isolate;display:inline-block;text-decoration:line-through;color:#f87171;font-weight:800;margin-inline-end:8px}.mzp-old span{background:rgba(244,63,94,.18);color:#fb7185;border-radius:8px;padding:2px 8px;font-size:.72rem;font-weight:800}
 .mzp-price{font-size:1.8rem;font-weight:900;color:#c4b0ff;direction:ltr}
 .mzp-foot button{width:100%;border:0;border-radius:15px;min-height:48px;margin-top:6px;font:800 1rem 'Readex Pro',Tahoma,sans-serif;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);cursor:pointer}
@@ -9680,7 +9699,7 @@ body.light-theme .v5-toast{color:#1b1540}
     return mode==='sale'?both.filter(function(i){return i.hasDisc&&i.price2;}):both;
   }
   async function drawPromo(mode){
-    var g=globalGames[currentGameId],list=mzPromoItems(g);
+    var g=globalGames[currentGameId],list=mzShown(g);
     if(mode==='sale')list=list.filter(function(p){return mzNum(p.old)>mzNum(p.price);});
     if(!list.length||(mode!=='egp'&&!mzPromoMoney(g,1000,'USD')))return null;
     var TX=getTX(),light=document.body.classList.contains('light-theme'),two=mode!=='egp';
@@ -9704,7 +9723,7 @@ body.light-theme .v5-toast{color:#1b1540}
     ctx.fillStyle=grad(0,0,W,176);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,150);ctx.quadraticCurveTo(W/2,202,0,150);ctx.closePath();ctx.fill();
     var right=W-48;
     if(logo){ctx.fillStyle='#fff';rr(ctx,W-168,18,120,120,32);ctx.fill();ctx.save();rr(ctx,W-164,22,112,112,28);ctx.clip();ctx.drawImage(logo,W-164,22,112,112);ctx.restore();right=W-198;}
-    txt(TX.titlePrefix.replace('أسعار','باقات')+g.name,right,78,58,'800','#fff',1000,'right');txt(g.promo.title||'',right,124,30,'500','#fff',1000,'right');
+    txt(TX.titlePrefix.replace('أسعار','باقات')+g.name,right,78,58,'800','#fff',1000,'right');txt([g.promo.title,mzCatNow(g)].filter(Boolean).join(' • '),right,124,30,'500','#fff',1000,'right');
     txt(TX.brand,48,48,22,'700','#fff',560,'left');txt(TX.siteName,48,104,48,'800','#fff',560,'left');txt(TX.tagline,48,140,21,'500','#fff',560,'left');
     var k=best.k;ctx.save();ctx.translate(W/2,206+Math.max(0,(zh-best.th*k)/2));ctx.scale(k,k);
     var y=0;best.rows.forEach(function(r,ri){var h=best.hs[ri],tw=r.length*CW+(r.length-1)*GAP;
@@ -9873,7 +9892,7 @@ body.light-theme .v5-toast{color:#1b1540}
   }
   window.mzDownloadPriceImage=function(btn){
     if(!btn||btn.disabled||document.querySelector('.mz-dlc'))return;
-    var list=currentPriceType==='promo'?mzPromoItems(globalGames[currentGameId]).map(function(p){return {hasDisc:mzNum(p.old)>mzNum(p.price)};}):collectItems();
+    var list=currentPriceType==='promo'?mzShown(globalGames[currentGameId]).map(function(p){return {hasDisc:mzNum(p.old)>mzNum(p.price)};}):collectItems();
     if(!list.length){toast('لا توجد أسعار لتنزيلها حاليًا');return;}
     var wrap=document.createElement('div');wrap.className='mz-dlc';
     var box=document.createElement('div');box.className='mz-dlc-box';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
