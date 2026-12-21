@@ -8397,6 +8397,7 @@ function eff(o){
     e.smmProviderStatus=l.raw||e.smmProviderStatus;e.smmLabel=l.label||e.smmLabel;
     if(l.final){e.smmFinal=true;if(l.status)e.status=l.status;if(l.refund!=null)e.smmRefundEgp=l.refund;if(l.refundPending)e.smmRefundPending=true;}
   }
+  if(!e.smmRefillId&&l.rid)e.smmRefillId=String(l.rid);if(l.rstate)e.smmRefillState=l.rstate;if(l.refillAt&&!e.smmRefillAt)e.smmRefillAt=l.refillAt;
   if(l.cancelReq&&!e.smmFinal)e.smmCancelRequested=true;
   e.smmCheckedAt=l.at||0;
   return e;
@@ -8516,8 +8517,10 @@ function searchHtml(){
 function tagsHtml(s){
   var t='<span class="smm-tag">من '+N(s.min)+' إلى '+N(s.max)+'</span>';
   if(s.speed)t+='<span class="smm-tag bl"><i class="fas fa-gauge-high"></i> '+esc(s.speed)+'</span>';
+  var rdn=(s.refillDays===undefined||s.refillDays===null||s.refillDays==='')?null:Number(s.refillDays);
   if(s.guarantee)t+='<span class="smm-tag ok"><i class="fas fa-shield-heart"></i> '+esc(s.guarantee)+'</span>';
-  else if(s.refill)t+='<span class="smm-tag ok"><i class="fas fa-shield-heart"></i> ضمان تعويض</span>';
+  else if(s.refill)t+='<span class="smm-tag ok"><i class="fas fa-shield-heart"></i> '+(rdn>0?'تعويض '+N(rdn)+' يوم':(rdn<0?'تعويض مدى الحياة':'ضمان تعويض'))+'</span>';
+  else t+='<span class="smm-tag">بدون تعويض</span>';
   if(isComments(s))t+='<span class="smm-tag">تعليقات مخصصة</span>';
   return t;
 }
@@ -8571,7 +8574,7 @@ function ordHtml(o){
     (checked?'<span><i class="fas fa-arrows-rotate"></i>آخر تحديث: '+esc(ago(checked))+'</span>':'')+'</div>';
   var lnk=o.smmLink?'<div class="smm-lnk"><i class="fas fa-link" style="color:var(--tc)"></i><span title="'+esc(o.smmLink)+'">'+esc(o.smmLink)+'</span><button type="button" data-v="'+esc(o.smmLink)+'" onclick="smmCopy(this)"><i class="fas fa-copy"></i> نسخ</button></div>':'';
   return '<div class="smm-ord t-'+st.c+'"><div class="smm-ohead"><span class="smm-oico'+(k==='processing'?' spin':(k==='in_progress'?' pulse':''))+'"><i class="fas '+st.ic+'"></i></span><div class="smm-ot"><span class="smm-otitle">'+title+'</span><span class="smm-osub">'+(o.createdAt?esc(new Date(Number(o.createdAt)).toLocaleString('ar-EG')):'')+'</span></div><span class="smm-st '+st.c+' '+(k==='completed'?'done':(k==='canceled'||k==='rejected'?'bad':(k==='in_progress'?'run':'')))+'"><i class="fas '+st.ic+'"></i>'+st.t+'</span></div>'+
-   trk+lnk+info+notes+(window.smmOrderButtons?window.smmOrderButtons(o):'')+'</div>';
+   trk+lnk+info+notes+refillBox(o,k)+(window.smmOrderButtons?window.smmOrderButtons(o):'')+'</div>';
 }
 window.smmCopy=function(btn){
   var v=btn.getAttribute('data-v')||'',done=function(){var t=btn.innerHTML;btn.innerHTML='<i class="fas fa-check"></i> تم';setTimeout(function(){btn.innerHTML=t;},1300);};
@@ -8648,6 +8651,7 @@ async function checkAvail(svc){
     var tok=await firebase.auth().currentUser.getIdToken();
     var res=await workerFetch(S.api.workerUrl,{action:'smm_check',serviceKey:S.svcKey,quantity:Number(svc.min)},tok,12000);
     var d=await res.json().catch(function(){return null;});
+    if(d&&d.status===true&&d.priceChanged){try{var nv=await mzDbGet('settings/smmCatalog/services/'+encodeURIComponent(S.svcKey));if(nv&&S.cat&&S.cat.services){nv._key=S.svcKey;S.cat.services[S.svcKey]=nv;var lk=$('smmLink');if(S.view==='order'&&(!lk||!lk.value))render();}}catch(_){}}
     if(d&&d.status===true){S.avail=d.available;if(!d.available&&box&&$('smmAvail')===box){box.innerHTML='<div class="smm-off"><i class="fas fa-triangle-exclamation"></i> '+esc(d.message||'هذه الخدمة غير متوفرة حالياً، حاول لاحقاً.')+'</div>';var b=$('smmBuyBtn');if(b)b.disabled=true;}}
   }catch(_){}
 }
@@ -8692,6 +8696,7 @@ async function buy(){
     var idToken0=await firebase.auth().currentUser.getIdToken();
     try{
       var cr=await workerFetch(api.workerUrl,{action:'smm_check',serviceKey:S.svcKey,quantity:qty},idToken0,12000),cd=await cr.json().catch(function(){return null;});
+      if(cd&&cd.status===true&&cd.priceChanged){var nv2=await mzDbGet('settings/smmCatalog/services/'+encodeURIComponent(S.svcKey));if(nv2){nv2._key=S.svcKey;S.cat.services[S.svcKey]=nv2;render();}showErr('تم تحديث سعر أو حدود الخدمة من المزود. راجع البيانات ثم أكّد الطلب مرة أخرى.');return;}
       if(cd&&cd.status===true&&cd.available===false){showErr(cd.message||'هذه الخدمة غير متوفرة حالياً، حاول لاحقاً.');var b0=$('smmBuyBtn');if(b0)b0.disabled=true;return;}
     }catch(_){}
     var ok=await notice('تأكيد طلب التزويد','المنصة: '+plat+'\nالخدمة: '+svc.name+'\nالكمية: '+N(qty)+'\nالرابط: '+link+'\nالإجمالي: '+money(cost)+'\n\nسيتم خصم المبلغ من محفظتك وإرسال الطلب للتنفيذ. هل تريد المتابعة؟','warning',true);
@@ -8757,7 +8762,7 @@ function showDone(code,title,msg,good){
 /* ---------- تتبع الطلبات ---------- */
 var busy=false,lastCheck={};
 var LABELS={pending:'قيد الانتظار',processing:'قيد المعالجة',in_progress:'قيد التنفيذ',completed:'مكتمل',partial:'مكتمل جزئياً — تم رد قيمة المتبقي',canceled:'ملغي — تم رد قيمة المتبقي'};
-function gap(){var p=$('smmPage');return (p&&p.classList.contains('open')&&S.view==='orders')?8000:25000;}
+function gap(){var p=$('smmPage');return (p&&p.classList.contains('open')&&S.view==='orders')?5000:20000;}
 function nz(v){if(v==null||v==='')return null;var n=Number(v);return Number.isFinite(n)?n:null;}
 async function apiUrl(){
   if(!S.api||!S.api.workerUrl){try{S.api=await mzDbGet('settings/smmApi');}catch(_){}}
@@ -8833,13 +8838,65 @@ async function refresh(force){
   }
 }
 function render2(){var b=$('smmBody');if(!b||S.view!=='orders')return;b.classList.add('smm-noanim');var os=myOrders().sort(function(a,b){return (Number(b.createdAt)||0)-(Number(a.createdAt)||0);});b.innerHTML='<div>'+(os.length?os.map(ordHtml).join(''):'<div class="smm-empty">لا توجد طلبات تزويد بعد.</div>')+'</div>';updDot();}
+
+/* ---------- التعويض (Refill): مدة الضمان + حالة طلب التعويض ---------- */
+function svcOf(o){try{return ((S.cat&&S.cat.services)||{})[o.smmServiceKey]||null;}catch(_){return null;}}
+function refillAllowed(o){var s=svcOf(o);return !!(o.smmRefill||(s&&s.refill));}
+function refillWindow(o){
+  var s=svcOf(o),d=s&&s.refillDays;d=(d===undefined||d===null||d==='')?null:Number(d);
+  if(d===null)return {days:null,left:null,expired:false,lifetime:false};
+  if(d<0)return {days:-1,left:null,expired:false,lifetime:true};
+  var at=Number(o.shippedAt)||Number(o.updatedAt)||0;if(!at||d===0)return {days:d,left:null,expired:false,lifetime:false};
+  var left=Math.ceil((at+d*86400000-Date.now())/86400000);
+  return {days:d,left:Math.max(0,left),expired:left<=0,lifetime:false};
+}
+var RST={pending:'قيد الانتظار',in_progress:'قيد التنفيذ',completed:'تم التعويض',rejected:'لم يُقبل من المزود'};
+function refillBox(o,k){
+  if(!o||!o.smm)return '';
+  var done=(k==='completed'||k==='partial'),allowed=refillAllowed(o),w=refillWindow(o),h='';
+  if(o.smmRefillId){
+    var rs=o.smmRefillState||'pending',cls=rs==='completed'?'ok':(rs==='rejected'?'bad':'warn');
+    h+='<div class="smm-note2 '+cls+'"><i class="fas fa-shield-heart"></i><span>طلب التعويض رقم <b dir="ltr">'+esc(o.smmRefillId)+'</b> — الحالة: <b>'+esc(RST[rs]||RST.pending)+'</b>'+(rs==='completed'?' (أُضيف النقص إلى حسابك/منشورك)':(rs==='rejected'?' — لا يوجد نقص يستدعي التعويض أو الطلب غير مؤهل':' — يتم تحديثها تلقائياً'))+'.</span></div>';
+  }
+  if(done&&allowed){
+    var g=w.lifetime?'ضمان التعويض: <b>مدى الحياة</b>':(w.days>0?'ضمان التعويض: <b>'+N(w.days)+' يوم</b> من تاريخ اكتمال الطلب'+(w.left!=null?(w.expired?' — <b>انتهت مدة الضمان</b>':' — متبقي <b>'+N(w.left)+' يوم</b>'):''):'ضمان التعويض متاح لهذه الخدمة');
+    h+='<div class="smm-note2'+(w.expired?' warn':' ok')+'"><i class="fas fa-shield-heart"></i><span>'+g+'. لو نقص العدد خلال مدة الضمان اضغط «طلب تعويض» وسيُعوَّض النقص مجاناً. لا تغيّر الرابط ولا تجعل الحساب خاصاً، ولا تطلب خدمة أخرى على نفس الرابط أثناء التعويض.</span></div>';
+  }else if(done&&!allowed){
+    h+='<div class="smm-note2"><i class="fas fa-circle-info"></i><span>هذه الخدمة بدون ضمان تعويض.</span></div>';
+  }else if(!done&&allowed&&k!=='rejected'&&k!=='canceled'){
+    h+='<div class="smm-note2"><i class="fas fa-shield-heart"></i><span>هذه الخدمة عليها ضمان تعويض'+(w.lifetime?' مدى الحياة':(w.days>0?' '+N(w.days)+' يوم':''))+' — يبدأ بعد اكتمال الطلب.</span></div>';
+  }
+  return h;
+}
+var rbusy=false,lastR={};
+async function refreshRefills(force){
+  if(rbusy)return;var u=user();if(!u)return;var cache;try{cache=walletOrdersCache;}catch(_){return;}if(!Array.isArray(cache))return;
+  liveLoad();var now=Date.now(),g=gap();
+  var pend=cache.filter(function(o){if(!o||!o.smm)return false;var e=eff(o),st=e.smmRefillState||(e.smmRefillId?'pending':'');return e.smmRefillId&&(st==='pending'||st==='in_progress')&&(force||now-(lastR[o.key]||0)>g);}).slice(0,20);
+  if(!pend.length)return;rbusy=true;
+  try{
+    var url=await apiUrl();if(!url)return;var tok=await firebase.auth().currentUser.getIdToken();
+    pend.forEach(function(o){lastR[o.key]=now;});
+    var items=pend.map(function(o){var e=eff(o),l=LIVE[o.key]||{};return {key:o.key,refill:e.smmRefillId,sig:l.rsig||undefined};});
+    var res=await workerFetch(url,{action:'smm_refill_status',items:items},tok,20000),d=await res.json().catch(function(){return null;});
+    if(!d||d.status!==true||!d.results)return;
+    for(var i=0;i<pend.length;i++){
+      var o=pend[i],r=d.results[o.key];if(!r||r.error||!r.state)continue;
+      liveSet(o.key,{rstate:r.state});
+      try{await db.ref('wallet_orders/'+u.uid+'/'+o.key).update({smmRefillState:r.state,updatedAt:firebase.database.ServerValue.TIMESTAMP});}catch(_){}
+    }
+  }catch(e){}
+  finally{rbusy=false;var p=$('smmPage');if(p&&p.classList.contains('open')&&S.view==='orders')render2();}
+}
+var _refreshBase=refresh;
+refresh=async function(force){await _refreshBase(force);try{await refreshRefills(force);}catch(_){}};
 window.smmRefreshOrders=refresh;
 window.smmManualRefresh=async function(btn){
   var t=btn.innerHTML;btn.disabled=true;btn.innerHTML='<i class="fas fa-rotate fa-spin"></i> جارٍ التحقق…';
   try{await refresh(true);}catch(_){}
   if(btn.isConnected){btn.disabled=false;btn.innerHTML=t;}
 };
-setInterval(function(){if(document.visibilityState==='visible')refresh(false);},8000);
+setInterval(function(){if(document.visibilityState==='visible')refresh(false);},5000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')refresh(false);});
 setTimeout(function(){refresh(false);},3000);
 
@@ -8849,7 +8906,9 @@ window.smmOrderButtons=function(o){
   if(live)b+='<button type="button" onclick="smmManualRefresh(this)"><i class="fas fa-rotate"></i>تحديث الحالة</button>';
   /* الإلغاء متاح طالما الطلب لسه منتهاش؛ والنظام هو اللي يقرر لو الخدمة تسمح */
   if(live&&!o.smmCancelRequested&&(k==='pending'||k==='processing'||k==='in_progress'))b+='<button type="button" class="warn" onclick="smmCancelOrder(\''+esc(o.key)+'\')"><i class="fas fa-ban"></i>إلغاء المتبقي</button>';
-  if(o.smmFinal&&k==='completed'&&o.smmRefill&&o.providerOrderId)b+='<button type="button" onclick="smmRefillOrder(\''+esc(o.key)+'\')"><i class="fas fa-shield-heart"></i>طلب تعويض</button>';
+  var rAct=o.smmRefillId&&(o.smmRefillState==='pending'||o.smmRefillState==='in_progress'||!o.smmRefillState);
+  if(o.smmFinal&&(k==='completed'||k==='partial')&&refillAllowed(o)&&o.providerOrderId&&!refillWindow(o).expired&&!rAct)b+='<button type="button" onclick="smmRefillOrder(\''+esc(o.key)+'\')"><i class="fas fa-shield-heart"></i>طلب تعويض</button>';
+  if(rAct)b+='<button type="button" onclick="smmManualRefresh(this)"><i class="fas fa-rotate"></i>تحديث حالة التعويض</button>';
   return b?'<div class="smm-ord-btns">'+b+'</div>':'';
 };
 window.smmOrderRows=function(o,row){
@@ -8888,7 +8947,7 @@ window.smmCancelOrder=async function(key){
   }catch(e){await notice('تعذر الإلغاء','حدث خطأ في الاتصال. حاول لاحقاً.','warning');}
 };
 window.smmRefillOrder=async function(key){
-  var o=(function(){try{return walletOrdersCache.find(function(x){return x.key===key;});}catch(_){return null;}})();
+  var o=(function(){try{var x=walletOrdersCache.find(function(x){return x.key===key;});return x?eff(x):null;}catch(_){return null;}})();
   if(o&&o.smmRefillAt&&Date.now()-Number(o.smmRefillAt)<86400000){await notice('تم الطلب مسبقاً','تم إرسال طلب تعويض خلال آخر 24 ساعة.','info');return;}
   if(!await notice('طلب تعويض','سيتم إرسال طلب تعويض لهذا الطلب. هل تريد المتابعة؟','warning',true))return;
   try{
@@ -8896,7 +8955,7 @@ window.smmRefillOrder=async function(key){
     liveLoad();var l=LIVE[key]||{};
     var u=user(),idToken=await firebase.auth().currentUser.getIdToken();
     var res=await workerFetch(url,{action:'smm_refill',orderKey:key,pid:l.pid||undefined,sig:l.sig||undefined},idToken,20000),d=await res.json().catch(function(){return null;});
-    if(d&&d.status===true){await db.ref('wallet_orders/'+u.uid+'/'+key).update({smmRefillId:String(d.refill),smmRefillAt:firebase.database.ServerValue.TIMESTAMP}).catch(function(){});await notice('تم إرسال طلب التعويض','رقم الطلب: '+d.refill,'success');}
+    if(d&&d.status===true){liveSet(key,{rid:String(d.refill),rsig:String(d.sig||''),rstate:'pending',refillAt:Date.now()});await db.ref('wallet_orders/'+u.uid+'/'+key).update({smmRefillId:String(d.refill),smmRefillAt:firebase.database.ServerValue.TIMESTAMP,smmRefillState:'pending'}).catch(function(){return db.ref('wallet_orders/'+u.uid+'/'+key).update({smmRefillId:String(d.refill),smmRefillAt:firebase.database.ServerValue.TIMESTAMP}).catch(function(){});});await notice('تم إرسال طلب التعويض','رقم طلب التعويض: '+d.refill+'\nسنتابع حالته تلقائياً وستظهر في «طلباتي».','success');[1500,6000,15000].forEach(function(t){setTimeout(function(){refresh(true);},t);});var pg=$('smmPage');if(pg&&pg.classList.contains('open')&&S.view==='orders')render2();}
     else await notice('تعذر طلب التعويض',(d&&d.message)||'غير متاح الآن.','warning');
   }catch(e){await notice('تعذر طلب التعويض','حدث خطأ في الاتصال. حاول لاحقاً.','warning');}
 };
