@@ -10581,5 +10581,61 @@ ensureCard();scheduleCard();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+<!-- MZ-NEWYEAR START : تصميم رأس السنة (يعمل فقط عند تفعيله من لوحة التحكم) -->
+<style id="mzNyCss">
+html.mz-ny{--ny-ice:#bfe9ff;--ny-gold:#ffd166}
+html.mz-ny body{background-image:radial-gradient(90% 45% at 50% 0,rgba(90,190,255,.20),transparent 70%),radial-gradient(60% 35% at 0 100%,rgba(140,120,255,.14),transparent 70%)!important;background-attachment:fixed!important}
+html.mz-ny :is(.game-card,.price-card-modern,.option-card,.dp-card,.timer-card,.game-request-card,.auto-topup-price-card,.wallet-card,.wallet-notice-card,.mzc-card,.smm-hero){border-color:rgba(160,220,255,.55)!important;box-shadow:inset 0 4px 0 rgba(255,255,255,.92),inset 0 12px 16px -8px rgba(190,233,255,.7),0 10px 26px rgba(30,120,200,.22)!important}
+html.mz-ny :is(.modal-box,.modal-content,.mzs-sheet){box-shadow:inset 0 5px 0 #fff,inset 0 18px 24px -14px var(--ny-ice),0 0 40px rgba(120,200,255,.3)!important}
+html.mz-ny nav{box-shadow:0 3px 0 rgba(255,255,255,.85),0 8px 24px rgba(80,170,255,.3)!important}
+html.mz-ny .bottom-nav-dock{box-shadow:inset 0 3px 0 #fff,0 -6px 24px rgba(80,170,255,.3)!important}
+html.mz-ny :is(.btn-view,.mz-btn,.mzc-btn,.game-request-btn,.wallet-nav-btn){box-shadow:inset 0 2px 0 rgba(255,255,255,.75),0 4px 14px rgba(56,160,240,.35)!important}
+html.mz-ny :is(input,select,textarea):focus{outline:2px solid #7fd0ff!important;outline-offset:1px}
+html.mz-ny body.light-theme :is(.game-card,.price-card-modern,.option-card,.dp-card,.wallet-card){border-color:#8ccdf5!important;box-shadow:inset 0 4px 0 #fff,inset 0 14px 16px -8px #cfeaff,0 10px 24px rgba(40,110,180,.18)!important}
+.mzny{pointer-events:none;position:fixed;left:0;right:0}
+#mzNySnow{top:0;width:100%;height:100%;z-index:9000}
+#mzNyLights{top:0;height:24px;z-index:9001;display:flex;justify-content:space-around;border-top:1px solid rgba(120,160,190,.7)}
+#mzNyLights i{width:7px;height:11px;margin-top:2px;border-radius:50%;background:var(--c);box-shadow:0 0 9px 2px var(--c);animation:mzNyBlink 2.4s ease-in-out infinite;animation-delay:var(--d)}
+#mzNyDrift{bottom:0;height:34px;z-index:40;opacity:.85;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath fill='%23eaf7ff' d='M0 24Q50 4 110 22T230 20T330 18T400 24V40H0Z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+#mzNyHello{margin:12px auto;width:max-content;max-width:92%;padding:9px 22px;border-radius:40px;text-align:center;font-weight:800;color:#fff;background:linear-gradient(120deg,#0d3b66,#1976b8,#0d3b66);border:1px solid var(--ny-ice);box-shadow:inset 0 3px 0 rgba(255,255,255,.8),0 6px 20px rgba(40,140,220,.35)}
+#mzNyHello b{color:var(--ny-gold)}
+@keyframes mzNyBlink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#mzNyLights i{animation:none}}
+</style>
+<script id="mzNyJs">
+(function(){
+var on=false,raf=0,KEY='mzNyEnabled',root=document.documentElement,preview=false;
+try{preview=/[?&]ny=preview/.test(location.search);}catch(e){}
+function el(tag,id,cls){var x=document.createElement(tag);x.id=id;if(cls)x.className=cls;x.setAttribute('aria-hidden','true');return x;}
+function start(){
+  if(on)return;on=true;root.classList.add('mz-ny');
+  var c=el('canvas','mzNySnow','mzny'),l=el('div','mzNyLights','mzny'),d=el('div','mzNyDrift','mzny');
+  var col=['#ff5c6c','#ffd166','#3ddc97','#5cc8ff'],n=Math.min(36,Math.floor(innerWidth/24));
+  for(var i=0;i<n;i++){var b=document.createElement('i');b.style.setProperty('--c',col[i%4]);b.style.setProperty('--d',(i%4)*.6+'s');l.appendChild(b);}
+  document.body.append(c,l,d);
+  var h=el('div','mzNyHello');h.removeAttribute('aria-hidden');h.innerHTML='❄️ كل سنة وأنت طيب 🎄 <b>2027</b> ✨';
+  var nav=document.querySelector('nav');if(nav)nav.after(h);
+  var g=c.getContext('2d'),f=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){c.width=innerWidth;c.height=innerHeight;}size();
+  for(var k=0;k<(innerWidth<600?55:110);k++)f.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2.4+.8,v:Math.random()*.8+.35,p:Math.random()*6});
+  function draw(){
+    if(!on)return;if(c.width!==innerWidth)size();
+    g.clearRect(0,0,c.width,c.height);
+    g.fillStyle=document.body.classList.contains('light-theme')?'rgba(90,160,220,.65)':'rgba(255,255,255,.8)';
+    f.forEach(function(s){s.y+=s.v;s.p+=.012;s.x+=Math.sin(s.p)*.35;if(s.y>c.height){s.y=-5;s.x=Math.random()*c.width;}g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill();});
+    if(!still)raf=requestAnimationFrame(draw);
+  }
+  draw();
+}
+function stop(){
+  on=false;cancelAnimationFrame(raf);root.classList.remove('mz-ny');
+  ['mzNySnow','mzNyLights','mzNyDrift','mzNyHello'].forEach(function(id){var x=document.getElementById(id);if(x)x.remove();});
+}
+function apply(v){try{localStorage.setItem(KEY,v?'1':'0');}catch(e){}(v||preview)?start():stop();}
+try{if(preview||localStorage.getItem(KEY)==='1')start();}catch(e){}
+try{firebase.database().ref('settings/newYearTheme/enabled').on('value',function(s){apply(s.val()===true);},function(){});}catch(e){}
+})();
+</script>
+<!-- MZ-NEWYEAR END -->
 </body>
 </html>
