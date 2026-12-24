@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261215090000">
+    <meta name="mohab-build" content="20261225000000">
     <script>
     (function(){
-      var BUILD='20261215090000';
+      var BUILD='20261225000000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -134,12 +134,6 @@ def('__mz',function(p,k){
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link rel="preload" as="image" href="https://g.top4top.io/p_39146kcfj0.png" referrerpolicy="no-referrer">
     
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script>window.firebase||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-app.js"><\/script>')</script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script>(window.firebase&&firebase.database)||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-database.js"><\/script>')</script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script>(window.firebase&&firebase.auth)||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-auth.js"><\/script>')</script>
     
     <style>
         :root {
@@ -2637,6 +2631,13 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#4a24c4!imp
         </div>
     </div>
 
+<!-- Firebase SDK: loaded here so the first screen can paint before it downloads and runs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script>window.firebase||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-app.js"><\/script>')</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script>(window.firebase&&firebase.database)||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-database.js"><\/script>')</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script>(window.firebase&&firebase.auth)||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-auth.js"><\/script>')</script>
     <script>
         document.addEventListener('contextmenu', event => event.preventDefault()); 
         document.onkeydown = function(e) {
@@ -6223,7 +6224,7 @@ globalGames = data || {};
         <div class="wallet-head"><h2><i class="fas fa-wallet" style="color:var(--primary)"></i> محفظة MOHAB STORE</h2><button class="close-modal" onclick="closeWallet()" aria-label="إغلاق"><i class="fas fa-times"></i></button></div>
         <div id="walletProfile" class="wallet-profile" style="display:none">
           <div class="wallet-profile-avatar-wrap">
-            <img id="walletProfileAvatar" class="wallet-profile-avatar" src="https://picturetolink.com/i/fxSQuDFofH.gif" alt="صورة الملف الشخصي" referrerpolicy="no-referrer" data-fallback-src="https://ui-avatars.com/api/?name=MOHAB+STORE&background=101827&color=67e8f9&size=256">
+            <img loading="lazy" decoding="async" id="walletProfileAvatar" class="wallet-profile-avatar" src="https://picturetolink.com/i/fxSQuDFofH.gif" alt="صورة الملف الشخصي" referrerpolicy="no-referrer" data-fallback-src="https://ui-avatars.com/api/?name=MOHAB+STORE&background=101827&color=67e8f9&size=256">
             <span class="wallet-profile-badge" aria-hidden="true"><i class="fas fa-check"></i></span>
           </div>
           <div class="wallet-profile-title">حسابك في MOHAB STORE</div>
