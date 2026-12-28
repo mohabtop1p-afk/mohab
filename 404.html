@@ -3451,6 +3451,8 @@ box: sv('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8
 smm: sv('<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>'),
 user: sv('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>')
 });
+const B = n => '<i class="fab fa-' + n + '" aria-hidden="true"></i>';
+Object.assign(P, { chat: B('whatsapp'), megaphone: B('whatsapp') + '<i class="fas fa-bullhorn mz-ch" aria-hidden="true"></i>', send: B('telegram'), facebook: B('facebook'), instagram: B('instagram'), youtube: B('youtube') });
 const tones = { smm:'smm', chat:'wa', megaphone:'wa', send:'tg', box:'ord', shield:'sh', facebook:'fb', instagram:'ig', youtube:'yt', star:'st', link:'df', home:'df', user:'df' };
             const pick = s => {
                 const plat = String(s.platform || '').toLowerCase(), name = String(s.name || '');
@@ -5427,7 +5429,7 @@ globalGames = data || {};
         }
         async function mzrSaveImage(d){
             const light=document.body.classList.contains('light-theme');
-            const FONT="'Readex Pro',Tahoma,Arial,sans-serif";
+            const FONT="'Semiona','Readex Pro',Tahoma,Arial,sans-serif";
             try{await Promise.all([document.fonts.load('800 40px "Readex Pro"'),document.fonts.load('500 28px "Readex Pro"')]);}catch(_){}
             const load=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';let done=false;const f=v=>{if(!done){done=true;res(v);}};im.onload=()=>f(im);im.onerror=()=>f(null);setTimeout(()=>f(null),6000);im.src=src;});
             const [logo,gimg]=await Promise.all([load(mzrLogoSrc()),load(d.img)]);
@@ -11033,10 +11035,22 @@ label();btn.onclick=close;
 box.append(link,btn);document.body.appendChild(box);document.body.style.overflow='hidden';
 var t=setInterval(function(){if(document.hidden)return;if(--left<=0)close();else label()},1000);
 };
-img.src=d.image;
+(function wait(){if(document.getElementById('mohabInitialLoader'))setTimeout(wait,200);else img.src=d.image})();
 }
 load(3);
 })();
 </script>
+<style id="mz-glass-font">
+@font-face{font-family:'Semiona';src:local('Semiona'),url('/Semiona.woff2') format('woff2'),url('/Semiona.ttf') format('truetype'),url('/Semiona.otf') format('opentype');font-display:swap}
+html body,html body :not(i):not([class*="fa-"]):not(code):not(pre){font-family:'Semiona','Readex Pro',Tahoma,sans-serif!important}
+html body nav,html body #bottomDock#bottomDock.bottom-nav-dock{background:rgba(34,35,37,.58)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important;border-color:rgba(255,255,255,.13)!important}
+html body.light-theme nav,html body.light-theme #bottomDock#bottomDock.bottom-nav-dock{background:rgba(255,255,255,.62)!important;border-color:rgba(30,30,40,.10)!important}
+html body nav .nav-content :is(.wallet-nav-btn,.theme-toggle-btn,.mz-pts-chip,.currency-toggle,.main-logo),html body nav #currencyBtn#currencyBtn,html body #bottomDock#bottomDock .dock-icon-wrapper,html body :is(.close-modal,.luck-back-btn){background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.18)!important}
+html body.light-theme nav .nav-content :is(.wallet-nav-btn,.theme-toggle-btn,.mz-pts-chip,.currency-toggle,.main-logo),html body.light-theme nav #currencyBtn#currencyBtn,html body.light-theme #bottomDock#bottomDock .dock-icon-wrapper,html body.light-theme :is(.close-modal,.luck-back-btn){background:linear-gradient(145deg,#fff,rgba(255,255,255,.45))!important;border:1px solid rgba(30,30,40,.12)!important}
+html body #bottomDock#bottomDock .dock-icon-wrapper{position:relative;width:38px!important;height:38px!important;display:flex!important;align-items:center;justify-content:center;border-radius:13px!important;flex:none}
+html body #bottomDock#bottomDock .dock-icon-wrapper i.fab{font-size:23px;line-height:1}
+html body #bottomDock#bottomDock .dock-icon-wrapper .mz-ch{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:#7a59c2;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+html body #bottomDock#bottomDock .dock-icon-wrapper .mz-ch::before{vertical-align:0}
+</style>
 </body>
 </html>
