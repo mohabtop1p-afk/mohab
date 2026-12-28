@@ -5666,6 +5666,7 @@ globalGames = data || {};
         setInterval(()=>{if(document.visibilityState==='visible')walletRecheckProcessingOrders(false);},30000);
         async function walletConfirmPurchase(order,launch){
             if(!walletUser){await walletShowNotice('تسجيل الدخول مطلوب','سجّل الدخول إلى حسابك قبل إتمام الشراء.','warning');return;}
+            if(order.autoTopup&&window.mzSantaFree&&await window.mzSantaFree(order.autoTopup)){closeModal('gameModal');return;}
             const priceText=String(order.price||'');
             const match=priceText.replace(/,/g,'').match(/\d+(?:\.\d+)?/);
             const amount=match?Number(match[0]):NaN;
@@ -5682,8 +5683,8 @@ globalGames = data || {};
             const balanceRef=db.ref(`wallet_users/${walletUser.uid}`),walletSnap=await balanceRef.once('value');
             const oldCoupon=(walletSnap.val()||{}).nextDiscount;
             const couponOption=walletDiscountSettings&&walletDiscountSettings.options&&walletDiscountSettings.options[Number(oldCoupon&&oldCoupon.percent)];
-            const couponPercent=walletDiscountSettings.enabled!==false&&walletCouponIsActive(oldCoupon)&&Number(oldCoupon.percent)>=5&&Number(oldCoupon.percent)<=10&&couponOption&&couponOption.enabled!==false&&Number(couponOption.weight)>0?Number(oldCoupon.percent):0;
-            const baseCostEgp=egp0!=null?egp0:Math.round(baseUsd*rate*100)/100,discountEgp=Math.round(baseCostEgp*couponPercent)/100;
+            let couponPercent=walletDiscountSettings.enabled!==false&&walletCouponIsActive(oldCoupon)&&Number(oldCoupon.percent)>=5&&Number(oldCoupon.percent)<=10&&couponOption&&couponOption.enabled!==false&&Number(couponOption.weight)>0?Number(oldCoupon.percent):0;
+            couponPercent=Math.max(couponPercent,window.mzSantaPct||0);const baseCostEgp=egp0!=null?egp0:Math.round(baseUsd*rate*100)/100,discountEgp=Math.round(baseCostEgp*couponPercent)/100;
             const finalCostEgp=Math.max(0,Math.round((baseCostEgp-discountEgp)*100)/100),finalCostUsd=Math.round((finalCostEgp/rate)*10000)/10000;
             const shownAmount=currentCurrency==='USD'?Math.round(finalCostEgp/dispRate*100)/100:finalCostEgp;
             const oldCouponLine=couponPercent?`\n\n🎁 تم تطبيق خصمك ${couponPercent}% وتوفير ${(currentCurrency==='USD'?discountEgp/dispRate:discountEgp).toFixed(2)} ${currentCurrency}.`:'';
@@ -10637,5 +10638,62 @@ try{firebase.database().ref('settings/newYearTheme/enabled').on('value',function
 })();
 </script>
 <!-- MZ-NEWYEAR END -->
+<!-- MZ-SANTA START -->
+<style>
+#snBtn{position:fixed;left:12px;bottom:150px;z-index:9990;border:2px solid #f4c95d;border-radius:30px;background:#b3142c;color:#fff;padding:10px 16px;font:700 14px inherit;cursor:pointer}
+#snPg{position:fixed;inset:0;z-index:99990;overflow:auto;padding:20px 16px;text-align:center;direction:rtl;background:radial-gradient(circle at 50% 25%,#1d4a6b,#071a2e 70%);color:#fff}
+body.light-theme #snPg{background:radial-gradient(circle at 50% 25%,#fff,#cfe6f5 75%);color:#12324a}
+#snPg img{display:block;margin:0 auto;width:min(260px,70vw);filter:drop-shadow(0 14px 18px #0006)}
+#snPg.go img{animation:snJ .5s ease-in-out 4}
+@keyframes snJ{25%{transform:translateY(-22px) rotate(-7deg)}75%{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){#snPg.go img{animation:none}}
+#snPg button,#snPg input,#snPg select{font:inherit;border-radius:12px;padding:11px 18px;margin:5px;border:1px solid #f4c95d}
+#snPg button{background:#b3142c;color:#fff;cursor:pointer}
+#snPg li{list-style:none;padding:6px}
+</style>
+<script>
+(function(){
+var cfg={},btn,pg,D=firebase.database();
+async function api(b){var c=(await D.ref('settings/autoTopupApi').once('value')).val()||{},u=firebase.auth().currentUser;if(!u)throw new Error('سجّل الدخول إلى محفظتك أولاً.');
+ var r=await fetch(c.workerUrl,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify(b)});var d=await r.json();if(!d.status)throw new Error(d.message||'تعذر الاتصال');return d;}
+function el(t,x,p){var e=document.createElement(t);if(x)e.textContent=x;if(p)p.appendChild(e);return e;}
+function discount(){if(cfg.enabled!==true||!firebase.auth().currentUser){window.mzSantaPct=0;window.mzSantaWon=[];return;}api({action:'santa_status'}).then(save,function(){});}
+function save(d){window.mzSantaPct=d.pct;window.mzSantaWon=d.claims.filter(function(c){return c.state==='won';});}
+window.mzSantaFree=async function(a){
+ var p=String(a.service).split('/'),id=p[1]+'/'+(p.length>=4?p.slice(3).join('/'):p[2]);
+ var c=(window.mzSantaWon||[]).find(function(x){return x.extra===id;});if(!c)return false;
+ if(!await walletShowNotice('لديك شحنة مجانية 🎅','استخدم جائزتك على ID: '+a.player_id+'؟ لن يتم خصم أي رصيد.','warning'))return false;
+ window.mzSantaWon=[];
+ try{await api({action:'santa_claim',ref:c.ref,playerId:String(a.player_id),zoneId:String(a.zone_id||'')});await walletShowNotice('تم ✅','تم إرسال شحنتك المجانية.');}
+ catch(e){await walletShowNotice('تعذر الشحن',e.message,'warning');}
+ discount();return true;
+};
+firebase.auth().onAuthStateChanged(discount);
+D.ref('settings/santaEvent').on('value',function(s){
+ cfg=s.val()||{};discount();
+ if(cfg.enabled===true&&!btn){btn=el('button','🎅 حدث بابا نويل',document.body);btn.id='snBtn';btn.onclick=open;}
+ if(cfg.enabled!==true){if(btn){btn.remove();btn=null;}if(pg){pg.remove();pg=null;}}
+},function(){});
+function open(){
+ if(pg)pg.remove();
+ pg=el('div','',document.body);pg.id='snPg';
+ el('button','إغلاق',pg).onclick=function(){pg.remove();pg=null;};
+ el('h2','حدث بابا نويل',pg);
+ var im=el('img','',pg);im.src='/santa.webp';im.alt='بابا نويل';
+ el('p','كل شحن تلقائي مكتمل من المحفظة يمنحك فرصة',pg);
+ var go=el('button','فتح الجائزة',pg),out=el('div','',pg),mine=el('div','',pg);
+ el('h3','الجوائز داخل الحدث',pg);
+ var u=el('ul','',pg);Object.values(cfg.prizes||{}).forEach(function(p){el('li','🎁 '+p.name,u);});
+ function show(){api({action:'santa_status'}).then(function(d){save(d);mine.textContent='';d.claims.forEach(function(c){claim(mine,c);});},function(e){mine.textContent=e.message;});}
+ go.onclick=function(){go.disabled=true;out.textContent='';pg.classList.remove('go');
+  api({action:'santa_spin'}).then(function(d){void pg.offsetWidth;pg.classList.add('go');setTimeout(function(){out.textContent='🎉 كسبت: '+d.prize.name;show();go.disabled=false;},1800);},function(e){out.textContent=e.message;go.disabled=false;});};
+ show();
+}
+function claim(box,c){
+ el('p',c.name+(c.state==='done'?' ✅':c.state==='won'?' — افتح الشحن التلقائي واختر الباقة دي وهتكون مجاناً':c.type==='discount'?'':' (قيد المراجعة)'),box);
+}
+})();
+</script>
+<!-- MZ-SANTA END -->
 </body>
 </html>
