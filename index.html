@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261225000000">
+    <meta name="mohab-build" content="20261228000000">
     <script>
     (function(){
-      var BUILD='20261225000000';
+      var BUILD='20261228000000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -10638,5 +10638,50 @@ try{firebase.database().ref('settings/newYearTheme/enabled').on('value',function
 })();
 </script>
 <!-- MZ-NEWYEAR END -->
+<style id="mohab-redesign-v6">
+/* MOHAB STORE: black + purple presentation layer. Delete this block to revert the look. */
+:root,body:not(.light-theme){--bg-deep:#09090d;--surface:#111118;--surface-hover:#20202e;--surface-border:#2a2738;--primary:#8b5cf6;--primary-glow:rgba(139,92,246,.28);--accent:#a855f7;--text-main:#fff;--text-muted:#a1a1aa;--c-card:#181824;--c-panel:#111118;--mz-card:#181824;--mz-card-2:#20202e;--mz-border:#2a2738;--mz-border-strong:#4a3f6b;--mz-nav-bg:rgba(9,9,13,.88);--v5-card:#181824;--v5-dock-bg:rgba(17,17,24,.90)}
+body{--btn:linear-gradient(135deg,#7c3aed,#9333ea);--ico:linear-gradient(135deg,#c4b5fd,#a855f7);--hair:linear-gradient(155deg,rgba(196,181,253,.28),rgba(139,92,246,.10) 45%,rgba(168,85,247,.32))}
+body:not(.light-theme){--v5-tile-a:rgba(139,92,246,.24);--v5-tile-b:rgba(168,85,247,.10);--v5-ico:#c4b5fd;--v5-lbl:#a1a1aa;background-color:#09090d!important}
+body.light-theme{--accent:#7c3aed;--v5-tile-b:#f3e8ff}
+body:not(.light-theme)::before{background:radial-gradient(560px 380px at 90% -8%,rgba(139,92,246,.18),transparent 70%)!important}
+.announcement-ticker{--ticker-bg:#1b1430}
+
+/* header + search */
+nav{border-bottom-color:var(--mz-border)!important}
+.theme-toggle-btn,.search-box>i{border-radius:50%!important}
+.search-box input{min-height:48px;border-radius:999px!important;border:1px solid var(--mz-border)!important;background:var(--c-card)!important;color:var(--text-main)!important}
+.search-box input:focus{border-color:#8b5cf6!important;box-shadow:0 0 0 3px var(--primary-glow)!important}
+
+/* categories */
+.product-category-chip{min-height:42px;border-radius:999px!important;transition:background-color .2s,border-color .2s}
+.product-category-chip:not(.active){background:var(--c-card)!important;border-color:var(--mz-border)!important}
+.product-category-chip.active{background:var(--btn)!important;border-color:#a855f7!important;color:#fff!important}
+
+/* banners */
+.slider-container{border-radius:22px!important;border:1px solid var(--mz-border);overflow:hidden}
+.slider-dots .active{background:#a855f7!important}
+
+/* product cards */
+.game-card{background:var(--c-card)!important;border:1px solid var(--mz-border)!important;border-radius:20px!important;box-shadow:0 10px 24px -16px rgba(0,0,0,.8)!important;transition:transform .2s,border-color .2s}
+.game-card:active{transform:scale(.98)}
+@media(hover:hover){.game-card:hover{border-color:#8b5cf6!important;transform:translateY(-3px)}}
+.item-price-tag{background:rgba(139,92,246,.14)!important;color:#c4b5fd!important;border-color:rgba(139,92,246,.35)!important}
+body.light-theme .item-price-tag{color:#5b21b6!important}
+
+/* green used as branding / action colour -> purple (success states stay green) */
+.discount-btn,#autoTopupCheckout .auto-submit,.auto-topup-verify-btn:not(.logged-in),.mz-auto-card .option-icon.mz-auto-icon{background:var(--btn)!important;color:#fff!important}
+.auto-topup-option,.auto-topup-pack,.option-card.auto-topup-option.mz-auto-card{border-color:rgba(139,92,246,.4)!important}
+.auto-topup-option .option-icon,.auto-topup-pack .pack-price{color:#a855f7!important}
+#autoTopupCheckout input:focus{border-color:#8b5cf6!important;box-shadow:0 0 0 3px var(--primary-glow)!important}
+.mz-pl{background:linear-gradient(135deg,rgba(139,92,246,.20),rgba(168,85,247,.10))!important}
+
+/* bottom dock: one purple icon family, press + keyboard feedback */
+body #bottomDock [class*="mz-dk-"]{--dk:#a855f7;--dk-rgb:168,85,247}
+body #bottomDock .dock-item:active{transform:scale(.94)!important}
+body #bottomDock .dock-item:focus-visible{background:rgba(139,92,246,.2)!important}
+
+@media(prefers-reduced-motion:reduce){.game-card,.product-category-chip{transition:none!important}.game-card:hover{transform:none!important}}
+</style>
 </body>
 </html>
