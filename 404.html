@@ -10640,43 +10640,57 @@ try{firebase.database().ref('settings/newYearTheme/enabled').on('value',function
 <!-- MZ-SANTA START -->
 <style>
 #snBtn{position:fixed;left:12px;bottom:150px;z-index:9990;border:0;border-radius:30px;background:linear-gradient(135deg,var(--primary),#c2185b);color:#fff;padding:11px 17px;font:700 14px 'Readex Pro',sans-serif;box-shadow:0 8px 24px var(--primary-glow);cursor:pointer}
-#snPg{position:fixed;inset:0;z-index:99990;overflow:hidden auto;direction:rtl;text-align:center;font-family:'Readex Pro',sans-serif;background:radial-gradient(ellipse at 50% 18%,var(--primary-glow),transparent 60%),var(--bg-deep);color:var(--text-main)}
-#snPg .w{position:relative;max-width:460px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 40px}
-#snPg .bar{display:flex;justify-content:space-between}
-#snPg button{font:600 15px 'Readex Pro',sans-serif;border:0;cursor:pointer;border-radius:14px;color:var(--text-main);background:var(--surface);border:1px solid var(--surface-border);padding:11px 15px}
-#snPg h2{font-size:28px;margin:12px 0 4px}
-#snPg .sub{color:var(--text-muted);font-size:13px;margin:0}
-#snPg img{display:block;width:min(330px,86%);margin:6px auto;animation:snF 3.5s ease-in-out infinite}
-#snPg .go{width:100%;padding:16px;font-size:18px;color:#fff;border:0;background:linear-gradient(135deg,var(--primary),#c2185b);box-shadow:0 12px 30px var(--primary-glow)}
-#snPg button:disabled{opacity:.6}
-#snPg .card{background:var(--surface);border:1px solid var(--surface-border);border-radius:18px;padding:14px;margin-top:12px}
+#snPg{position:fixed;inset:0;z-index:99990;overflow:hidden;direction:rtl;font-family:'Readex Pro',sans-serif;color:var(--text-main);background:radial-gradient(circle at 50% 38%,var(--primary-glow),transparent 62%),var(--bg-deep)}
+#snPg *{box-sizing:border-box}
+#snPg button{font-family:inherit;cursor:pointer;color:inherit;border:1px solid var(--surface-border);background:var(--surface)}
+#snPg .w{position:relative;z-index:2;height:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));text-align:center}
+#snPg .bar{display:flex;align-items:center;justify-content:space-between}
+#snPg .bar button{width:42px;height:42px;border-radius:50%;font-size:17px}
+#snPg h2{margin:0;font-size:19px}
+#snPg .stage{flex:1;min-height:0;display:flex;justify-content:center}
+#snPg .stage img{width:100%;height:100%;object-fit:contain;animation:snF 4s ease-in-out infinite}
+#snPg .panel{background:var(--surface);border:1px solid var(--surface-border);border-radius:24px;padding:16px;display:flex;align-items:center;gap:14px;text-align:right}
+#snPg .gift{flex:none;width:72px;height:72px;border-radius:20px;border:0;font-size:30px;color:#fff;background:linear-gradient(135deg,var(--primary),#c2185b);box-shadow:0 8px 26px var(--primary-glow);animation:snP 1.6s ease-in-out infinite}
+#snPg .gift.lock{background:var(--surface-hover);color:var(--text-muted);box-shadow:none;animation:none}
+#snPg .panel b{display:block;font-size:16px;margin-bottom:4px}
+#snPg .panel span,#snPg small{color:var(--text-muted);font-size:12px;line-height:1.7}
+#snPg .dock{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#snPg .dock button{border-radius:16px;padding:13px;font-size:14px;font-weight:600}
+#snPg i{margin-inline-end:6px}
+#snPg .gift i,#snPg .bar i,#snPg .tile i,#snPg .big i{margin:0}
+#snPg .ov{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:#06050dcc}
+#snPg .sheet{width:100%;max-width:440px;max-height:75%;overflow:auto;background:var(--surface);border-radius:28px 28px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));text-align:center;animation:snU .3s ease-out}
 #snPg .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#snPg .grid .card{margin:0;font-size:13px}
-#snPg .card i{display:block;font-size:26px;color:var(--accent);margin-bottom:8px}
-#snPg .ov{position:fixed;inset:0;display:grid;place-content:center;padding:24px;background:#06050de6;color:#fff;z-index:3}
-#snPg .ov i{font-size:110px;color:#ffc94d;filter:drop-shadow(0 0 30px #ffc94d88);animation:snS .35s infinite}
-#snPg .ov.win i{animation:snP .6s both}
-#snPg .ov strong{font-size:24px;margin:18px 0}
-#snPg b.c,#snPg b.s{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;z-index:4;animation:snD linear forwards}
-#snPg b.s{width:5px;height:5px;border-radius:50%;background:#dbe8ff;opacity:.7;z-index:1;animation-iteration-count:infinite}
-@keyframes snF{50%{transform:translateY(-10px)}}
+#snPg .tile{border:1px solid var(--surface-border);border-radius:18px;padding:16px 8px;background:var(--surface-hover);font-size:13px}
+#snPg .tile i{display:block;font-size:28px;color:var(--accent);margin-bottom:10px}
+#snPg .big{font-size:84px;color:#ffc94d;padding:18px;animation:snS .35s infinite}
+#snPg .won .big{animation:snP 1s}
+#snPg b.c,#snPg b.s{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;z-index:6;animation:snD linear forwards}
+#snPg b.s{width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:.5;z-index:1;animation-iteration-count:infinite}
+@keyframes snF{50%{transform:translateY(-8px)}}
+@keyframes snP{50%{transform:scale(1.08)}}
 @keyframes snS{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
-@keyframes snP{from{transform:scale(.2)}60%{transform:scale(1.25)}}
+@keyframes snU{from{transform:translateY(100%)}}
 @keyframes snD{to{transform:translateY(105vh) rotate(720deg)}}
-@media(prefers-reduced-motion:reduce){#snPg *{animation:none!important}#snPg b{display:none}}
+@media(prefers-reduced-motion:reduce){#snPg *{animation:none!important}#snPg b.s,#snPg b.c{display:none}}
 </style>
 <script>
 (function(){
 var cfg={},btn,pg,D=firebase.database();
 function el(t,x,p){var e=document.createElement(t);if(x)e.textContent=x;if(p)p.appendChild(e);return e;}
 function node(){var u=firebase.auth().currentUser;if(!u)throw new Error('سجّل الدخول إلى محفظتك أولاً.');return {uid:u.uid,path:'wallet_users/'+u.uid+'/santa/'};}
-async function status(){var n=node(),all=(await D.ref(n.path+'claims').once('value')).val()||{};
+async function status(){var n=node();var pend=(await D.ref(n.path+'claims').once('value')).val()||{};for(var k in pend)if(pend[k].type==='money'&&pend[k].state==='won')await credit(k);var all=(await D.ref(n.path+'claims').once('value')).val()||{};
  var claims=Object.keys(all).map(function(k){return Object.assign({ref:k},all[k]);});
  var pct=claims.filter(function(c){return c.type==='discount'&&Date.now()-c.at<(Number(c.extra)||1)*864e5;}).reduce(function(m,c){return Math.max(m,Math.min(90,Number(c.value)||0));},0);
  return {claims:claims,pct:pct};}
-async function spin(){var n=node();
+async function eligible(){var n=node();
  var orders=(await D.ref('wallet_orders/'+n.uid).once('value')).val()||{},used=(await D.ref(n.path+'used').once('value')).val()||{};
- var key=Object.keys(orders).find(function(k){var o=orders[k];return !used[k]&&o.autoTopup===true&&Number(o.chargedAmountEgp)>0&&Number(o.createdAt)>=cfg.since&&['completed','shipped','approved','done','success'].indexOf(o.status)>=0;});
+ return Object.keys(orders).find(function(k){var o=orders[k];return !used[k]&&o.autoTopup===true&&Number(o.chargedAmountEgp)>0&&Number(o.createdAt)>=cfg.since&&['completed','shipped','approved','done','success'].indexOf(o.status)>=0;});}
+async function credit(ref){var n=node(),rate=50;try{rate=Number(walletFxRate)||50;}catch(e){}
+ await D.ref('wallet_users/'+n.uid).transaction(function(u){if(u===null)return u;var c=u.santa&&u.santa.claims&&u.santa.claims[ref];if(!c||c.state!=='won'||c.type!=='money'||!(Number(c.extra)>0))return;
+  var egp=Number.isFinite(Number(u.balanceEgp))?Number(u.balanceEgp):Number(u.balanceUsd||0)*rate;u.balanceEgp=Math.round((egp+Number(c.extra))*100)/100;u.balanceUsd=Math.round(u.balanceEgp/rate*10000)/10000;u.updatedAt=Date.now();c.state='done';return u;});}
+async function spin(){var n=node();
+ var key=await eligible();
  if(!key)throw new Error('لا توجد فرصة حالياً. اشحن تلقائي من المحفظة وانتظر اكتمال الطلب.');
  if(!(await D.ref(n.path+'used/'+key).transaction(function(v){return v?undefined:true;})).committed)throw new Error('الفرصة اتستخدمت بالفعل.');
  var pool=Object.values(cfg.prizes||{}).filter(function(p){return p.weight>0;});
@@ -10684,7 +10698,7 @@ async function spin(){var n=node();
   while(i<pool.length-1&&(x-=pool[i].weight)>=0)i++;
   var p=pool[i],ok=p.stock==null;
   if(!ok){try{ok=(await D.ref('santaStock/'+p.id).transaction(function(v){return (v||0)<p.stock?(v||0)+1:undefined;})).committed;}catch(e){console.warn(e);}}
-  if(ok){var c=Object.assign({},p,{at:Date.now(),state:['free','ff','pubg'].indexOf(p.type)>=0?'won':p.type==='other'?'review':'done'});await D.ref(n.path+'claims/'+key).set(c);return {prize:c};}
+  if(ok){var c=Object.assign({},p,{at:Date.now(),state:['free','ff','pubg','money'].indexOf(p.type)>=0?'won':p.type==='other'?'review':'done'});await D.ref(n.path+'claims/'+key).set(c);if(p.type==='money'){await credit(key);c.state='done';}return {prize:c};}
   pool.splice(i,1);}
  await D.ref(n.path+'used/'+key).remove();throw new Error('لا توجد جوائز متاحة الآن.');}
 function discount(){if(cfg.enabled!==true||!firebase.auth().currentUser){window.mzSantaPct=0;window.mzSantaWon=[];return;}status().then(save,function(){});}
@@ -10701,45 +10715,52 @@ firebase.auth().onAuthStateChanged(discount);
 D.ref('settings/santaEvent').on('value',function(s){
  cfg=s.val()||{};discount();
  if(cfg.enabled===true&&!btn){btn=el('button','🎅 حدث بابا نويل',document.body);btn.id='snBtn';btn.onclick=open;}
- if(cfg.enabled!==true){if(btn){btn.remove();btn=null;}close();}
+ if(cfg.enabled!==true){if(btn){btn.remove();btn=null;}teardown();}
 },function(){});
-var ac,mute=false;try{mute=localStorage.getItem('snMute')==='1';}catch(e){}
-function hush(){if(ac){ac.close();ac=null;}}
-function play(notes,step){if(mute)return;try{hush();ac=new (window.AudioContext||window.webkitAudioContext)();var t=ac.currentTime+.05;
- notes.forEach(function(f,n){if(!f)return;var o=ac.createOscillator(),g=ac.createGain(),at=t+n*step;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,at);g.gain.exponentialRampToValueAtTime(.001,at+step*1.6);o.connect(g);g.connect(ac.destination);o.start(at);o.stop(at+step*1.7);});}catch(e){}}
-var JINGLE=[659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0,698,698,698,698,698,659,659,659,659,587,587,659,587,0,784],WIN=[523,659,784,1047,0,784,1047,1319];
-function rain(n,snow){for(var i=0;i<n;i++){var b=el('b','',pg);b.className=snow?'s':'c';b.style.left=Math.random()*100+'%';b.style.animationDuration=(snow?6+Math.random()*7:1.6+Math.random()*1.8)+'s';b.style.animationDelay=Math.random()*(snow?6:.6)+'s';
- if(!snow){b.style.background=['#7c4dff','#c2185b','#ffc94d','#2ec4b6'][i%4];b.onanimationend=function(){this.remove();};}}}
+var ac,timer,mute=false;try{mute=localStorage.getItem('snMute')==='1';}catch(e){}
+var SONG=[659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0,698,698,698,698,698,659,659,659,659,587,587,659,587,0,784,0,659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0,698,698,698,698,698,659,659,659,784,784,698,587,523,0,0,0];
+function tone(f,at,len,vol,type){var o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g);g.connect(ac.destination);o.start(at);o.stop(at+len);}
+function loop(){var t=ac.currentTime+.05;SONG.forEach(function(f,n){if(f)tone(f,t+n*.21,.34,.09);if(n%4===0)tone([131,175,196][(n/16|0)%3],t+n*.21,.7,.07,'sine');});timer=setTimeout(loop,SONG.length*210);}
+function hush(){clearTimeout(timer);if(ac){ac.close();ac=null;}}
+function music(){hush();if(mute||!pg)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();loop();}catch(e){}}
+function fanfare(){if(ac)[523,659,784,1047,784,1047,1319].forEach(function(f,n){tone(f,ac.currentTime+n*.12,.4,.2);});}
+document.addEventListener('visibilitychange',function(){if(ac)document.hidden?ac.suspend():ac.resume();});
+var ICON={free:'fa-gem',ff:'fa-gem',pubg:'fa-gem',discount:'fa-percent',money:'fa-wallet',other:'fa-gift'};
 function icon(c,p){var i=el('i','',p);i.className='fas '+c;return i;}
-var ICON={free:'fa-gem',ff:'fa-gem',pubg:'fa-gem',discount:'fa-percent'};
-function close(){hush();if(pg){pg.remove();pg=null;}}
+function button(ic,text,p,label){var b=el('button','',p);b.type='button';icon(ic,b);if(text)b.appendChild(document.createTextNode(text));if(label)b.setAttribute('aria-label',label);return b;}
+function rain(n,snow){for(var i=0;i<n;i++){var b=el('b','',pg);b.className=snow?'s':'c';b.style.left=Math.random()*100+'%';b.style.animationDuration=(snow?7+Math.random()*7:1.6+Math.random()*1.8)+'s';b.style.animationDelay=Math.random()*(snow?7:.6)+'s';
+ if(!snow){b.style.background=['#7c4dff','#c2185b','#ffc94d','#2ec4b6'][i%4];b.onanimationend=function(){this.remove();};}}}
+var layer=0,sheetEl=null,busy=false,refresh=function(){};
+function drop(){if(sheetEl){sheetEl.remove();sheetEl=null;}}
+function teardown(){drop();hush();if(pg){pg.remove();pg=null;}layer=0;}
+window.addEventListener('popstate',function(e){if(!layer)return;e.stopImmediatePropagation();
+ if(busy){history.pushState({sn:2},'');return;}
+ if(layer===2){drop();layer=1;refresh();}else teardown();},true);
+function back(){if(!busy)history.back();}
+function sheet(title){drop();if(layer<2){history.pushState({sn:2},'');layer=2;}
+ sheetEl=el('div','',pg);sheetEl.className='ov';sheetEl.onclick=function(e){if(e.target===sheetEl)back();};
+ var s=el('div','',sheetEl);s.className='sheet';if(title)el('h2',title,s);return s;}
+function tiles(s,list,note){var g=el('div','',s);g.className='grid';list.forEach(function(p){var t=el('div','',g);t.className='tile';icon(ICON[p.type]||'fa-gift',t);el('div',p.name,t);if(note)el('small',note(p),t);});}
+function note(c){if(c.state==='review')return 'قيد المراجعة';if(c.type==='money')return c.state==='done'?'اتضاف لمحفظتك':'جاري الإضافة';if(c.type==='discount')return 'خصمك بيتطبق وقت الشراء';return c.state==='won'?'اختر الباقة في الشحن التلقائي':'تم الاستخدام';}
 function open(){
- close();pg=el('div','',document.body);pg.id='snPg';rain(24,true);
+ teardown();pg=el('div','',document.body);pg.id='snPg';history.pushState({sn:1},'');layer=1;rain(22,true);
  var w=el('div','',pg);w.className='w';var bar=el('div','',w);bar.className='bar';
- var x=el('button','',bar);icon('fa-xmark',x);x.setAttribute('aria-label','إغلاق');x.onclick=close;
- var m=el('button','',bar);m.setAttribute('aria-label','الصوت');
- function speaker(){m.textContent='';icon(mute?'fa-volume-xmark':'fa-volume-high',m);}speaker();
- m.onclick=function(){mute=!mute;try{localStorage.setItem('snMute',mute?'1':'0');}catch(e){}speaker();if(mute)hush();else play(JINGLE,.2);};
- el('h2','عيدية رأس السنة',w);el('p','كل شحن تلقائي مكتمل من المحفظة يمنحك فرصة',w).className='sub';
- var im=el('img','',w);im.alt='بابا نويل';im.onerror=function(){if(!im.dataset.r){im.dataset.r=1;im.src='santa.webp';}else im.remove();};im.src='/santa.webp';
- var go=el('button','افتح العيدية',w);go.className='go';
- var msg=el('p','',w);msg.setAttribute('role','status');var mine=el('div','',w);
- el('h3','الجوائز داخل الحدث',w);var g=el('div','',w);g.className='grid';
- var all=Object.values(cfg.prizes||{});all.forEach(function(p){var c=el('div','',g);c.className='card';icon(ICON[p.type]||'fa-gift',c);el('span',p.name,c);});
- if(!all.length)el('p','الجوائز هتظهر هنا قريباً',w).className='sub';
- function err(e){return /permission/i.test(e.message)?'تعذر فتح العيدية، تواصل مع الدعم.':e.message;}
- function show(){status().then(function(d){save(d);mine.textContent='';d.claims.forEach(function(c){claim(mine,c);});},function(e){msg.textContent=err(e);});}
- go.onclick=function(){go.disabled=true;msg.textContent='';
-  var ov=el('div','',pg);ov.className='ov';icon('fa-gift',ov);var t=el('strong','جاري فتح العيدية...',ov);
-  play([392,440,494,523,587,659,698,784],.18);
-  var wait=new Promise(function(r){setTimeout(r,1600);});
-  Promise.all([spin(),wait]).then(function(a){if(!pg)return;var p=a[0].prize;ov.className='ov win';ov.firstChild.className='fas '+(ICON[p.type]||'fa-gift');t.textContent='مبروك! كسبت '+p.name;rain(70);play(WIN,.14);
-   var ok=el('button','تمام',ov);ok.onclick=function(){ov.remove();go.disabled=false;show();};},
-  function(e){hush();ov.remove();msg.textContent=err(e);go.disabled=false;});};
- play(JINGLE,.2);show();
-}
-function claim(box,c){
- var d=el('div','',box);d.className='card';el('span',c.name+(c.state==='done'?' ✅':c.state==='won'?': افتح الشحن التلقائي واختر الباقة دي وهتكون مجاناً':c.type==='discount'?'':' (قيد المراجعة)'),d);
+ button('fa-arrow-right','',bar,'رجوع').onclick=back;el('h2','عيدية رأس السنة',bar);
+ var m=button('fa-volume-high','',bar,'الصوت');function speaker(){m.firstChild.className='fas '+(mute?'fa-volume-xmark':'fa-volume-high');}speaker();
+ m.onclick=function(){mute=!mute;try{localStorage.setItem('snMute',mute?'1':'0');}catch(e){}speaker();music();};
+ var st=el('div','',w);st.className='stage';var im=el('img','',st);im.alt='بابا نويل';im.onerror=function(){if(!im.dataset.r){im.dataset.r=1;im.src='santa.webp';}};im.src='/santa.webp';
+ var panel=el('div','',w);panel.className='panel';var gift=button('fa-lock','',panel,'افتح العيدية');gift.className='gift lock';
+ var txt=el('div','',panel),title=el('b','جاري التحقق...',txt),sub=el('span','',txt);
+ var dock=el('div','',w);dock.className='dock';var mine=[],can=false;
+ button('fa-gifts',' الجوائز',dock).onclick=function(){var s=sheet('جوائز الحدث'),all=Object.values(cfg.prizes||{});if(all.length)tiles(s,all);else el('small','لسه مفيش جوائز مضافة',s);};
+ button('fa-box-open',' هداياي',dock).onclick=function(){var s=sheet('هداياك');if(mine.length)tiles(s,mine,note);else el('small','لسه ما كسبتش جوائز',s);};
+ function paint(ok,a,b){can=ok;gift.className='gift'+(ok?'':' lock');gift.firstChild.className='fas '+(ok?'fa-gift':'fa-lock');title.textContent=a;sub.textContent=b;}
+ function fail(e){paint(false,'العيدية مقفولة',/permission/i.test(e.message)?'تعذر التحقق، تواصل مع الدعم.':e.message);}
+ refresh=function(){status().then(function(d){save(d);mine=d.claims;return eligible();}).then(function(key){if(key)paint(true,'فرصتك جاهزة','اضغط على الصندوق وافتح العيدية');else paint(false,'العيدية مقفولة','اشحن جواهر أو شدات تلقائي من المحفظة، وأول ما الطلب يكتمل هتتفتح.');},fail);};
+ gift.onclick=function(){if(!can||busy)return;var s=sheet(),big=el('div','',s);big.className='big';var ic=icon('fa-gift',big),t=el('h2','جاري فتح العيدية...',s);busy=true;
+  Promise.all([spin(),new Promise(function(r){setTimeout(r,1800);})]).then(function(a){busy=false;if(!pg)return;var p=a[0].prize;s.classList.add('won');ic.className='fas '+(ICON[p.type]||'fa-gift');t.textContent='مبروك! كسبت '+p.name;el('small',note(p),s);rain(70);fanfare();refresh();},
+  function(e){busy=false;t.textContent=e.message;ic.className='fas fa-circle-exclamation';s.classList.add('won');});};
+ music();refresh();
 }
 })();
 </script>
