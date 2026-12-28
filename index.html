@@ -5430,7 +5430,7 @@ globalGames = data || {};
         }
         async function mzrSaveImage(d){
             const light=document.body.classList.contains('light-theme');
-            const FONT="'Semiona','Readex Pro',Tahoma,Arial,sans-serif";
+            const FONT="'IBM Plex Sans Arabic','Readex Pro',Tahoma,Arial,sans-serif";
             try{await Promise.all([document.fonts.load('800 40px "Readex Pro"'),document.fonts.load('500 28px "Readex Pro"')]);}catch(_){}
             const load=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';let done=false;const f=v=>{if(!done){done=true;res(v);}};im.onload=()=>f(im);im.onerror=()=>f(null);setTimeout(()=>f(null),6000);im.src=src;});
             const [logo,gimg]=await Promise.all([load(mzrLogoSrc()),load(d.img)]);
@@ -11058,6 +11058,12 @@ html body #bottomDock#bottomDock .dock-icon-wrapper i{background:none!important;
 html body #bottomDock#bottomDock #mzHomeDock .dock-icon-wrapper i{color:var(--mzx-accent)!important}
 html body #bottomDock#bottomDock .dock-icon-wrapper i.mz-ch{background:#7a59c2!important;color:#fff!important}
 html body #mzSplash#mzSplash button{font-family:'Semiona','Readex Pro',Tahoma,sans-serif!important;font-weight:700;color:#fff!important;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),rgba(20,20,24,.38)!important;border:1px solid rgba(255,255,255,.38)!important;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.3);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400&display=swap">
+<style id="mz-thin-v13">
+html body,html body :not(i):not([class*="fa-"]):not(code):not(pre){font-family:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif!important;font-weight:300!important}
+html body :is(h1,h2,h3,.modal-title,.luck-page-title,.luck-feature-title),html body :is(h1,h2,h3,.modal-title,.luck-feature-title) :not(i):not([class*="fa-"]){font-weight:400!important}
+html body #mzSplash#mzSplash button{min-height:32px;padding:0 13px;top:calc(12px + env(safe-area-inset-top,0px));left:12px;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif!important;font-size:12.5px;font-weight:400!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.32)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 </style>
 </body>
 </html>
