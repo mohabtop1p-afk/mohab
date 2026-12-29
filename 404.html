@@ -134,12 +134,6 @@ def('__mz',function(p,k){
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link rel="preload" as="image" href="https://g.top4top.io/p_39146kcfj0.png" referrerpolicy="no-referrer">
     
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script>window.firebase||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-app.js"><\/script>')</script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script>(window.firebase&&firebase.database)||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-database.js"><\/script>')</script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script>(window.firebase&&firebase.auth)||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-auth.js"><\/script>')</script>
     
     <style>
         :root {
@@ -2157,6 +2151,9 @@ body.light-theme .mzg-filter button{background:#f3efff;border-color:#d9ccff}
 body.light-theme .mzg-filter button.on{color:#fff}
 @media(min-width:520px){.mzg-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400&display=swap">
+<style id="mz-font-early">html body,html body :not(i):not([class*="fa-"]):not(code):not(pre){font-family:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif!important;font-weight:300!important}</style>
 </head>
 <body>
 
@@ -2637,6 +2634,13 @@ body.light-theme .wallet-nav-btn.wnb-loading #walletNavBalance{color:#50348d!imp
         </div>
     </div>
 
+<!-- Firebase SDK: loaded here so the first screen can paint before it downloads and runs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script>window.firebase||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-app.js"><\/script>')</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script>(window.firebase&&firebase.database)||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-database.js"><\/script>')</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script>(window.firebase&&firebase.auth)||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-auth.js"><\/script>')</script>
     <script>
         document.addEventListener('contextmenu', event => event.preventDefault()); 
         document.onkeydown = function(e) {
@@ -6226,7 +6230,7 @@ return cv;
         <div class="wallet-head"><h2><i class="fas fa-wallet" style="color:var(--primary)"></i> محفظة MOHAB STORE</h2><button class="close-modal" onclick="closeWallet()" aria-label="إغلاق"><i class="fas fa-times"></i></button></div>
         <div id="walletProfile" class="wallet-profile" style="display:none">
           <div class="wallet-profile-avatar-wrap">
-            <img decoding=async loading=lazy id="walletProfileAvatar" class="wallet-profile-avatar" src="https://picturetolink.com/i/fxSQuDFofH.gif" alt="صورة الملف الشخصي" referrerpolicy="no-referrer" data-fallback-src="https://ui-avatars.com/api/?name=MOHAB+STORE&background=101827&color=67e8f9&size=256">
+            <img loading="lazy" decoding="async" id="walletProfileAvatar" class="wallet-profile-avatar" src="https://picturetolink.com/i/fxSQuDFofH.gif" alt="صورة الملف الشخصي" referrerpolicy="no-referrer" data-fallback-src="https://ui-avatars.com/api/?name=MOHAB+STORE&background=101827&color=67e8f9&size=256">
             <span class="wallet-profile-badge" aria-hidden="true"><i class="fas fa-check"></i></span>
           </div>
           <div class="wallet-profile-title">حسابك في MOHAB STORE</div>
@@ -11000,6 +11004,14 @@ html body #bottomDock .dock-icon-wrapper .lc{font-size:23px;line-height:1;font-s
 #mzSplash a,#mzSplash img{display:block;width:100%;height:100%}
 #mzSplash img{object-fit:contain}#mzSplash img.tall{object-fit:cover}
 #mzSplash button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:14px;min-height:42px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(24,25,27,.8);color:#fff;font:700 15px 'Readex Pro',Tahoma,sans-serif}
+#mzSplash{animation:mzSpFade .45s ease both}
+#mzSplash img{animation:mzSpIn .6s cubic-bezier(.22,.8,.3,1) both}
+#mzSplash.mz-out{opacity:0;pointer-events:none;animation:mzSpOut .4s ease both}
+#mzSplash.mz-out img{transform:scale(.98);animation:none;transition:transform .4s ease}
+@keyframes mzSpFade{from{opacity:0}to{opacity:1}}
+@keyframes mzSpOut{from{opacity:1}to{opacity:0}}
+@keyframes mzSpIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#mzSplash img{animation:none}}
 </style>
 <script id="mz-splash-js">
 (function(){
@@ -11030,7 +11042,7 @@ link.appendChild(img);
 var btn=document.createElement('button');btn.type='button';
 var left=Math.max(1,parseInt(d.duration,10)||10),old=document.body.style.overflow;
 function label(){btn.textContent='تخطي ('+left+')'}
-function close(){clearInterval(t);box.remove();document.body.style.overflow=old}
+function close(){clearInterval(t);box.classList.add('mz-out');document.body.style.overflow=old;setTimeout(function(){box.remove()},420)}
 label();btn.onclick=close;
 box.append(link,btn);document.body.appendChild(box);document.body.style.overflow='hidden';
 var t=setInterval(function(){if(document.hidden)return;if(--left<=0)close();else label()},1000);
@@ -11041,8 +11053,7 @@ load(3);
 })();
 </script>
 <style id="mz-glass-font">
-@font-face{font-family:'Semiona';src:local('Semiona'),url('/Semiona.woff2') format('woff2'),url('/Semiona.ttf') format('truetype'),url('/Semiona.otf') format('opentype');font-display:swap}
-html body,html body :not(i):not([class*="fa-"]):not(code):not(pre){font-family:'Semiona','Readex Pro',Tahoma,sans-serif!important}
+html body,html body :not(i):not([class*="fa-"]):not(code):not(pre){font-family:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif!important}
 html body nav,html body #bottomDock#bottomDock.bottom-nav-dock{background:rgba(34,35,37,.58)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important;border-color:rgba(255,255,255,.13)!important}
 html body.light-theme nav,html body.light-theme #bottomDock#bottomDock.bottom-nav-dock{background:rgba(255,255,255,.62)!important;border-color:rgba(30,30,40,.10)!important}
 html body nav .nav-content :is(.wallet-nav-btn,.theme-toggle-btn,.mz-pts-chip,.currency-toggle,.main-logo),html body nav #currencyBtn#currencyBtn,html body #bottomDock#bottomDock .dock-icon-wrapper,html body :is(.close-modal,.luck-back-btn){background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.18)!important}
@@ -11056,7 +11067,7 @@ html body #bottomDock#bottomDock .dock-icon-wrapper .mz-ch::before{vertical-alig
 html body #bottomDock#bottomDock .dock-icon-wrapper i{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--mzx-text)!important;-webkit-text-fill-color:currentColor!important}
 html body #bottomDock#bottomDock #mzHomeDock .dock-icon-wrapper i{color:var(--mzx-accent)!important}
 html body #bottomDock#bottomDock .dock-icon-wrapper i.mz-ch{background:#7a59c2!important;color:#fff!important}
-html body #mzSplash#mzSplash button{font-family:'Semiona','Readex Pro',Tahoma,sans-serif!important;font-weight:700;color:#fff!important;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),rgba(20,20,24,.38)!important;border:1px solid rgba(255,255,255,.38)!important;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.3);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+html body #mzSplash#mzSplash button{font-family:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif!important;font-weight:700;color:#fff!important;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),rgba(20,20,24,.38)!important;border:1px solid rgba(255,255,255,.38)!important;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.3);text-shadow:0 1px 3px rgba(0,0,0,.6)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400&display=swap">
 <style id="mz-thin-v13">
@@ -11064,5 +11075,61 @@ html body,html body :not(i):not([class*="fa-"]):not(code):not(pre){font-family:'
 html body :is(h1,h2,h3,.modal-title,.luck-page-title,.luck-feature-title),html body :is(h1,h2,h3,.modal-title,.luck-feature-title) :not(i):not([class*="fa-"]){font-weight:400!important}
 html body #mzSplash#mzSplash button{min-height:32px;padding:0 13px;top:calc(12px + env(safe-area-inset-top,0px));left:12px;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif!important;font-size:12.5px;font-weight:400!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.32)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 </style>
+<style id="mz-text-color">
+html.mz-noT *{transition:none!important}
+html body input::placeholder,html body textarea::placeholder{color:#d4d4d8!important;opacity:1}
+html body.light-theme input::placeholder,html body.light-theme textarea::placeholder{color:#333!important}
+</style>
+<script id="mz-text-color-js">
+(function(){
+/* يغيّر النص الأسود/الرمادي/الأبيض فقط، والألوان المميزة (أسعار، تنبيهات) تفضل كما هي */
+var MARK='data-mz-tc',queue=new Set(),timer=0;
+function rgb(c){var m=String(c).match(/[\d.]+/g);return m&&/^rgb/.test(c)?[+m[0],+m[1],+m[2],m[3]===undefined?1:+m[3]]:null}
+function background(el){
+  var layers=[],base=document.body.classList.contains('light-theme')?[244,247,251]:[24,25,27];
+  for(;el&&el!==document.documentElement;el=el.parentElement){
+    var cs=getComputedStyle(el),c=rgb(cs.backgroundColor),g=cs.backgroundImage;
+    if(g.indexOf('gradient')>-1&&g.indexOf('url(')<0){
+      var st=(g.match(/rgba?\([^)]*\)/g)||[]).map(rgb).filter(function(x){return x&&x[3]>.5});
+      if(st.length){layers.push([0,1,2].map(function(i){return st.reduce(function(t,x){return t+x[i]},0)/st.length}).concat(1));break}
+    }
+    if(c&&c[3]>0){layers.push(c);if(c[3]>=.95)break}
+  }
+  for(var i=layers.length-1;i>=0;i--){var l=layers[i];base=base.map(function(v,k){return l[k]*l[3]+v*(1-l[3])})}
+  return base;
+}
+function run(){
+  timer=0;var roots=Array.from(queue);queue.clear();var set=new Set();
+  roots.forEach(function(r){if(!r.isConnected)return;set.add(r);r.querySelectorAll('*').forEach(function(e){set.add(e)})});
+  var els=Array.from(set).filter(function(e){
+    if(!(e instanceof HTMLElement)||/^(SCRIPT|STYLE|I|IMG|BR)$/.test(e.tagName)||e.closest('#mzSplash'))return false;
+    return /^(INPUT|TEXTAREA|SELECT|OPTION)$/.test(e.tagName)||Array.from(e.childNodes).some(function(n){return n.nodeType===3&&n.textContent.trim()});
+  });
+  var root=document.documentElement;root.classList.add('mz-noT');
+  els.forEach(function(e){if(e.hasAttribute(MARK)){e.style.removeProperty('color');e.style.removeProperty('-webkit-text-fill-color');var o=e.getAttribute(MARK);if(o)e.style.color=o;e.removeAttribute(MARK)}});
+  var out=[];
+  els.forEach(function(e){
+    var cs=getComputedStyle(e),c=rgb(cs.color);
+    if(!c||String(cs.webkitBackgroundClip).indexOf('text')>-1)return;
+    var max=Math.max(c[0],c[1],c[2]),min=Math.min(c[0],c[1],c[2]);
+    if(max-min>60&&max>90)return; /* لون مميز */
+    var b=background(e),lum=.299*b[0]+.587*b[1]+.114*b[2];
+    out.push([e,lum>150?'#111111':'#ffffff']);
+  });
+  out.forEach(function(p){var e=p[0];e.setAttribute(MARK,e.style.color);e.style.setProperty('color',p[1],'important');e.style.setProperty('-webkit-text-fill-color',p[1],'important')});
+  void root.offsetWidth;root.classList.remove('mz-noT');
+}
+function add(n){if(n){queue.add(n);if(!timer)timer=setTimeout(run,60)}}
+function start(){
+  add(document.body);
+  new MutationObserver(function(list){list.forEach(function(m){
+    if(m.type==='attributes')add(m.target);
+    else if(m.addedNodes.length)add(m.target);
+  })}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  window.addEventListener('load',function(){add(document.body)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body>
 </html>
