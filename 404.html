@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261228010000">
+    <meta name="mohab-build" content="20261230120000">
     <script>
     (function(){
-      var BUILD='20261228010000';
+      var BUILD='20261230120000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -5321,7 +5321,8 @@ globalGames = data || {};
 
         async function walletRefundAutoTopupOnce(balanceRef,orderRef,orderKey,amountEgp){
             const refundKey=String(orderKey||'').replace(/[.#$\[\]\/]/g,'_');
-            const tx=await balanceRef.transaction(current=>{
+            let tx={committed:false};
+            try{tx=await balanceRef.transaction(current=>{
                 if(!current||typeof current!=='object')return;
                 current.autoTopupRefunds=current.autoTopupRefunds&&typeof current.autoTopupRefunds==='object'?current.autoTopupRefunds:{};
                 if(current.autoTopupRefunds[refundKey])return;
@@ -5331,7 +5332,7 @@ globalGames = data || {};
                 current.autoTopupRefunds[refundKey]=true;
                 current.updatedAt=Date.now();
                 return current;
-            });
+            });}catch(e){console.warn('refund needs admin',e&&e.code);}
             if(tx.committed){const v=tx.snapshot.val()||{};walletBalanceLoaded=true;walletBalanceEgp=Number(v.balanceEgp||0);walletBalanceUsd=Number(v.balanceUsd||0);walletDisplayBalance();}
             await orderRef.update({status:'rejected',refundIssued:tx.committed,refundAmountEgp:Number(amountEgp||0),topupError:'المنتج غير متوفر الآن',updatedAt:firebase.database.ServerValue.TIMESTAMP,topupUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
             return tx.committed;
@@ -5699,18 +5700,19 @@ return cv;
             let orderRef=null,code='';
             try{
                 const nextCoupon=couponPercent>0?null:walletChooseNextDiscount();
+                const newOrderRef=db.ref(`wallet_orders/${walletUser.uid}`).push();
                 const result=await balanceRef.transaction(current=>{
                     if(!current||typeof current!=='object')return;
                     const balanceEgp=Number.isFinite(Number(current.balanceEgp))?Number(current.balanceEgp):Number(current.balanceUsd||0)*rate;
                     if(balanceEgp+0.0000001<finalCostEgp)return;
                     current.balanceEgp=Math.round((balanceEgp-finalCostEgp)*100)/100;current.balanceUsd=Math.round((current.balanceEgp/rate)*10000)/10000;
-                    current.lastDiscountUsed=couponPercent?{percent:couponPercent,usedAt:Date.now()}:current.lastDiscountUsed||null;current.nextDiscount=nextCoupon;current.updatedAt=Date.now();return current;
+                    current.lastDiscountUsed=couponPercent?{percent:couponPercent,usedAt:Date.now()}:current.lastDiscountUsed||null;current.nextDiscount=nextCoupon;current.lastCharge={id:newOrderRef.key,amount:finalCostEgp};current.updatedAt=Date.now();return current;
                 });
                 if(!result.committed){if(showTopupLoader){await walletShowTopupResult('failure','','','رصيد المحفظة غير كافٍ أو تعذر تأكيد العملية. لم يتم إرسال طلب الشحن.','تعذر إتمام الطلب');walletSetAutoTopupLoading(false);}else{await walletShowNotice('تعذر إتمام الطلب','رصيد المحفظة غير كافٍ أو تعذر تأكيد العملية. لم يتم إرسال طلب الشحن.','warning');}return;}
                 code='MWP-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-                orderRef=db.ref(`wallet_orders/${walletUser.uid}`).push();
+                orderRef=newOrderRef;
                 const auto=order.autoTopup||null;
-                await orderRef.set({code,uid:walletUser.uid,email:walletUser.email||'',displayName:walletUser.displayName||'',game:order.gameName,pack:order.packName,price:order.price,originalPrice:order.price,chargedAmountEgp:finalCostEgp,chargedAmountUsd:finalCostUsd,discountPercent:couponPercent,discountAmountEgp:discountEgp,currency,costUsd:finalCostUsd,method:order.method,...(order.cartItems?(window.mzcOnOrderPlaced&&window.mzcOnOrderPlaced(order),{isCart:true,cartItems:order.cartItems,itemsCount:order.cartCount||order.cartItems.length}):{}),status:auto?'paid':'paid',paymentType:'wallet',createdAt:firebase.database.ServerValue.TIMESTAMP,...(auto?{serviceId:String(auto.service),playerId:String(auto.player_id),zoneId:String(auto.zone_id||''),parameters:auto.parameters||{},autoTopup:true,gameCode:String(auto.game_code||''),gameAccountKey:String(auto.account_key||''),playerLabel:String(auto.player_label||'Player ID'),playerNickname:String(auto.nickname||''),playerIdVerified:!!auto.verified,serverName:String(auto.server_name||'')}: {})});
+                await orderRef.set({code,uid:walletUser.uid,email:walletUser.email||'',displayName:walletUser.displayName||'',game:order.gameName,pack:order.packName,price:order.price,originalPrice:order.price,chargedAmountEgp:finalCostEgp,chargedAmountUsd:finalCostUsd,discountPercent:couponPercent,discountAmountEgp:discountEgp,currency,costUsd:finalCostUsd,method:order.method,...(order.cartItems?(window.mzcOnOrderPlaced&&window.mzcOnOrderPlaced(order),{isCart:true,cartItems:order.cartItems,itemsCount:order.cartCount||order.cartItems.length}):{}),status:auto?'paid':'paid',paymentType:'wallet',createdAt:firebase.database.ServerValue.TIMESTAMP,...(auto?{serviceId:String(auto.service),playerId:String(auto.player_id),zoneId:String(auto.zone_id||''),parameters:auto.parameters||{},autoTopup:true,autoQuantity:Math.max(1,Math.floor(Number(auto.quantity)||1)),gameCode:String(auto.game_code||''),gameAccountKey:String(auto.account_key||''),playerLabel:String(auto.player_label||'Player ID'),playerNickname:String(auto.nickname||''),playerIdVerified:!!auto.verified,serverName:String(auto.server_name||'')}: {})});
                 const updatedWallet=result.snapshot.val()||{};walletBalanceLoaded=true;walletBalanceEgp=Number(updatedWallet.balanceEgp||0);walletBalanceUsd=Number(updatedWallet.balanceUsd||0);walletNextDiscount=updatedWallet.nextDiscount||null;walletDisplayBalance();
                 if(auto){
                     try{
@@ -8710,16 +8712,17 @@ async function buy(){
     if(!ok)return;
     setBusy(true,'جارٍ تنفيذ الطلب…');
     var balRef=db.ref('wallet_users/'+u.uid);
+    var newOrderRef=db.ref('wallet_orders/'+u.uid).push();
     var tx=await balRef.transaction(function(c){
       if(!c||typeof c!=='object')return;
       var be=Number.isFinite(Number(c.balanceEgp))?Number(c.balanceEgp):Number(c.balanceUsd||0)*rate;
       if(be+0.0000001<cost)return;
-      c.balanceEgp=Math.round((be-cost)*100)/100;c.balanceUsd=Math.round((c.balanceEgp/rate)*10000)/10000;c.updatedAt=Date.now();return c;
+      c.balanceEgp=Math.round((be-cost)*100)/100;c.balanceUsd=Math.round((c.balanceEgp/rate)*10000)/10000;c.lastCharge={id:newOrderRef.key,amount:cost};c.updatedAt=Date.now();return c;
     });
     if(!tx.committed){showErr('رصيد المحفظة غير كافٍ أو تعذر تأكيد العملية. لم يتم خصم أي مبلغ.');return;}
     try{var v=tx.snapshot.val()||{};walletBalanceLoaded=true;walletBalanceEgp=Number(v.balanceEgp||0);walletBalanceUsd=Number(v.balanceUsd||0);walletDisplayBalance();updBalance();}catch(_){}
     var code='SMM-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-    var orderRef=db.ref('wallet_orders/'+u.uid).push(),key=orderRef.key;
+    var orderRef=newOrderRef,key=orderRef.key;
     var cost$=Math.round((cost/rate)*10000)/10000;
     try{
       await orderRef.set({code:code,uid:u.uid,email:u.email||'',displayName:u.displayName||'',game:plat||'تزويد سوشيال',pack:svc.name,
@@ -8729,8 +8732,8 @@ async function buy(){
         smmRefill:!!svc.refill,smmCancel:!!svc.cancel,smmState:'pending',smmLabel:'جارٍ الإرسال'});
     }catch(e){
       console.error('SMM order create failed',e);
-      try{await refundOnce(key,cost);}catch(_){}
-      showErr('تعذر تسجيل الطلب، وتمت إعادة المبلغ إلى محفظتك.');return;
+      var back=false;try{back=await refundOnce(key,cost);}catch(_){}
+      showErr(back?'تعذر تسجيل الطلب، وتمت إعادة المبلغ إلى محفظتك.':'تعذر تسجيل الطلب. تواصل مع الدعم لاسترجاع المبلغ. كود: '+code);return;
     }
     try{walletListenOrders();}catch(_){}
     var idToken=await firebase.auth().currentUser.getIdToken(),data=null,uncertain=false;
@@ -8748,7 +8751,7 @@ async function buy(){
     }else if(data&&data.status===false&&data.code!=='DUPLICATE'&&data.code!=='INTERNAL'){
       var refunded=false;try{refunded=await refundOnce(key,cost);}catch(_){}
       var unav=data.code==='UNAVAILABLE';
-      await orderRef.update({status:'rejected',refundIssued:refunded,refundAmountEgp:cost,rejectionReason:String(data.message||'تعذر تنفيذ الطلب'),smmProviderError:String(data.detail||''),smmFinal:true,smmLabel:unav?'الخدمة غير متوفرة — تم رد المبلغ':'مرفوض — تم رد المبلغ',updatedAt:T}).catch(function(){});
+      await orderRef.update({status:'rejected',refundIssued:refunded,refundAmountEgp:cost,rejectionReason:String(data.message||'تعذر تنفيذ الطلب'),smmProviderError:String(data.detail||''),smmFinal:true,smmLabel:(unav?'الخدمة غير متوفرة':'مرفوض')+(refunded?' — تم رد المبلغ':' — بانتظار رد المبلغ من الدعم'),smmRefundPending:!refunded,updatedAt:T}).catch(function(){});
       try{walletListenOrders();}catch(_){}
       showErr((data.message||'تعذر تنفيذ الطلب.')+(refunded&&!unav?'':(refunded?' تم رد المبلغ إلى محفظتك.':'')));
       if(unav){var b1=$('smmBuyBtn');if(b1)b1.disabled=true;}
@@ -8809,8 +8812,8 @@ async function refresh(force){
         else{
           var amt=Math.round(charged*(rem/qty)*100)/100;
           var okR=amt>0?await refundOnce(o.key,amt).catch(function(){return null;}):true;
-          if(okR===null)continue;
-          upd.smmRefundEgp=amt;upd.refundIssued=true;upd.smmRefundPending=false;upd.smmLabel='مكتمل جزئياً — تم رد قيمة المتبقي';lv.refund=amt;
+          if(okR===null){upd.smmRefundEgp=amt;upd.smmRefundPending=true;upd.smmLabel='مكتمل جزئياً — بانتظار رد قيمة المتبقي';lv.refundPending=true;}else{
+          upd.smmRefundEgp=amt;upd.refundIssued=true;upd.smmRefundPending=false;upd.smmLabel='مكتمل جزئياً — تم رد قيمة المتبقي';lv.refund=amt;}
         }
         upd.status='shipped';upd.smmFinal=true;upd.shippedAt=T;lv.final=true;lv.status='shipped';lv.label=upd.smmLabel;
       }else if(r.state==='canceled'){
@@ -8820,10 +8823,10 @@ async function refresh(force){
         else{
           var cRef=Math.round(charged*(cr/qty)*100)/100;
           var okC=cRef>0?await refundOnce(o.key,cRef).catch(function(){return null;}):true;
-          if(okC===null)continue;
-          upd.smmRefundEgp=cRef;upd.refundIssued=true;upd.smmRefundPending=false;lv.refund=cRef;
+          if(okC===null){upd.smmRefundEgp=cRef;upd.smmRefundPending=true;upd.smmLabel='ملغي — بانتظار رد قيمة المتبقي';lv.refundPending=true;}else{
+          upd.smmRefundEgp=cRef;upd.refundIssued=true;upd.smmRefundPending=false;lv.refund=cRef;}
         }
-        upd.status='cancelled';upd.smmFinal=true;upd.smmLabel=cr===null?'ملغي — بانتظار مراجعة قيمة المتبقي':'ملغي — تم رد قيمة المتبقي';
+        upd.status='cancelled';upd.smmFinal=true;upd.smmLabel=(cr===null||upd.smmRefundPending)?'ملغي — بانتظار مراجعة قيمة المتبقي':'ملغي — تم رد قيمة المتبقي';
         lv.final=true;lv.status='cancelled';lv.label=upd.smmLabel;
       }
       /* نحفظ محليًا أولًا (يظهر للمستخدم فورًا مهما كانت قواعد القاعدة) ثم نكتب في القاعدة */
