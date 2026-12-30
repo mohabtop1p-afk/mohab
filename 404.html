@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261230120000">
+    <meta name="mohab-build" content="20261230150000">
     <script>
     (function(){
-      var BUILD='20261230120000';
+      var BUILD='20261230150000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -52,6 +52,8 @@
     <link rel="shortcut icon" type="image/jpeg" href="/favicon.jpg">
     <link rel="apple-touch-icon" href="/favicon.jpg">
     <meta charset="UTF-8">
+    <script>(function(){var n=navigator;if((n.deviceMemory&&n.deviceMemory<=4)||(n.connection&&n.connection.saveData))document.documentElement.classList.add('mz-lite');})();</script>
+    <style>html.mz-lite *,html.mz-lite *::before,html.mz-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://*.firebaseio.com https://www.googleapis.com https://apis.google.com https://www.google.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https: about:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -2152,7 +2154,7 @@ body.light-theme .mzg-filter button.on{color:#fff}
 @media(min-width:520px){.mzg-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400&display=swap" media="print" onload="this.media='all'">
 <style id="mz-font-early">html body,html body :not(i):not([class*="fa-"]):not(code):not(pre){font-family:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif!important;font-weight:300!important}</style>
 </head>
 <body>
@@ -11072,7 +11074,7 @@ html body #bottomDock#bottomDock #mzHomeDock .dock-icon-wrapper i{color:var(--mz
 html body #bottomDock#bottomDock .dock-icon-wrapper i.mz-ch{background:#7a59c2!important;color:#fff!important}
 html body #mzSplash#mzSplash button{font-family:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif!important;font-weight:700;color:#fff!important;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),rgba(20,20,24,.38)!important;border:1px solid rgba(255,255,255,.38)!important;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.3);text-shadow:0 1px 3px rgba(0,0,0,.6)}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400&display=swap">
+
 <style id="mz-thin-v13">
 html body,html body :not(i):not([class*="fa-"]):not(code):not(pre){font-family:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif!important;font-weight:300!important}
 html body :is(h1,h2,h3,.modal-title,.luck-page-title,.luck-feature-title),html body :is(h1,h2,h3,.modal-title,.luck-feature-title) :not(i):not([class*="fa-"]){font-weight:400!important}
@@ -11088,10 +11090,15 @@ html body.light-theme input::placeholder,html body.light-theme textarea::placeho
 /* يغيّر النص الأسود/الرمادي/الأبيض فقط، والألوان المميزة (أسعار، تنبيهات) تفضل كما هي */
 var MARK='data-mz-tc',queue=new Set(),timer=0;
 function rgb(c){var m=String(c).match(/[\d.]+/g);return m&&/^rgb/.test(c)?[+m[0],+m[1],+m[2],m[3]===undefined?1:+m[3]]:null}
+var styles=new Map();
+function style(el){var s=styles.get(el);if(!s){var cs=getComputedStyle(el);s={c:cs.backgroundColor,g:cs.backgroundImage};styles.set(el,s)}return s}
+/* كلاسات حركة الظهور فقط: مش بتغيّر لون النص */
+var ANIM=/^(mzv-.*|mohab-(in|up|seen|shown|reveal|image-pending))$/;
+function animOnly(el,old){var a=(old||'').split(/\s+/).filter(Boolean),b=Array.from(el.classList);return a.filter(function(x){return b.indexOf(x)<0}).concat(b.filter(function(x){return a.indexOf(x)<0})).every(function(x){return ANIM.test(x)})}
 function background(el){
   var layers=[],base=document.body.classList.contains('light-theme')?[244,247,251]:[24,25,27];
   for(;el&&el!==document.documentElement;el=el.parentElement){
-    var cs=getComputedStyle(el),c=rgb(cs.backgroundColor),g=cs.backgroundImage;
+    var cs=style(el),c=rgb(cs.c),g=cs.g;
     if(g.indexOf('gradient')>-1&&g.indexOf('url(')<0){
       var st=(g.match(/rgba?\([^)]*\)/g)||[]).map(rgb).filter(function(x){return x&&x[3]>.5});
       if(st.length){layers.push([0,1,2].map(function(i){return st.reduce(function(t,x){return t+x[i]},0)/st.length}).concat(1));break}
@@ -11102,7 +11109,7 @@ function background(el){
   return base;
 }
 function run(){
-  timer=0;var roots=Array.from(queue);queue.clear();var set=new Set();
+  timer=0;styles.clear();var roots=Array.from(queue);queue.clear();var set=new Set();
   roots.forEach(function(r){if(!r.isConnected)return;set.add(r);r.querySelectorAll('*').forEach(function(e){set.add(e)})});
   var els=Array.from(set).filter(function(e){
     if(!(e instanceof HTMLElement)||/^(SCRIPT|STYLE|I|IMG|BR)$/.test(e.tagName)||e.closest('#mzSplash'))return false;
@@ -11126,9 +11133,9 @@ function add(n){if(n){queue.add(n);if(!timer)timer=setTimeout(run,60)}}
 function start(){
   add(document.body);
   new MutationObserver(function(list){list.forEach(function(m){
-    if(m.type==='attributes')add(m.target);
-    else if(m.addedNodes.length)add(m.target);
-  })}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+    if(m.type==='attributes'){if(!animOnly(m.target,m.oldValue))add(m.target)}
+    else m.addedNodes.forEach(function(n){add(n.nodeType===1?n:m.target)});
+  })}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['class']});
   window.addEventListener('load',function(){add(document.body)});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
