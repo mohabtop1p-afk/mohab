@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261231010000">
+    <meta name="mohab-build" content="20261231040000">
     <script>
     (function(){
-      var BUILD='20261231010000';
+      var BUILD='20261231040000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -9647,7 +9647,7 @@ body.light-theme .v5-toast{color:#313134}
       ctx.drawImage(gameImg,gx+(gs-dw)/2,gy+(gs-dh)/2,dw,dh);ctx.restore();
       textRight=gx-30;
     }
-    var title=TX.titlePrefix+(info.name||''),hasM=!!info.method;
+    var title=info.title||TX.titlePrefix+(info.name||''),hasM=!!info.method;
     ctx.textAlign='right';ctx.fillStyle='#fff';
     var tpx=fit(ctx,title,textRight-leftLimit,58,'800',30);ctx.font='800 '+tpx+'px '+FONT;
     ctx.fillText(title,textRight,hasM?78:96);
@@ -9734,6 +9734,7 @@ body.light-theme .v5-toast{color:#313134}
     var fg=ctx.createLinearGradient(PAD,fy,W-PAD,fy+FOOTH);fg.addColorStop(0,'#7654c0');fg.addColorStop(.6,'#5d3da4');fg.addColorStop(1,'#6642b3');
     ctx.save();ctx.shadowColor='rgba(93,61,164,.35)';ctx.shadowBlur=22;ctx.shadowOffsetY=8;rr(ctx,PAD,fy,W-PAD*2,FOOTH,30);ctx.fillStyle=fg;ctx.fill();ctx.restore();
     var fb=fy+FOOTH/2+11;ctx.fillStyle='#fff';
+    if(info.total){ctx.textAlign='center';ctx.font='800 46px '+FONT;ctx.fillText(info.total,W/2,fb+4,W-PAD*2-80);return cv;}
     ctx.textAlign='right';ctx.font='800 34px '+FONT;ctx.fillText(TX.thanks,W-PAD-44,fb);
     var link='';try{link=location.origin.replace(/^https?:\/\//,'');}catch(_){}
     ctx.textAlign='center';ctx.font='600 26px '+FONT;ctx.globalAlpha=.95;ctx.direction='ltr';ctx.fillText(link||'MOHAB STORE',W/2+120,fb-1);ctx.direction='rtl';ctx.globalAlpha=1;
@@ -9822,12 +9823,14 @@ body.light-theme .v5-toast{color:#313134}
     txt(TX.datePrefix+new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}),92,fy+56,22,'500','#fff',420,'left');
     return cv;
   }
+  window.mzOfferPoster=function(o){return buildImage(o)};
   async function buildImage(mode){
-    if(currentPriceType==='promo')return drawPromo(mode);
+    var offer=mode&&mode.items?mode:null;
+    if(!offer&&currentPriceType==='promo')return drawPromo(mode);
     var TX=getTX();
-    var items=itemsFor(mode);
+    var items=offer?offer.items:itemsFor(mode);
     if(!items.length)return null;
-    var info=currentTitleInfo();
+    var info=offer?offer.info:currentTitleInfo();
     var light=document.body.classList.contains('light-theme');
     var P=light?{
       bg1:'#f6f3ff',bg2:'#e6e0ff',card:'#ffffff',b1:'#d6c8ff',b2:'#7654c0',text:'#242427',muted:'#6a6490',
@@ -9842,7 +9845,7 @@ body.light-theme .v5-toast{color:#313134}
     var cache=new Map();
     var gameImgEl=document.getElementById('modalGameImg');
     var imgs=await Promise.all(items.map(function(i){return loadImg(i.icon,cache);}));
-    var gameImg=await loadImg(gameImgEl&&(gameImgEl.currentSrc||gameImgEl.src),cache);
+    var gameImg=await loadImg(offer?offer.img:gameImgEl&&(gameImgEl.currentSrc||gameImgEl.src),cache);
     return drawWide(items,imgs,gameImg,info,TX,P,light); /* كل القوائم: صورة 16:9 بمقاس صورة يوتيوب المصغرة */
 
     var W=1080,PAD=54,GAP=26,COLS=2,CW=(W-PAD*2-GAP)/2,CH=304;
@@ -11164,6 +11167,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #mzOfPage .f .buy{flex:1;background:linear-gradient(135deg,#7654c0,#4f8bff);color:#fff}
 body.light-theme #mzOfPage,body.light-theme #mzOfPage .modal-header{background:#f4f2fb!important;color:#17142b}
 body.light-theme #mzOfPage .o{background:#fff}
+#mzOfPage .seg{display:flex;gap:2px;padding:4px;border:0;border-radius:99px;background:rgba(125,93,195,.18);color:inherit;font:inherit;cursor:pointer}
+#mzOfPage .seg span{padding:4px 10px;border-radius:99px;font-size:.75rem}#mzOfPage .seg .on{background:#6642b3;color:#fff}
+#mzOfPage .hero{display:flex;gap:14px;align-items:center;padding:20px;border-radius:26px;color:#fff;background:radial-gradient(circle at 10% 0,#4f8bff,transparent 55%),linear-gradient(135deg,#7654c0,#3d2675);box-shadow:0 14px 30px rgba(102,66,179,.35)}
+#mzOfPage .hero *{color:#fff}#mzOfPage .hero svg{width:44px;height:44px;flex:none}#mzOfPage .hero b{display:block;font-size:1.15rem}
+#mzOfPage h3{display:flex;align-items:center;gap:10px;margin:22px 4px 10px;font-size:1rem}#mzOfPage h3 img{width:34px;height:34px;border-radius:11px;object-fit:cover}
+#mzOfPage .o{box-shadow:0 10px 28px rgba(0,0,0,.22)}
+#mzOfPage .h{justify-content:space-between;background:none;color:inherit;padding:16px 16px 0}#mzOfPage .h *{color:inherit}#mzOfPage .h b{display:block;font-size:1.05rem}#mzOfPage .h small{opacity:.65}
+#mzOfPage .h .off{flex:none;padding:6px 12px;border-radius:99px;background:linear-gradient(135deg,#f43f5e,#f59e0b);color:#fff;font-size:.75rem}
+#mzOfPage .t>div{background:linear-gradient(160deg,rgba(160,136,211,.26),rgba(79,139,255,.08));border:1px solid rgba(160,136,211,.3)}
+#mzOfPage .t.n1>div{width:60%}#mzOfPage .t.n2>div{width:calc((100% - 10px)/2)}#mzOfPage .t.n1 img,#mzOfPage .t.n2 img{height:96px}
+#mzOfPage .f{border-top:1px dashed rgba(160,136,211,.35);padding-top:12px}#mzOfPage .price{width:100%;text-align:center}#mzOfPage .p{font-size:1.7rem}
+#mzOfPage .f .pick{flex:1}
+#mzFri{display:none;width:calc(100% - 24px);max-width:900px;margin:12px auto;padding:20px 16px;border-radius:26px;text-align:center;border:1px solid rgba(251,191,36,.55);background:radial-gradient(circle at 85% 0,rgba(251,191,36,.28),transparent 50%),linear-gradient(135deg,#064e3b,#0f766e 55%,#3d2675);box-shadow:0 12px 28px rgba(6,78,59,.35)}
+#mzFri *{color:#fff}#mzFri svg{width:46px;height:46px}#mzFri b{display:block;font-size:1.7rem;margin:4px 0}#mzFri small{opacity:.85}
 </style>
 <script id="mz-offers-js">
 (function(){
@@ -11180,49 +11197,48 @@ window.addEventListener('popstate',close);
 function open(only){
  var top=page?page.scrollTop:0;close();page=document.createElement('div');page.id='mzOfPage';
  var ids=Object.keys(globalGames).filter(function(id){return (!only||id===only)&&offers(globalGames[id]).length});
- page.innerHTML='<div class="modal-header"><div class="modal-title-area"><div class="modal-title">العروض المتاحة</div></div><button data-cur class="close-modal" style="width:auto;padding:0 10px">'+(currentCurrency==='USD'?'USD':'EGP')+'</button><button data-back class="close-modal"><i class="fas fa-times"></i></button></div><main>'+(ids.map(function(id){var g=globalGames[id];return offers(g).map(function(o,i){return '<section class="o"><div class="h">'+pic(g.img)+'<div><b>'+mzEsc(o.name)+'</b><br><small>'+mzEsc(g.name)+' • '+mzEsc(o.method||'')+'</small></div></div>'+pic(o.image,'banner')+'<div class="t">'+items(g,o).map(function(t){return '<div>'+(t.qty>1?'<em dir="ltr">×'+Number(t.qty)+'</em>':'')+pic(t.icon)+mzEsc(t.name)+'</div>'}).join('')+'</div><div class="f"><div style="width:100%"><b class="p"><bdi>'+money(g,o.price)+'</bdi></b>'+(Number(o.oldPrice)>Number(o.price)?'<s><bdi>'+money(g,o.oldPrice)+'</bdi></s>':'')+'</div><button class="buy" data-g="'+mzEsc(id)+'" data-i="'+i+'">اطلب العرض</button><button data-img="'+mzEsc(id)+'" data-i="'+i+'"><i class="fas fa-download"></i> صورة العرض</button></div></section>'}).join('')}).join('')||'<p style="text-align:center">لا توجد عروض حالياً</p>')+'</main>';
+ var cur=currentCurrency==='USD'?'USD':'EGP';
+ page.innerHTML='<div class="modal-header"><button data-back class="close-modal"><i class="fas fa-arrow-right"></i></button><div class="modal-title-area"><div class="modal-title">العروض المتاحة</div></div><button data-cur class="seg"><span class="'+(cur==='EGP'?'on':'')+'">EGP</span><span class="'+(cur==='USD'?'on':'')+'">USD</span></button></div><main><div class="hero">'+GIFT+'<div><b>وفّر أكتر مع العروض</b><small>باقات مجمّعة بسعر واحد</small></div></div>'+(ids.map(function(id){var g=globalGames[id];return '<h3>'+pic(g.img)+mzEsc(g.name)+'</h3>'+offers(g).map(function(o,i){var list=items(g,o),save=Number(o.oldPrice)>Number(o.price)?Math.round((1-o.price/o.oldPrice)*100):0;return '<section class="o">'+pic(o.image,'banner')+'<div class="h"><div><b>'+mzEsc(o.name)+'</b><small>'+mzEsc(o.method||'')+'</small></div>'+(save?'<span class="off">خصم '+save+'%</span>':'')+'</div><div class="t n'+Math.min(list.length,3)+'">'+list.map(function(t){return '<div>'+(t.qty>1?'<em dir="ltr">×'+Number(t.qty)+'</em>':'')+pic(t.icon)+'<span>'+mzEsc(t.name)+'</span></div>'}).join('')+'</div><div class="f"><div class="price"><b class="p"><bdi>'+money(g,o.price)+'</bdi></b>'+(save?'<s><bdi>'+money(g,o.oldPrice)+'</bdi></s>':'')+'</div><button class="buy" data-g="'+mzEsc(id)+'" data-i="'+i+'">اطلب العرض</button><button data-img="'+mzEsc(id)+'" data-i="'+i+'"><i class="fas fa-download"></i> صورة العرض</button></div></section>'}).join('')}).join('')||'<p style="text-align:center">لا توجد عروض حالياً</p>')+'</main>';
  page.onclick=function(e){var b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-back'))return history.back();
   if(b.hasAttribute('data-cur')){currentCurrency=currentCurrency==='EGP'?'USD':'EGP';return open(only)}
   var g=globalGames[b.dataset.g||b.dataset.img],o=g&&offers(g)[b.dataset.i];if(!o)return;
-  if(b.dataset.img)return poster(g,o,b);
+  if(b.dataset.img){if(!b.dataset.two){b.parentNode.querySelectorAll('.pick').forEach(function(n){n.remove()});['بالمصري','مصري + دولار'].forEach(function(label,k){var p=b.cloneNode();p.className='pick';p.dataset.two=k+1;p.textContent=label;b.parentNode.appendChild(p)});return}return poster(g,o,b.dataset.two==='2',b)}
   var el=document.createElement('button'),d={game:g.name,pack:o.name+' ('+items(g,o).map(function(t){return t.name+(t.qty>1?' ×'+t.qty:'')}).join(' + ')+')',price:money(g,o.price),method:o.method||'عرض'};
   Object.keys(d).forEach(function(k){el.setAttribute('data-'+k,encodeURIComponent(d[k]))});close();openWhatsApp(el)};
  document.body.appendChild(page);page.scrollTop=top;
  if(!history.state||!history.state.mzOffers)history.pushState({mzOffers:1},'');
 }
 function load(u){return new Promise(function(r){if(!u)return r(null);var im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';im.onload=function(){r(im)};im.onerror=function(){r(null)};im.src=mzSafeUrl(u)})}
-async function poster(g,o,btn){
+async function poster(g,o,two,btn){
  btn.disabled=true;
- var F="'Readex Pro',Tahoma,sans-serif",W=1920,H=1080,light=document.body.classList.contains('light-theme'),list=items(g,o),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
- try{await Promise.all([document.fonts.load('800 60px "Readex Pro"'),document.fonts.load('500 30px "Readex Pro"')])}catch(e){}
- var imgs=await Promise.all(list.map(function(t){return load(t.icon)})),logo=await load(o.image||g.img);
- function grad(a,b,w,h){var q=x.createLinearGradient(a,b,a+w,b+h);q.addColorStop(0,'#7654c0');q.addColorStop(.55,'#5d3da4');q.addColorStop(1,'#4f8bff');return q}
- function box(a,b,w,h,r,fill){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();x.fillStyle=fill;x.fill()}
- function txt(s,a,b,size,col,max,al){x.font='800 '+size+'px '+F;x.textAlign=al||'center';x.fillStyle=col;x.fillText(s,a,b,max)}
- function fit(im,a,b,w,h){var k=Math.min(w/im.width,h/im.height);x.drawImage(im,a+(w-im.width*k)/2,b+(h-im.height*k)/2,im.width*k,im.height*k)}
- x.direction='rtl';var ink=light?'#17142b':'#f6f4ff';
- box(0,0,W,H,1,light?'#f4f2fb':'#1a1a1d');
- var glow=x.createRadialGradient(W*.85,300,0,W*.85,300,900);glow.addColorStop(0,'rgba(125,93,195,.35)');glow.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=glow;x.fillRect(0,0,W,H);
- box(40,32,W-80,200,44,grad(40,32,W-80,200));
- if(logo){box(W-240,52,160,160,36,'#fff');fit(logo,W-232,60,144,144)}
- txt(o.name,W-280,128,66,'#fff',1050,'right');txt(g.name+'  •  '+(o.method||''),W-280,190,34,'#fff',1050,'right');txt('MOHAB STORE',90,150,46,'#fff',450,'left');
- var n=list.length,cols=n<=5?n:Math.ceil(n/2),rows=Math.ceil(n/cols),gap=26,cw=Math.min(420,(W-80-(cols-1)*gap)/cols),ch=Math.min(520,(600-(rows-1)*gap)/rows);
- list.forEach(function(t,i){var r=Math.floor(i/cols),m=Math.min(cols,n-r*cols),a=(W-(m*cw+(m-1)*gap))/2+(m-1-i%cols)*(cw+gap),b=260+(600-rows*ch-(rows-1)*gap)/2+r*(ch+gap);
-  x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;box(a,b,cw,ch,34,grad(a,b,cw,ch));x.shadowBlur=0;box(a+4,b+4,cw-8,ch-8,31,light?'#fff':'#242427');
-  if(imgs[i])fit(imgs[i],a+24,b+24,cw-48,ch-120);
-  txt(t.name,a+cw/2,b+ch-44,34,ink,cw-30);
-  if(t.qty>1){box(a+16,b+16,86,52,26,'#6642b3');txt('\u2066×'+t.qty+'\u2069',a+59,b+53,30,'#fff',70)}});
- box(40,888,W-80,152,44,grad(40,888,W-80,152));
- txt('\u2066'+money(g,o.price)+'\u2069',W/2,990,82,'#fff',700);
- if(Number(o.oldPrice)>Number(o.price)){var old='\u2066'+money(g,o.oldPrice)+'\u2069';txt(old,330,978,44,'#ffd5de',450);var ow=x.measureText(old).width;x.fillRect(330-ow/2,962,ow,4)}
- txt(location.host,W-90,978,34,'#fff',480,'right');
- try{c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='offer.png';document.body.appendChild(a);a.click();a.remove();btn.disabled=false})}catch(e){btn.disabled=false}
+ function line(v){var egp=mzPromoMoney(g,v,'EGP');return '\u2066'+egp+'\u2069'+(two?'  |  \u2066'+mzPromoMoney(g,v,'USD')+'\u2069':'')}
+ var cv=await window.mzOfferPoster({img:o.image||g.img,info:{title:o.name+' • '+g.name,method:o.method||'',total:'سعر العرض: '+line(o.price)+(Number(o.oldPrice)>Number(o.price)?'   بدلًا من '+line(o.oldPrice):'')},
+  items:items(g,o).map(function(t){return {qty:'',type:t.name,price:'\u2066× '+t.qty+'\u2069',old:'',hasDisc:false,icon:t.icon}})});
+ try{cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='offer.png';document.body.appendChild(a);a.click();a.remove();btn.disabled=false})}catch(e){btn.disabled=false;alert('تعذر حفظ الصورة، ارفع أيقونات العرض من المعرض')}
 }
 function refresh(){bar.style.display=Object.keys(globalGames||{}).some(function(id){return offers(globalGames[id]).length})?'flex':'none'}
 new MutationObserver(refresh).observe(grid,{childList:true});refresh();
 if(opts)new MutationObserver(function(){var id=currentGameId;if(opts.querySelector('[data-mz-of]')||!opts.querySelector('.option-card')||!offers(globalGames[id]).length)return;
  var d=document.createElement('div');d.className='option-card';d.setAttribute('data-mz-of','1');d.innerHTML='<div class="option-icon"><i class="fas fa-gift"></i></div><div><h4 style="font-size:.95rem">العروض المتاحة</h4></div>';d.onclick=function(){closeModal('gameModal');setTimeout(function(){open(id)},60)};opts.appendChild(d)}).observe(opts,{childList:true});
+})();
+</script>
+
+<script id="mz-friday">
+(function(){
+var grid=document.getElementById('gamesGrid');if(!grid)return;
+var box=document.createElement('div'),preview=false,last='';box.id='mzFri';
+grid.parentNode.insertBefore(box,document.getElementById('mzOfBar')||grid);
+var zone={timeZone:'Africa/Cairo'},day=new Intl.DateTimeFormat('en-US',Object.assign({weekday:'short'},zone)),full=new Intl.DateTimeFormat('ar-EG',Object.assign({weekday:'long',day:'numeric',month:'long',year:'numeric'},zone));
+function draw(){
+ var d=new Date(),friday=day.format(d)==='Fri';
+ if(!friday&&!preview){box.style.display='none';return}
+ for(var i=0;i<7&&day.format(d)!=='Fri';i++)d=new Date(d.getTime()+864e5);
+ var text=full.format(d);box.style.display='block';if(text===last)return;last=text;
+ box.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21h18M6 21v-6c0-3 3-4 6-7 3 3 6 4 6 7v6M10 21v-3a2 2 0 0 1 4 0v3M12 8V5"/><path d="M13 2a2 2 0 1 0 0 3 2.5 2.5 0 0 1 0-3z"/></svg><b>جمعة مباركة</b><small>'+text+'</small>';
+}
+draw();setInterval(draw,60000);document.addEventListener('visibilitychange',draw);
+try{db.ref('settings/fridayPreview').on('value',function(s){preview=s.val()===true;draw()},function(){})}catch(e){}
 })();
 </script>
 </body>
