@@ -5,10 +5,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="mohab-build" content="20261231040000">
+    <meta name="mohab-build" content="20261231080000">
     <script>
     (function(){
-      var BUILD='20261231040000';
+      var BUILD='20261231080000';
       try{
         if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
         if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}
@@ -9607,6 +9607,7 @@ body.light-theme .v5-toast{color:#313134}
   var MANY_ITEMS=12;
   function drawWide(items,imgs,gameImg,info,TX,P,light){
     var W=1920,H=1080,PAD=48,GAP=18,HEADH=176,FOOTH=92;
+    if(info.prices)FOOTH=220;
     var n=items.length,best=null,k=1;
     var fy=H-FOOTH-28,zoneTop=HEADH+30,zoneH=fy-24-zoneTop,zoneW=W-PAD*2;
     /* أكبر لوجو ممكن داخل المساحة، ولو القائمة ضخمة جدًا بنصغّر الكروت بدل ما نغيّر مقاس الصورة */
@@ -9734,7 +9735,18 @@ body.light-theme .v5-toast{color:#313134}
     var fg=ctx.createLinearGradient(PAD,fy,W-PAD,fy+FOOTH);fg.addColorStop(0,'#7654c0');fg.addColorStop(.6,'#5d3da4');fg.addColorStop(1,'#6642b3');
     ctx.save();ctx.shadowColor='rgba(93,61,164,.35)';ctx.shadowBlur=22;ctx.shadowOffsetY=8;rr(ctx,PAD,fy,W-PAD*2,FOOTH,30);ctx.fillStyle=fg;ctx.fill();ctx.restore();
     var fb=fy+FOOTH/2+11;ctx.fillStyle='#fff';
-    if(info.total){ctx.textAlign='center';ctx.font='800 46px '+FONT;ctx.fillText(info.total,W/2,fb+4,W-PAD*2-80);return cv;}
+    if(info.prices){
+      var mid=fy+FOOTH/2,pw=info.prices.length>1?520:640,px=90;
+      info.prices.slice().reverse().forEach(function(pr){
+        ctx.fillStyle=pr.cur==='USD'?'#fbbf24':'#fff';rr(ctx,px,fy+18,pw,FOOTH-36,34);ctx.fill();
+        ctx.textAlign='center';ctx.direction='ltr';
+        ctx.fillStyle=pr.cur==='USD'?'#2a1c00':'#4b2a94';ctx.font='800 82px '+FONT;ctx.fillText(pr.v,px+pw/2,pr.old?fy+FOOTH-48:mid+28,pw-40);
+        if(pr.old){ctx.font='500 32px '+FONT;ctx.globalAlpha=.65;ctx.fillText(pr.old,px+pw/2,fy+60);var ow=ctx.measureText(pr.old).width;ctx.fillRect(px+pw/2-ow/2,fy+49,ow,3);ctx.globalAlpha=1;}
+        ctx.direction='rtl';px+=pw+28;
+      });
+      ctx.fillStyle='#fff';ctx.textAlign='right';ctx.font='800 54px '+FONT;ctx.fillText('سعر العرض',W-100,info.save?mid-6:mid+18);
+      if(info.save){ctx.fillStyle='#fbbf24';rr(ctx,W-360,mid+20,260,62,31);ctx.fill();ctx.fillStyle='#2a1c00';ctx.textAlign='center';ctx.font='800 32px '+FONT;ctx.fillText('وفّر '+info.save+'%',W-230,mid+62);}
+      return cv;}
     ctx.textAlign='right';ctx.font='800 34px '+FONT;ctx.fillText(TX.thanks,W-PAD-44,fb);
     var link='';try{link=location.origin.replace(/^https?:\/\//,'');}catch(_){}
     ctx.textAlign='center';ctx.font='600 26px '+FONT;ctx.globalAlpha=.95;ctx.direction='ltr';ctx.fillText(link||'MOHAB STORE',W/2+120,fb-1);ctx.direction='rtl';ctx.globalAlpha=1;
@@ -11179,8 +11191,12 @@ body.light-theme #mzOfPage .o{background:#fff}
 #mzOfPage .t.n1>div{width:60%}#mzOfPage .t.n2>div{width:calc((100% - 10px)/2)}#mzOfPage .t.n1 img,#mzOfPage .t.n2 img{height:96px}
 #mzOfPage .f{border-top:1px dashed rgba(160,136,211,.35);padding-top:12px}#mzOfPage .price{width:100%;text-align:center}#mzOfPage .p{font-size:1.7rem}
 #mzOfPage .f .pick{flex:1}
-#mzFri{display:none;width:calc(100% - 24px);max-width:900px;margin:12px auto;padding:20px 16px;border-radius:26px;text-align:center;border:1px solid rgba(251,191,36,.55);background:radial-gradient(circle at 85% 0,rgba(251,191,36,.28),transparent 50%),linear-gradient(135deg,#064e3b,#0f766e 55%,#3d2675);box-shadow:0 12px 28px rgba(6,78,59,.35)}
-#mzFri *{color:#fff}#mzFri svg{width:46px;height:46px}#mzFri b{display:block;font-size:1.7rem;margin:4px 0}#mzFri small{opacity:.85}
+#mzPick{position:fixed;inset:0;z-index:9100;display:grid;place-items:center;padding:20px;background:rgba(8,8,14,.7);animation:mzOfIn .25s ease}
+#mzPick>div{width:100%;max-width:340px;padding:20px;border-radius:28px;background:#242427;color:#f6f4ff;text-align:center;border:1px solid rgba(160,136,211,.4)}
+#mzPick button{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px;border:1px solid rgba(160,136,211,.4);border-radius:20px;background:rgba(125,93,195,.14);color:inherit;font:inherit;text-align:right;cursor:pointer}
+#mzPick em{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-style:normal;background:linear-gradient(135deg,#7654c0,#4f8bff);color:#fff}#mzPick small{display:block;opacity:.65}
+#mzPick button.x{display:block;text-align:center;border:0;background:none;opacity:.7}
+body.light-theme #mzPick>div{background:#fff;color:#17142b}
 </style>
 <script id="mz-offers-js">
 (function(){
@@ -11203,18 +11219,24 @@ function open(only){
   if(b.hasAttribute('data-back'))return history.back();
   if(b.hasAttribute('data-cur')){currentCurrency=currentCurrency==='EGP'?'USD':'EGP';return open(only)}
   var g=globalGames[b.dataset.g||b.dataset.img],o=g&&offers(g)[b.dataset.i];if(!o)return;
-  if(b.dataset.img){if(!b.dataset.two){b.parentNode.querySelectorAll('.pick').forEach(function(n){n.remove()});['بالمصري','مصري + دولار'].forEach(function(label,k){var p=b.cloneNode();p.className='pick';p.dataset.two=k+1;p.textContent=label;b.parentNode.appendChild(p)});return}return poster(g,o,b.dataset.two==='2',b)}
+  if(b.dataset.img)return pick(g,o,b);
   var el=document.createElement('button'),d={game:g.name,pack:o.name+' ('+items(g,o).map(function(t){return t.name+(t.qty>1?' ×'+t.qty:'')}).join(' + ')+')',price:money(g,o.price),method:o.method||'عرض'};
   Object.keys(d).forEach(function(k){el.setAttribute('data-'+k,encodeURIComponent(d[k]))});close();openWhatsApp(el)};
  document.body.appendChild(page);page.scrollTop=top;
  if(!history.state||!history.state.mzOffers)history.pushState({mzOffers:1},'');
 }
 function load(u){return new Promise(function(r){if(!u)return r(null);var im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';im.onload=function(){r(im)};im.onerror=function(){r(null)};im.src=mzSafeUrl(u)})}
+function pick(g,o,btn){
+ var m=document.createElement('div');m.id='mzPick';m.innerHTML='<div><b>تحميل صورة العرض</b><small>اختار العملة اللي تظهر في الصورة</small><button data-t="1"><em>ج.م</em><span>بالجنيه المصري<small>السعر بالمصري بس</small></span></button><button data-t="2"><em>$ ج</em><span>مصري + دولار<small>السعرين مع بعض</small></span></button><button class="x">إلغاء</button></div>';
+ m.onclick=function(e){e.stopPropagation();var c=e.target.closest('button');if(!c&&e.target!==m)return;m.remove();if(c&&c.dataset.t)poster(g,o,c.dataset.t==='2',btn)};
+ page.appendChild(m);
+}
 async function poster(g,o,two,btn){
  btn.disabled=true;
- function line(v){var egp=mzPromoMoney(g,v,'EGP');return '\u2066'+egp+'\u2069'+(two?'  |  \u2066'+mzPromoMoney(g,v,'USD')+'\u2069':'')}
- var cv=await window.mzOfferPoster({img:o.image||g.img,info:{title:o.name+' • '+g.name,method:o.method||'',total:'سعر العرض: '+line(o.price)+(Number(o.oldPrice)>Number(o.price)?'   بدلًا من '+line(o.oldPrice):'')},
-  items:items(g,o).map(function(t){return {qty:'',type:t.name,price:'\u2066× '+t.qty+'\u2069',old:'',hasDisc:false,icon:t.icon}})});
+ var old=Number(o.oldPrice)>Number(o.price)?Number(o.oldPrice):0;
+ var prices=(two?['EGP','USD']:['EGP']).map(function(c){return {cur:c,v:mzPromoMoney(g,o.price,c),old:old?mzPromoMoney(g,old,c):''}});
+ var cv=await window.mzOfferPoster({img:o.image||g.img,info:{title:o.name+' • '+g.name,method:o.method||'',prices:prices,save:old?Math.round((1-o.price/old)*100):0},
+  items:items(g,o).map(function(t){return {qty:'',type:t.name,price:t.qty>1?'العدد × '+t.qty:'ضمن العرض',old:'',hasDisc:false,icon:t.icon}})});
  try{cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='offer.png';document.body.appendChild(a);a.click();a.remove();btn.disabled=false})}catch(e){btn.disabled=false;alert('تعذر حفظ الصورة، ارفع أيقونات العرض من المعرض')}
 }
 function refresh(){bar.style.display=Object.keys(globalGames||{}).some(function(id){return offers(globalGames[id]).length})?'flex':'none'}
@@ -11226,19 +11248,27 @@ if(opts)new MutationObserver(function(){var id=currentGameId;if(opts.querySelect
 
 <script id="mz-friday">
 (function(){
-var grid=document.getElementById('gamesGrid');if(!grid)return;
-var box=document.createElement('div'),preview=false,last='';box.id='mzFri';
-grid.parentNode.insertBefore(box,document.getElementById('mzOfBar')||grid);
-var zone={timeZone:'Africa/Cairo'},day=new Intl.DateTimeFormat('en-US',Object.assign({weekday:'short'},zone)),full=new Intl.DateTimeFormat('ar-EG',Object.assign({weekday:'long',day:'numeric',month:'long',year:'numeric'},zone));
-function draw(){
- var d=new Date(),friday=day.format(d)==='Fri';
- if(!friday&&!preview){box.style.display='none';return}
- for(var i=0;i<7&&day.format(d)!=='Fri';i++)d=new Date(d.getTime()+864e5);
- var text=full.format(d);box.style.display='block';if(text===last)return;last=text;
- box.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21h18M6 21v-6c0-3 3-4 6-7 3 3 6 4 6 7v6M10 21v-3a2 2 0 0 1 4 0v3M12 8V5"/><path d="M13 2a2 2 0 1 0 0 3 2.5 2.5 0 0 1 0-3z"/></svg><b>جمعة مباركة</b><small>'+text+'</small>';
+var st=document.createElement('style');st.textContent='#mzFri{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;text-align:center;cursor:pointer;background:rgba(6,10,22,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)!important;animation:mzfIn .8s ease both}#mzFri.out{animation:mzfOut .7s ease forwards}#mzFri *{color:#fff}#mzFri .c{animation:mzfUp 1s cubic-bezier(.2,.9,.3,1.3) .2s both}#mzFri svg{width:120px;height:120px;filter:drop-shadow(0 0 22px rgba(251,191,36,.75))}#mzFri b{display:block;font-size:clamp(2.4rem,12vw,4.5rem);margin:12px 0;text-shadow:0 0 28px rgba(251,191,36,.65)}#mzFri hr{width:120px;height:2px;margin:0 auto 14px;border:0;background:linear-gradient(90deg,transparent,#fbbf24,transparent)}#mzFri i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fde68a;box-shadow:0 0 10px #fbbf24;animation:mzfStar 2s ease-in-out infinite}@keyframes mzfIn{from{opacity:0}}@keyframes mzfUp{from{opacity:0;transform:translateY(40px) scale(.8);filter:blur(10px)}}@keyframes mzfOut{to{opacity:0;transform:scale(1.12);filter:blur(12px)}}@keyframes mzfStar{50%{opacity:.15;transform:scale(.5)}}@media(prefers-reduced-motion:reduce){#mzFri,#mzFri *{animation-duration:.01s!important}}';document.head.appendChild(st);
+var zone={timeZone:'Africa/Cairo'},preview=false,shown=false,busy=false;
+var day=new Intl.DateTimeFormat('en-US',Object.assign({weekday:'short'},zone)),full=new Intl.DateTimeFormat('ar-EG',Object.assign({weekday:'long',day:'numeric',month:'long',year:'numeric'},zone));
+function wanted(){return preview||/[?&]friday=1/.test(location.search)||day.format(new Date())==='Fri'}
+function blocked(){var l=document.getElementById('mohabInitialLoader'),w=document.getElementById('welcomeEventModal');return (l&&l.offsetWidth&&getComputedStyle(l).visibility!=='hidden'&&getComputedStyle(l).opacity!=='0')||(w&&w.classList.contains('active'))}
+/* ننتظر شاشة التحميل وإشعار البداية يخلصوا */
+function start(){if(shown||busy||!wanted())return;busy=true;var calm=0,t=setInterval(function(){calm=blocked()||document.hidden?0:calm+1;if(calm<4)return;clearInterval(t);busy=false;if(wanted()&&!shown)show()},500)}
+function show(){
+ shown=true;var d=new Date();for(var i=0;i<7&&day.format(d)!=='Fri';i++)d=new Date(d.getTime()+864e5);
+ var box=document.createElement('div'),stars='';box.id='mzFri';
+ for(var s=0;s<18;s++)stars+='<i style="top:'+(s*37%97)+'%;left:'+(s*53%95)+'%;animation-delay:'+(s%7)/4+'s"></i>';
+ box.innerHTML=stars+'<div class="c"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18M6 22v-6c0-3 3-4 6-7 3 3 6 4 6 7v6M10 22v-3a2 2 0 0 1 4 0v3M12 9V6"/><path d="M13.500 2a2 2 0 1 0 0 4 2.500 2.500 0 0 1 0-4z"/></svg><b>جمعة مباركة</b><hr><span>'+full.format(d)+'</span></div>';
+ document.body.appendChild(box);
+ function hide(){if(box.classList.contains('out'))return;box.classList.add('out');setTimeout(function(){box.remove()},750)}
+ box.onclick=hide;setTimeout(hide,5500);
 }
-draw();setInterval(draw,60000);document.addEventListener('visibilitychange',draw);
-try{db.ref('settings/fridayPreview').on('value',function(s){preview=s.val()===true;draw()},function(){})}catch(e){}
+function set(v){v=v===true;if(v&&!preview)shown=false;preview=v;start()}
+start();
+try{window.__mohabFetchCfg('settings/fridayPreview').then(function(v){if(v===true)set(true)})}catch(e){}
+try{db.ref('settings/fridayPreview').on('value',function(s){set(s.val())},function(){})}catch(e){}
+document.addEventListener('visibilitychange',start);
 })();
 </script>
 </body>
